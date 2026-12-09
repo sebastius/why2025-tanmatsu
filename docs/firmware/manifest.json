@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-09",
+  "launcher": "7f229cb",
+  "repo": null,
+  "parts": {
+    "p4": [
+      {
+        "file": "p4/bootloader.bin",
+        "address": 8192,
+        "size": 21952,
+        "md5": "e7877957e4664b40b57d7dac31b15713"
+      },
+      {
+        "file": "p4/partition-table.bin",
+        "address": 32768,
+        "size": 3072,
+        "md5": "1fe1a4b7b80599c4d19c8e4b628f6e84"
+      },
+      {
+        "file": "p4/ota_data_initial.bin",
+        "address": 118784,
+        "size": 8192,
+        "md5": "84d04c9d6cc8ef35bf825d51a5277699"
+      },
+      {
+        "file": "p4/launcher.bin",
+        "address": 131072,
+        "size": 1678016,
+        "md5": "303d117a3d7f07e1bbb16d090b6095c6"
+      },
+      {
+        "file": "p4/appfs.bin",
+        "address": 4325376,
+        "size": 2732032,
+        "md5": "85d29c01638d5f8a7065c60d2ac3ee19"
+      },
+      {
+        "file": "p4/locfd.bin",
+        "address": 12713984,
+        "size": 4063232,
+        "md5": "5d78838ec8deccdced0b00b0a025eb39"
+      }
+    ],
+    "c6": [
+      {
+        "file": "c6/bootloader.bin",
+        "address": 0,
+        "size": 23952,
+        "md5": "22eee36f0913e07cdfbb44eb939c5094"
+      },
+      {
+        "file": "c6/partition-table.bin",
+        "address": 32768,
+        "size": 3072,
+        "md5": "4ecb8e884df0fdc3aff34746296918be"
+      },
+      {
+        "file": "c6/ota_data_initial.bin",
+        "address": 53248,
+        "size": 8192,
+        "md5": "84d04c9d6cc8ef35bf825d51a5277699"
+      },
+      {
+        "file": "c6/network_adapter.bin",
+        "address": 65536,
+        "size": 1271200,
+        "md5": "2d7e7e2bd6d565a93a8c52ac7e43be91"
+      }
+    ],
+    "bridge": [
+      {
+        "file": "bridge/bootloader.bin",
+        "address": 8192,
+        "size": 15632,
+        "md5": "085f94925a6e97cbdc70af3f34858ecf"
+      },
+      {
+        "file": "bridge/partition-table.bin",
+        "address": 32768,
+        "size": 3072,
+        "md5": "5d61d196adc3dba01928f264eb169be7"
+      },
+      {
+        "file": "bridge/c6_uart_bridge.bin",
+        "address": 65536,
+        "size": 189776,
+        "md5": "d9e0adec40d0b42410d90eba4b733b99"
+      }
+    ]
+  },
+  "apps": [
+    {
+      "slug": "nl.why2025.sshterm",
+      "title": "SSH Terminal",
+      "size": 1831856
+    },
+    {
+      "slug": "com.annejan.supaplex",
+      "title": "Supaplex",
+      "size": 827600
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+idf_component_register(
+    SRCS src/encoding.c src/keyboard.c src/mouse.c src/parser.c src/pen.c src/screen.c src/state.c src/unicode.c src/vterm.c
+    INCLUDE_DIRS include
+    PRIV_INCLUDE_DIRS src)
+target_compile_options(${COMPONENT_LIB} PRIVATE -std=gnu99 -Wno-unused-variable -Wno-unused-function -Wno-sign-compare -Wno-implicit-fallthrough -Wno-error)

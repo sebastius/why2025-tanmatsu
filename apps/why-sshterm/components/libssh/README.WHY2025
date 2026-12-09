@@ -1,0 +1,2 @@
+Copy of the ESP-IDF component david-cermak/libssh 0.12.2 (LGPL-2.1), with one fix in port/idf_compat.h:
+NI_NUMERICHOST is taken from sock_utils (netdb_macros.h) so getnameinfo() accepts it.

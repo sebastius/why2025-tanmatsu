@@ -1,0 +1,8 @@
+[submodule "tanmatsu-launcher"]
+	path = tanmatsu-launcher
+	url = https://github.com/sebastius/tanmatsu-launcher.git
+	branch = why2025
+[submodule "apps/tanmatsu-supaplex"]
+	path = apps/tanmatsu-supaplex
+	url = https://github.com/sebastius/tanmatsu-supaplex.git
+	branch = why2025

@@ -1,0 +1,67 @@
+# Tanmatsu launcher for the WHY2025 badge
+
+The [Tanmatsu launcher](https://github.com/Nicolai-Electronics/tanmatsu-launcher) and Tanmatsu apps, ported to the
+[WHY2025](https://why2025.org) camp badge (ESP32-P4 + ESP32-C6, 720×720 display, keyboard).
+
+**Web flasher: <https://sebastius.github.io/why2025-tanmatsu/>** (Chrome/Edge, badge on the side USB-C port)
+
+What works: display, keyboard (all keys, Fn layer, the six symbol keys), WiFi through the C6, SD card, internal
+storage, the AppFS app installer, BadgeLink over the serial port.
+
+## Contents
+
+| Path | What |
+| --- | --- |
+| `components/badge-bsp/` | badge-bsp 2.0.2 with a `why2025` target: display (ST7703 over MIPI DSI, RGB565), TCA8418 keyboard, SD card, power. Used by the launcher and every app through `override_path`. |
+| `tanmatsu-launcher/` | submodule: [sebastius/tanmatsu-launcher](https://github.com/sebastius/tanmatsu-launcher/tree/why2025), branch `why2025` |
+| `apps/why-sshterm/` | **SSH Terminal**: libssh client with an Ed25519 key generator (keys in internal flash, optional passphrase), public key as QR code, address book, themes, fonts, scrollback, and [Tailscale](apps/why-sshterm/components/microlink/README.WHY2025) via MicroLink |
+| `apps/tanmatsu-supaplex/` | submodule: [sebastius/tanmatsu-supaplex](https://github.com/sebastius/tanmatsu-supaplex/tree/why2025), Supaplex. The game data is not included: put it on the SD card in `/sd/supaplex`. |
+| `c6-hosted/fork/` | ESP-Hosted 2.12.3 slave firmware for the C6 (SDIO). Changed: the C6 drives the display and keyboard backlights (C6 GPIO15 / GPIO10) like BadgeVMS does; without it the display stays dark. |
+| `tools/` | install and BadgeLink helpers, the C6 UART bridge, a display test, `make_webflasher.py` |
+| `docs/` | the web flasher (GitHub Pages) with the current binaries |
+
+## Building
+
+You need ESP-IDF **v6.0.2** in `esp-idf/` (or point `IDF_PATH` at it):
+
+    git clone --recursive https://github.com/sebastius/why2025-tanmatsu.git
+    cd why2025-tanmatsu
+    git clone -b v6.0.2 --recursive https://github.com/espressif/esp-idf.git
+    ./esp-idf/install.sh esp32p4,esp32c6
+
+Launcher:
+
+    cd tanmatsu-launcher
+    make build DEVICE=why2025 FAT=1 IDF_PATH=$PWD/../esp-idf IDF_SOURCE=$PWD/../esp-idf/export.sh
+
+Apps: `apps/why-sshterm/build.sh`, and `make build DEVICE=why2025 ...` in `apps/tanmatsu-supaplex`.
+
+## Flashing from the command line
+
+The side USB-C port is a CH340 on the P4's console UART, with the usual auto-reset.
+
+    # launcher only (keeps /int, WiFi and apps)
+    esptool --chip esp32p4 -p /dev/ttyUSB0 -b 921600 write-flash 0x20000 tanmatsu-launcher/build/why2025/launcher.bin
+    # apps into AppFS, keeping the other installed apps (only changed sectors are written)
+    tools/install_apps_why2025.py nl.why2025.sshterm=apps/why-sshterm/build/why2025/application.bin:"SSH Terminal"
+
+The C6 is not on USB. To flash it, run `tools/c6-uart-bridge` on the P4: it holds the C6 in download mode and
+passes the UART through at 115200 baud. Then flash `c6-hosted/fork/slave/build` with
+`--before no-reset --after no-reset`, and put the launcher back. The web flasher's *First install* does exactly
+these three steps. More notes (in Dutch): [tools/README-why2025-launcher.md](tools/README-why2025-launcher.md).
+
+Back to the original firmware: the official [BadgeVMS web flasher](https://why-prog.heplaphon.com/).
+
+## Hardware notes
+
+- P4 GPIO12 = C6 CHIP_PU, GPIO13 = C6 BOOT, GPIO15 = P4 RX ← C6 TX, GPIO16 = P4 TX → C6 RX.
+- The display must run RGB565 end to end (DPI output and panel COLMOD); RGB888 from a 565 framebuffer shows garbage.
+- The space bar has three switches (key codes 65–67); the BSP merges them.
+- Symbol keys, left to right as printed: red square, orange triangle, yellow cross, green circle, cyan cloud, purple
+  diamond. In Tanmatsu terms the cross is F1, the triangle F2 and the square F3.
+
+## Licences
+
+Each part keeps its own licence: the launcher and badge-bsp are MIT (Nicolai Electronics), ESP-Hosted and esptool-js
+Apache-2.0, libssh LGPL-2.1, MicroLink MIT with BSD-3-Clause WireGuard, libvterm MIT, Supaplex GPL-3. The changes
+and new code in this repository are MIT unless a file says otherwise.

@@ -1,0 +1,3 @@
+Vendored from https://github.com/CamM2325/microlink commit ebfd26a (2026-11-26), MIT/BSD-3. Local changes: see below.
+- src/ml_tcp.c + include/microlink.h: added microlink_tcp_detach_fd() (hand the socket to libssh).
+- CMakeLists.txt: -Wno-error for stringop-truncation / unterminated-string-initialization (GCC 15).

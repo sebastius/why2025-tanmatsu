@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHY2025 badge · Tanmatsu launcher web flasher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Tanmatsu launcher for the WHY2025 badge</h1>
+    <p class="lede">Flash the <a href="https://github.com/Nicolai-Electronics/tanmatsu-launcher">Tanmatsu launcher</a>
+      and apps onto your WHY2025 badge from the browser. Source, build notes and the BSP:
+      <a href="https://github.com/sebastius/why2025-tanmatsu">sebastius/why2025-tanmatsu</a>.</p>
+    <p class="build" id="build">Loading firmware list…</p>
+  </header>
+
+  <section id="unsupported" class="note warn" hidden>
+    This page needs the Web Serial API: use Chrome, Edge or another Chromium browser on a desktop computer.
+  </section>
+
+  <section class="card">
+    <h2>1 · Connect</h2>
+    <p>Plug the badge in with the USB-C port on its <strong>side</strong> (the serial port, a CH340), switch it on and
+      choose the port. On Linux you may need to be in the <code>dialout</code> group.</p>
+    <button id="connect" class="primary">Choose serial port</button>
+    <span id="port-state" class="muted">Not connected</span>
+  </section>
+
+  <section class="card">
+    <h2>2 · Choose what to do</h2>
+
+    <div class="action">
+      <h3>Update</h3>
+      <p>For a badge that already runs this launcher. Writes the launcher and, if ticked, the apps.
+        Your WiFi networks, settings and files on the internal storage (<code>/int</code>, e.g. SSH keys) stay.</p>
+      <label><input type="checkbox" id="update-apps" checked> Also (re)install the apps:
+        <span id="app-list" class="muted"></span>. This replaces all installed apps.</label>
+      <button id="do-update" disabled>Update</button>
+    </div>
+
+    <div class="action">
+      <h3>First install</h3>
+      <p>For a badge with the original firmware (BadgeVMS). Three steps in one go, about five minutes:</p>
+      <ol>
+        <li>a small helper program on the main chip (ESP32-P4) that passes the serial port through to the radio chip,</li>
+        <li>the WiFi firmware (ESP-Hosted) on the radio chip (ESP32-C6), at 115200 baud,</li>
+        <li>the launcher, its internal storage and the apps on the ESP32-P4.</li>
+      </ol>
+      <p class="warn-text">This erases BadgeVMS and everything stored on the badge's flash. The SD card is not touched.</p>
+      <button id="do-full" disabled>First install</button>
+    </div>
+
+    <details>
+      <summary>Single steps and going back</summary>
+      <p>If the first install stopped halfway, run the steps one by one. Step 2 only works right after step 1.</p>
+      <button id="do-bridge" disabled>Step 1: helper on the P4</button>
+      <button id="do-c6" disabled>Step 2: WiFi firmware on the C6</button>
+      <button id="do-launcher" disabled>Step 3: launcher + storage + apps</button>
+      <p>Back to the original firmware: use the official
+        <a href="https://why-prog.heplaphon.com/">BadgeVMS web flasher</a>; BadgeVMS puts its own radio firmware back.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>3 · Progress</h2>
+    <div id="steps"></div>
+    <pre id="log" aria-live="polite"></pre>
+  </section>
+
+  <footer>
+    Uses <a href="https://github.com/espressif/esptool-js">esptool-js</a> (Apache-2.0).
+    Not affiliated with WHY2025 or Nicolai Electronics. Flashing is at your own risk.
+  </footer>
+</main>
+<script type="module" src="js/flasher.js"></script>
+</body>
+</html>

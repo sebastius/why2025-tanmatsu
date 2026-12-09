@@ -1,0 +1,31 @@
+# Downloads and local state: never commit
+/esp-idf/
+/.venv/
+/backups/
+/source/
+/firmware/
+/c6-hosted/fork.zip
+/tools/.appfs_cache.bin
+
+# Build output
+build/
+managed_components/
+__pycache__/
+*.pyc
+
+# Generated sdkconfig files (the inputs are sdkconfig.defaults / sdkconfigs/*)
+/tools/*/sdkconfig
+/tools/*/sdkconfig.old
+/apps/why-sshterm/sdkconfig_why2025
+/apps/why-sshterm/sdkconfig_why2025.old
+
+# Other app clones live in apps/ too; only these are part of this repository
+/apps/*
+!/apps/why-sshterm/
+!/apps/tanmatsu-supaplex
+/apps/why-sshterm/third_party/
+
+# libssh upstream tests/examples (not needed to build; they contain test keys)
+/apps/why-sshterm/components/libssh/examples/
+/apps/why-sshterm/components/libssh/libssh-mirror/tests/
+/apps/why-sshterm/components/libssh/libssh-mirror/doc/

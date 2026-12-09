@@ -1,0 +1,46 @@
+:root {
+  --bg: #f6f5f2;
+  --card: #ffffff;
+  --fg: #1d1d1f;
+  --muted: #6b6b70;
+  --line: #e2e0da;
+  --accent: #1f6feb;
+  --warn: #b3261e;
+  --ok: #2e7d32;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151517; --card: #1f1f22; --fg: #ececf0; --muted: #a0a0a8; --line: #34343a; --accent: #5b9dff; --warn: #ff7a70; --ok: #6cc070; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+h1 { font-size: 1.7rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 1.1rem; margin: 0 0 10px; }
+h3 { font-size: 1rem; margin: 0 0 4px; }
+a { color: var(--accent); }
+code { font-size: 0.9em; background: color-mix(in srgb, var(--line) 50%, transparent); padding: 1px 5px; border-radius: 4px; }
+.lede { margin: 0 0 6px; }
+.build, .muted { color: var(--muted); font-size: 0.9rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 18px 0; }
+.action { padding: 14px 0; border-top: 1px solid var(--line); }
+.action:first-of-type { border-top: 0; padding-top: 0; }
+.action p, .action ol { margin: 4px 0 10px; }
+label { display: block; margin: 0 0 12px; }
+button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; margin: 4px 8px 4px 0; }
+button.primary, .action button { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+summary { cursor: pointer; color: var(--muted); }
+.note { border-radius: 10px; padding: 12px 16px; }
+.warn { background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.warn-text { color: var(--warn); }
+.step { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0 0 10px; }
+.step .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.step .bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.step.done .bar span { background: var(--ok); width: 100%; }
+.step.failed .bar span { background: var(--warn); }
+.step .state { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+pre#log { background: color-mix(in srgb, var(--line) 35%, transparent); border-radius: 8px; padding: 10px 12px; max-height: 260px; overflow: auto; font-size: 12px; margin: 10px 0 0; white-space: pre-wrap; }
+pre#log:empty { display: none; }
+footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 28px; }
