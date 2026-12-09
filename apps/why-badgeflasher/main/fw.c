@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "cJSON.h"
+#include "esp_attr.h"
 #include "esp_crt_bundle.h"
 #include "esp_heap_caps.h"
 #include "esp_http_client.h"
@@ -13,7 +14,7 @@
 #include "esp_rom_md5.h"
 
 static const char* TAG = "fw";
-fw_manifest_t      fw;
+EXT_RAM_BSS_ATTR fw_manifest_t fw;  // PSRAM: internal RAM is short
 
 #define MANIFEST_PATH FW_DIR "/manifest.json"
 #define FILES_DIR     FW_DIR "/files"
@@ -196,7 +197,7 @@ int fw_fetch_manifest(char* err, size_t err_len) {
     size_t len  = 0;
     char*  text = http_get(FW_BASE "manifest.json", 256 * 1024, &len, err, err_len);
     if (!text) return -1;
-    static fw_manifest_t fresh;
+    EXT_RAM_BSS_ATTR static fw_manifest_t fresh;
     if (!parse(text, &fresh)) {
         snprintf(err, err_len, "the firmware list does not read");
         free(text);

@@ -1,5 +1,6 @@
 #include "appfs.h"
 #include <string.h>
+#include "esp_attr.h"
 #include "esp_rom_crc.h"
 
 #define DESC     128
@@ -22,7 +23,7 @@ static uint8_t* desc(appfs_meta_t* m, int p) { return m->raw + DESC + p * DESC; 
 static const uint8_t* cdesc(const appfs_meta_t* m, int p) { return m->raw + DESC + p * DESC; }
 
 static bool parse_copy(const uint8_t* sector0, int index, uint32_t* serial) {
-    static uint8_t check[APPFS_META_SIZE];
+    EXT_RAM_BSS_ATTR static uint8_t check[APPFS_META_SIZE];  // PSRAM: internal RAM is short
     const uint8_t* raw = sector0 + index * APPFS_META_SIZE;
     if (memcmp(raw, MAGIC, 8)) return false;
     memcpy(check, raw, APPFS_META_SIZE);
@@ -101,7 +102,7 @@ int appfs_add(appfs_meta_t* m, const char* slug, const char* title, uint16_t ver
     // free pages first: until the commit the old copy of this app stays intact; its pages only if needed
     for (int p = 0; p < APPFS_PAGES && n < need; p++)
         if (desc(m, p)[117] == USE_FREE) pages[n++] = p;
-    appfs_app_t apps[APPFS_PAGES];
+    EXT_RAM_BSS_ATTR static appfs_app_t apps[APPFS_PAGES];
     int         count = appfs_list(m, apps, APPFS_PAGES);
     for (int i = 0; i < count; i++)
         if (!strcmp(apps[i].slug, slug)) free_chain(m, apps[i].first);

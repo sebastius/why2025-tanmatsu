@@ -60,6 +60,12 @@ the code does not show.
     bootsel (0x50108000).
   - The AppFS bootloader then crashed in `appfsBlMmap`, and the screen stayed black.
   - Recovery: write zeros to 0x118 bytes at 0x50108000 with esptool's `write_reg`, then do a hard reset.
+- **Internal RAM is short.** With 32 KB main stack, 78 KB of static buffers in internal RAM made
+  `esp_startup_start_app` assert (`res == pdTRUE`: the main task could not be created). The app then crashed at
+  every start, and the retained bootsel sent every reset back into it, leaving a black screen. Recovery is the same
+  as for a garbage bootsel (see the next item). Big static buffers therefore go to PSRAM with `EXT_RAM_BSS_ATTR`, as
+  in `fw.c` and `appfs.c`. Keep `.dram0.bss` near Fahrplan's 16 KB; check it with
+  `riscv32-esp-elf-objdump -h build/why2025/application.elf`.
 - **AppFS is 8 MB.** Check that the app fits beside the others: `appfs list`.
 - **Size limit:** the AppFS bootloader maps at most 50 × 64 KB of an app. `build.sh` checks this.
 - **Connecting resets the target:** `esp_loader_connect*()` always calls `enter_bootloader` (DTR/RTS). For the C6

@@ -19,7 +19,7 @@
       "targets": [
         "WHY2025"
       ],
-      "revision": 1,
+      "revision": 2,
       "bsp_version": 2,
       "type": "appfs",
       "executable": "badgeflasher-why2025.bin"
