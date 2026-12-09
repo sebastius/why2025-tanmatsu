@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
-  "launcher": "7f229cb",
-  "repo": "77777b0",
+  "launcher": "09aa2ea",
+  "repo": "f751f52",
   "parts": {
     "p4": [
       {
@@ -25,8 +25,8 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1698592,
-        "md5": "f00c45331794665154b9798064e02284"
+        "size": 1699184,
+        "md5": "1f595a5ee1b8d0d1f476fbf0de281f40"
       },
       {
         "file": "p4/appfs.bin",
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "cd3fed1077bd90d6b61cb50d45815ec8"
+        "md5": "21dd41acd937cc1f328723d464f62a33"
       }
     ],
     "c6": [
