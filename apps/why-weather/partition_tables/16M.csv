@@ -1,0 +1,9 @@
+# ESP-IDF Partition Table
+# Name,   Type, SubType, Offset,   Size,   Flags
+nvs,	data,	nvs,	0x19000,	16K,
+otadata,	data,	ota,	0x1D000,	8K,
+phy_init,	data,	phy,	0x1F000,	4K,
+# Only for the build's size check: the app runs from the launcher's AppFS.
+ota_0,	0,	ota_0,	0x20000,	4096K,
+appfs,	0x43,	3,	0x420000,	8192K,
+locfd,	data,	fat,	0xC20000,	3968K,

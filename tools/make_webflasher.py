@@ -36,6 +36,8 @@ APPS = [  # (slug, title, binary, metadata folder, extra files for /int/apps/<sl
      "apps/why-comicchat/metadata", ["apps/why-comicchat/build/why2025/art.bin"]),
     ("nl.why2025.fahrplan", "Fahrplan", "apps/why-fahrplan/build/why2025/application.bin",
      "apps/why-fahrplan/metadata", []),
+    ("nl.why2025.weather", "Weather station", "apps/why-weather/build/why2025/application.bin",
+     "apps/why-weather/metadata", []),
 ]
 
 # (group, name in docs/firmware/<group>/, source, flash address)

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
-  "launcher": "09aa2ea",
-  "repo": "1b32de4",
+  "launcher": "5023400",
+  "repo": "69a5ca0",
   "parts": {
     "p4": [
       {
@@ -25,20 +25,20 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1699184,
-        "md5": "1f595a5ee1b8d0d1f476fbf0de281f40"
+        "size": 1702288,
+        "md5": "7a355df7ffda816308e0004732257427"
       },
       {
         "file": "p4/appfs.bin",
         "address": 4325376,
-        "size": 6385664,
-        "md5": "d85dc1e32462f60bf95e9e3874452db4"
+        "size": 6918144,
+        "md5": "70000d448828b3c7e8fe9554eaa5169a"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "01ae8d0e4b803964e0fdca621d6efa32"
+        "md5": "d7dd3b6709c020f5c0612f51d8e14177"
       }
     ],
     "c6": [
@@ -132,6 +132,16 @@
       "file": "apps/nl.why2025.fahrplan.bin",
       "size": 1338608,
       "md5": "5be091d32eff722ad7d62401cd5aa307"
+    },
+    {
+      "slug": "nl.why2025.weather",
+      "title": "Weather station",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Temperature, humidity, air pressure and air quality from the badge's BME680 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
+      "file": "apps/nl.why2025.weather.bin",
+      "size": 493168,
+      "md5": "2f5539894588ca999a503a6ec0afc0e0"
     }
   ]
 }

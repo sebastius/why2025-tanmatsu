@@ -1,0 +1,26 @@
+{
+  "name": "Weather station",
+  "description": "Temperature, humidity, air pressure and air quality from the badge's BME680 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
+  "categories": [
+    "utility"
+  ],
+  "version": "0.1.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Sebastian",
+  "license_type": "MIT",
+  "application": [
+    {
+      "targets": [
+        "WHY2025"
+      ],
+      "revision": 1,
+      "bsp_version": 2,
+      "type": "appfs",
+      "executable": "weather-why2025.bin"
+    }
+  ]
+}
