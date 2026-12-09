@@ -91,10 +91,16 @@ export function freeBytes(meta) {
 // Put an app into meta (replacing one with the same slug). Returns the flash writes for its data:
 // [{offset, data}] relative to the partition start, contiguous pages merged.
 export function addApp(meta, { slug, title, version, data }) {
-  for (const a of listApps(meta)) if (a.slug === slug) freeChain(meta, a.first);
   const need = Math.ceil(data.length / SECTOR);
   const pages = [];
+  // free pages first: until the commit the old copy of this app stays intact; its pages only if needed
   for (let p = 0; p < PAGES && pages.length < need; p++) if (used(meta, p) === USE_FREE) pages.push(p);
+  for (const a of listApps(meta)) if (a.slug === slug) freeChain(meta, a.first);
+  if (pages.length < need) {
+    for (let p = 0; p < PAGES && pages.length < need; p++)
+      if (used(meta, p) === USE_FREE && !pages.includes(p)) pages.push(p);
+    pages.sort((x, y) => x - y);
+  }
   if (pages.length < need)
     throw new Error(`Not enough room in AppFS for ${title}: ${Math.round(data.length / 1024)} KB needed, ` +
       `${Math.round(freeBytes(meta) / 1024)} KB free. Remove an app in the launcher first.`);

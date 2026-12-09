@@ -14,15 +14,22 @@ let manifest = null;
 let port = null;
 let busy = false;
 
+// Appending to textContent re-lays out the whole log for every line, and esptool-js logs every block:
+// append text nodes and scroll once per frame. The per-block "Writing at" lines are shown by the progress bar.
+let scrollQueued = false;
+function out(s) {
+  logEl.appendChild(document.createTextNode(s));
+  if (!scrollQueued) {
+    scrollQueued = true;
+    requestAnimationFrame(() => { scrollQueued = false; logEl.scrollTop = logEl.scrollHeight; });
+  }
+}
 const terminal = {
   clean() {},
-  writeLine(s) { log(s); },
-  write(s) { logEl.textContent += s; logEl.scrollTop = logEl.scrollHeight; },
+  writeLine(s) { if (!/^Writing at 0x/.test(s)) log(s); },
+  write(s) { out(s); },
 };
-function log(s) {
-  logEl.textContent += s + "\n";
-  logEl.scrollTop = logEl.scrollHeight;
-}
+function log(s) { out(s + "\n"); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const kb = (n) => Math.round(n / 1024) + " KB";
 
@@ -53,22 +60,44 @@ const part = (group, name) => manifest.parts[group].find((p) => p.file === `${gr
 const blank = (address, size) => ({ address, data: new Uint8Array(size).fill(0xff), label: "erase" });
 
 // ---- one esptool session ----
-async function flashSession(step, { chip, baud, before, after, parts }) {
+// Everything runs through esptool's stub at 115200 baud. Web Serial cannot change the baud rate of an open
+// port (esptool-js reopens it, and that resets the badge), and writing through the P4's ROM loader at
+// 921600 baud was no faster in the browser (about 10 KB/s either way, while the stub's 16 KB blocks and
+// a single session keep it simple): about 1.5 minutes for 1 MB compressed.
+const debugLevel = () => Number(new URLSearchParams(location.search).get("debug") || 0);
+
+async function checkChip(loader, chip) {
+  const name = loader.chip.CHIP_NAME;
+  if (name !== chip) throw new Error(`Expected an ${chip} on this port, found ${name}`);
+}
+
+async function restart(transport) {
+  // esptool-js only releases RTS for a hard reset (it expects RTS to be high already): pull EN low
+  // and let go, like esptool does, or the badge keeps running the loader with a dark screen.
+  log("Restarting the badge...");
+  await transport.setSignals(false, true);
+  await sleep(100);
+  await transport.setSignals(false, false);
+}
+
+async function flashSession(step, { chip, before, after, parts }) {
   step.state("connecting");
-  const transport = new Transport(port, false);
-  const loader = new ESPLoader({ transport, baudrate: baud, romBaudrate: 115200, terminal });
+  const debug = debugLevel();
+  const transport = new Transport(port, debug >= 2);
+  const loader = new ESPLoader({ transport, baudrate: 115200, romBaudrate: 115200, terminal,
+    debugLogging: debug >= 1 });
   try {
     await loader.main(before);
-    const name = loader.chip.CHIP_NAME;
-    if (name !== chip) throw new Error(`Expected an ${chip} on this port, found ${name}`);
+    await checkChip(loader, chip);
+    // parts: a list, or a function of the loader (installing single apps reads the badge first)
+    const list = typeof parts === "function" ? await parts(step, loader) : parts;
     step.state("downloading");
     const files = [];
-    // parts: a list, or a function that works out the writes with the badge (installing single apps)
-    const list = typeof parts === "function" ? await parts(loader, step) : parts;
     for (const p of list) files.push(p.data ? p : { address: p.address, data: await fetchPart(p) });
     const total = files.reduce((n, f) => n + f.data.length, 0);
     const offsets = files.map((_, i) => files.slice(0, i).reduce((n, f) => n + f.data.length, 0));
     step.state(`writing ${kb(total)}`);
+    const t0 = Date.now();
     await loader.writeFlash({
       fileArray: files.map((f) => ({ data: f.data, address: f.address })),
       flashMode: "keep", flashFreq: "keep", flashSize: "keep",
@@ -76,7 +105,9 @@ async function flashSession(step, { chip, baud, before, after, parts }) {
       reportProgress: (i, written, size) => step.progress((offsets[i] + (written / size) * files[i].data.length) / total),
       calculateMD5Hash: md5,
     });
-    await loader.after(after);
+    log(`Written in ${Math.round((Date.now() - t0) / 1000)} s.`);
+    if (after === "hard_reset") await restart(transport);
+    else await loader.after(after);
     step.done();
   } catch (e) {
     step.fail("failed");
@@ -87,7 +118,6 @@ async function flashSession(step, { chip, baud, before, after, parts }) {
 }
 
 // ---- the actions ----
-const P4_BAUD = 921600;
 
 function launcherParts({ storage, apps }) {
   const p = [part("p4", "bootloader.bin"), part("p4", "partition-table.bin"), part("p4", "ota_data_initial.bin"),
@@ -102,7 +132,7 @@ function launcherParts({ storage, apps }) {
 
 // Install the chosen apps into AppFS and keep the other apps: read the AppFS metadata from the badge,
 // write each app into free pages, then the new metadata (the commit, written last).
-async function appWrites(loader, step, apps) {
+async function appWrites(step, loader, apps) {
   const { address, size } = manifest.appfs;
   step.state("reading the installed apps");
   const sector0 = await loader.readFlash(address, SECTOR);
@@ -123,15 +153,15 @@ async function appWrites(loader, step, apps) {
 }
 
 const steps = {
-  apps: (apps) => ({ title: "ESP32-P4: " + apps.map((a) => a.title).join(", "), chip: "ESP32-P4", baud: P4_BAUD,
-    before: "default_reset", after: "hard_reset", parts: (loader, step) => appWrites(loader, step, apps) }),
-  bridge: () => ({ title: "ESP32-P4: helper program (UART bridge to the C6)", chip: "ESP32-P4", baud: P4_BAUD,
+  apps: (apps) => ({ title: "ESP32-P4: " + apps.map((a) => a.title).join(", "), chip: "ESP32-P4",
+    before: "default_reset", after: "hard_reset", parts: (step, loader) => appWrites(step, loader, apps) }),
+  bridge: () => ({ title: "ESP32-P4: helper program (UART bridge to the C6)", chip: "ESP32-P4",
     before: "default_reset", after: "hard_reset", parts: manifest.parts.bridge }),
-  c6: () => ({ title: "ESP32-C6: WiFi firmware (ESP-Hosted), 115200 baud", chip: "ESP32-C6", baud: 115200,
+  c6: () => ({ title: "ESP32-C6: WiFi firmware (ESP-Hosted), 115200 baud", chip: "ESP32-C6",
     before: "no_reset", after: "no_reset", parts: manifest.parts.c6 }),
-  launcherFull: () => ({ title: "ESP32-P4: launcher, internal storage and apps", chip: "ESP32-P4", baud: P4_BAUD,
+  launcherFull: () => ({ title: "ESP32-P4: launcher, internal storage and apps", chip: "ESP32-P4",
     before: "default_reset", after: "hard_reset", parts: launcherParts({ storage: true, apps: true }) }),
-  update: () => ({ title: "ESP32-P4: launcher", chip: "ESP32-P4", baud: P4_BAUD, before: "default_reset",
+  update: () => ({ title: "ESP32-P4: launcher", chip: "ESP32-P4", before: "default_reset",
     after: "hard_reset", parts: launcherParts({ storage: false, apps: false }) }),
 };
 
