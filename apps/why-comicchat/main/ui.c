@@ -196,6 +196,21 @@ void ui_frame(const char* title, const char* const hints[6], const char* enter_h
     }
 }
 
+// An Enter key in the middle of the footer, for questions where Enter is not the obvious thing (Yes).
+static void ui_enter_key(const char* label) {
+    const theme_t* t  = ui_theme();
+    const font_t*  f  = ui_font();
+    const char*    kc = "Enter";
+    const font_t*  kf = ui_small();
+    int kw = gfx_text_width(kf, kc) + 14, kh = kf->h + 8;
+    int w  = kw + 8 + gfx_text_width(f, label);
+    int x  = (GFX_W - w) / 2, y = GFX_H - UI_FOOTER_H;
+    int ky = y + 1 + (UI_FOOTER_H - kh) / 2;
+    gfx_rect(x, ky, kw, kh, 2, RGB(t->bar_fg));
+    gfx_text(x + 7, ky + 4, kf, kc, RGB(t->bar_fg), -1, 0);
+    gfx_text(x + kw + 8, y + 1 + (UI_FOOTER_H - f->h) / 2, f, label, RGB(t->bar_fg), -1, 0);
+}
+
 int ui_wrap_text(int x, int y, int w, const font_t* f, const char* text, uint16_t color) {
     int cols = w / f->w;
     const char* p = text;
@@ -386,6 +401,7 @@ void ui_message(const char* title, const char* text) {
 bool ui_confirm(const char* title, const char* text) {
     static const char* hints[6] = {"No", NULL, NULL, NULL, NULL, NULL};
     ui_frame(title, hints, "Yes");
+    ui_enter_key("Yes");
     ui_wrap_text(24, UI_HEADER_H + 30, GFX_W - 48, ui_font(), text, RGB(ui_theme()->fg));
     gfx_present();
     ukey_t k;

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
   "launcher": "7f229cb",
-  "repo": "2a1fbd9",
+  "repo": "fcd2a94",
   "parts": {
     "p4": [
       {
@@ -32,13 +32,13 @@
         "file": "p4/appfs.bin",
         "address": 4325376,
         "size": 5046272,
-        "md5": "68db83557f84342800a404669c389a6e"
+        "md5": "e6675d512fbbfb909b0feb11b3a3a71e"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "6e076db5c74492172b6acead99bb37cd"
+        "md5": "6db0576c01b2aa73e805e09d001b5291"
       }
     ],
     "c6": [
@@ -116,12 +116,12 @@
     {
       "slug": "nl.why2025.comicchat",
       "title": "Comic Chat",
-      "version": "0.7.0",
-      "revision": 11,
+      "version": "0.7.1",
+      "revision": 12,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "apps/nl.why2025.comicchat.bin",
-      "size": 2227200,
-      "md5": "35ae5850c04c8525238e82ee80667eff"
+      "size": 2225936,
+      "md5": "5a4e7ee16d65f80c8ee9e8e4c0aaf7db"
     }
   ]
 }

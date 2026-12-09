@@ -980,6 +980,18 @@ leave:
 
 // ---------------------------------------------------------------- servers and settings
 
+// Asks first; true when the server was deleted
+static bool delete_server(int index) {
+    if (index < 0 || index >= servers_count) return false;
+    char text[96];
+    snprintf(text, sizeof(text), "Delete '%s'?", servers[index].name[0] ? servers[index].name : servers[index].host);
+    if (!ui_confirm("Delete server", text)) return false;
+    memmove(&servers[index], &servers[index + 1], (servers_count - index - 1) * sizeof(server_t));
+    servers_count--;
+    servers_save();
+    return true;
+}
+
 static void edit_server(int index, bool is_new) {
     server_t s = is_new ? server_t{"", "", 6697, true, "", "", SERVER_IRC, "", "", ""} : servers[index];
     if (is_new) {  // which kind?
@@ -1093,17 +1105,9 @@ static void edit_server(int index, bool is_new) {
                     ui_input("Server password", "Password (empty: none):", s.password, sizeof(s.password), true);
                 break;
             case F_FORGET: s.token[0] = 0; break;
-            case F_DELETE: {
-                char text[96];
-                snprintf(text, sizeof(text), "Delete '%s'?", s.name);
-                if (ui_confirm("Delete server", text)) {
-                    memmove(&servers[index], &servers[index + 1], (servers_count - index - 1) * sizeof(server_t));
-                    servers_count--;
-                    servers_save();
-                    return;
-                }
+            case F_DELETE:
+                if (delete_server(index)) return;
                 break;
-            }
         }
     }
 }
@@ -1170,7 +1174,8 @@ static void screen_servers(void) {
                          servers[i].host);
             items[i] = {servers[i].name, details[i]};
         }
-        const char* hints[6] = {"Quit", "New", "Edit", NULL, "Settings", NULL};
+        const char* hints[6] = {"Quit", "New", servers_count ? "Edit" : NULL, servers_count ? "Delete" : NULL,
+                                 "Settings", NULL};
         int         r        = ui_list("Comic Chat", items, servers_count, &sel, hints, "Connect", "No servers: add one with the triangle key.");
         if (r == 'E' && sel < servers_count) {
             server_t s = servers[sel];
@@ -1199,6 +1204,7 @@ static void screen_servers(void) {
         if (r == -1 || r == 0) return;
         if (r == 1) edit_server(servers_count, true);
         if (r == 2 && servers_count) edit_server(sel, false);
+        if (r == 3 && servers_count) delete_server(sel);
         if (r == 4) screen_settings();
     }
 }

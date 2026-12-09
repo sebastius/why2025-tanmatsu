@@ -16,12 +16,6 @@ server_t   servers[MAX_SERVERS];
 int        servers_count;
 settings_t settings = {.theme = 0, .text_font = 1, .text_theme = 0, .realname = "Comic Chat on a WHY2025 badge", .character = -1, .background = 3};
 
-static const server_t default_servers[] = {
-    {"Libera.Chat", "irc.libera.chat", 6697, true, "#comicchat", "", SERVER_IRC, "", "", ""},
-    {"OFTC", "irc.oftc.net", 6697, true, "", "", SERVER_IRC, "", "", ""},
-    {"hackint", "irc.hackint.org", 6697, true, "", "", SERVER_IRC, "", "", ""},
-};
-
 static void strip(char* s) { s[strcspn(s, "\r\n")] = 0; }
 
 static void load_settings(void) {
@@ -57,11 +51,7 @@ void settings_save(void) {
 static void load_servers(void) {
     servers_count = 0;
     FILE* f = fopen(STORE_DIR "/servers.txt", "r");
-    if (!f) {
-        servers_count = sizeof(default_servers) / sizeof(default_servers[0]);
-        memcpy(servers, default_servers, sizeof(default_servers));
-        return;
-    }
+    if (!f) return;  // no servers yet: the list asks to add one
     char line[700];
     while (servers_count < MAX_SERVERS && fgets(line, sizeof(line), f)) {
         strip(line);
