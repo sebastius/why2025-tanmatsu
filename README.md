@@ -16,6 +16,8 @@ storage, the AppFS app installer, BadgeLink over the serial port.
 | `tanmatsu-launcher/` | submodule: [sebastius/tanmatsu-launcher](https://github.com/sebastius/tanmatsu-launcher/tree/why2025), branch `why2025` |
 | `apps/why-sshterm/` | **SSH Terminal**: libssh client with an Ed25519 key generator (keys in internal flash, optional passphrase), public key as QR code, address book, themes, fonts, scrollback, and [Tailscale](apps/why-sshterm/components/microlink/README.WHY2025) via MicroLink |
 | `apps/why-comicchat/` | **Comic Chat**: IRC as a comic strip with the characters and backdrops of Microsoft Comic Chat (MIT), or as plain IRC. Several channels and queries at once, The Lounge for a persistent connection. Builds for the WHY2025 badge and the Tanmatsu. See [its README](apps/why-comicchat/README.md). |
+| `apps/why-fahrplan/` | **Fahrplan**: the 40C3 schedule. Star talks, walk through your own list, filter by day, room, language, time and track; checks for a new Fahrplan at start. |
+| `apps/why-badgeflasher/` | **Badge Flasher**: flash another WHY2025 badge from this one (launcher update, apps, full install), at 1.5 Mbaud with compression, firmware from the web flasher kept on the SD card. Bottom port here → side port there. See [its README](apps/why-badgeflasher/README.md). |
 | `apps/tanmatsu-supaplex/` | submodule: [sebastius/tanmatsu-supaplex](https://github.com/sebastius/tanmatsu-supaplex/tree/why2025), Supaplex. The game data is not included: put it on the SD card in `/sd/supaplex`. |
 | `c6-hosted/fork/` | ESP-Hosted 2.12.3 slave firmware for the C6 (SDIO). Changed: the C6 drives the display and keyboard backlights (C6 GPIO15 / GPIO10) like BadgeVMS does; without it the display stays dark. |
 | `tools/` | install and BadgeLink helpers, the C6 UART bridge, a display test, `make_webflasher.py` |
@@ -58,6 +60,8 @@ Back to the original firmware: the official [BadgeVMS web flasher](https://why-p
 
 ## Hardware notes
 
+- The bottom (main) USB-C port goes through a USB switch (FSUSB42): P4 GPIO2 = 0 connects the P4's high-speed USB
+  (device or host, 5 V on the port), 1 (the pull-up default) the C6's USB-Serial/JTAG. Set it before starting USB.
 - P4 GPIO12 = C6 CHIP_PU, GPIO13 = C6 BOOT, GPIO15 = P4 RX ← C6 TX, GPIO16 = P4 TX → C6 RX.
 - The display must run RGB565 end to end (DPI output and panel COLMOD); RGB888 from a 565 framebuffer shows garbage.
 - The space bar has three switches (key codes 65–67); the BSP merges them.

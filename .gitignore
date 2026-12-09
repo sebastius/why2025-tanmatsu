@@ -27,6 +27,8 @@ __pycache__/
 /apps/why-comicchat/sdkconfig_*
 !/apps/why-fahrplan/
 /apps/why-fahrplan/sdkconfig_*
+!/apps/why-badgeflasher/
+/apps/why-badgeflasher/sdkconfig_*
 /apps/why-sshterm/third_party/
 
 # libssh upstream tests/examples (not needed to build; they contain test keys)
