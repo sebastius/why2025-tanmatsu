@@ -8,7 +8,9 @@ Takes the builds from:
   c6-hosted/fork/slave/build             (ESP-Hosted slave for the C6)
   tools/c6-uart-bridge/build             (P4 program that lets the host flash the C6)
   APPS below                             (each app's build/why2025/application.bin)
-and writes the binaries, an AppFS image with the apps and manifest.json.
+and writes the binaries, an AppFS image with the apps, the internal FAT image (/int) with the
+launcher's files plus a folder per app (metadata.json, icons and data files, so the launcher shows
+the icons) and manifest.json.
 """
 import datetime
 import hashlib
@@ -17,14 +19,21 @@ import json
 import pathlib
 import shutil
 import subprocess
+import tempfile
+import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/firmware"
 
 APPFS_SIZE = 8192 * 1024
-APPS = [  # (slug, title, binary)
-    ("nl.why2025.sshterm", "SSH Terminal", "apps/why-sshterm/build/why2025/application.bin"),
-    ("com.annejan.supaplex", "Supaplex", "apps/tanmatsu-supaplex/build/why2025/application.bin"),
+FAT_SIZE = 3968 * 1024  # locfd partition
+APPS = [  # (slug, title, binary, metadata folder, extra files for /int/apps/<slug>/)
+    ("nl.why2025.sshterm", "SSH Terminal", "apps/why-sshterm/build/why2025/application.bin",
+     "apps/why-sshterm/metadata", []),
+    ("com.annejan.supaplex", "Supaplex", "apps/tanmatsu-supaplex/build/why2025/application.bin",
+     "apps/tanmatsu-supaplex/metadata", []),
+    ("nl.why2025.comicchat", "Comic Chat", "apps/why-comicchat/build/why2025/application.bin",
+     "apps/why-comicchat/metadata", ["apps/why-comicchat/build/why2025/art.bin"]),
 ]
 
 # (group, name in docs/firmware/<group>/, source, flash address)
@@ -34,7 +43,7 @@ PARTS = [
     ("p4", "ota_data_initial.bin", "tanmatsu-launcher/build/why2025/ota_data_initial.bin", 0x1D000),
     ("p4", "launcher.bin", "tanmatsu-launcher/build/why2025/launcher.bin", 0x20000),
     ("p4", "appfs.bin", None, 0x420000),  # generated below
-    ("p4", "locfd.bin", "tanmatsu-launcher/build/why2025/locfd.bin", 0xC20000),
+    ("p4", "locfd.bin", None, 0xC20000),  # generated below
     ("c6", "bootloader.bin", "c6-hosted/fork/slave/build/bootloader/bootloader.bin", 0x0),
     ("c6", "partition-table.bin", "c6-hosted/fork/slave/build/partition_table/partition-table.bin", 0x8000),
     ("c6", "ota_data_initial.bin", "c6-hosted/fork/slave/build/ota_data_initial.bin", 0xD000),
@@ -57,7 +66,7 @@ def appfs_image():
     appfs = load_appfs()
     fs = appfs.AppFS(APPFS_SIZE)
     apps = []
-    for slug, title, path in APPS:
+    for slug, title, path, _, _ in APPS:
         data = (ROOT / path).read_bytes()
         fs.create_file(slug, title, 1, data)
         apps.append({"slug": slug, "title": title, "size": len(data)})
@@ -66,6 +75,42 @@ def appfs_image():
     end = len(data.rstrip(b"\xff"))
     end = (end + 4095) // 4096 * 4096
     return data[:end], apps
+
+
+def fat_image():
+    """The /int FAT image: the launcher's own files plus /apps/<slug>/ for each app."""
+    with tempfile.TemporaryDirectory() as tmp:
+        base = pathlib.Path(tmp) / "fat"
+        shutil.copytree(ROOT / "tanmatsu-launcher/fat/why2025", base)
+        for slug, title, binary, meta_dir, extra in APPS:
+            d = base / "apps" / slug
+            d.mkdir(parents=True)
+            meta = json.loads((ROOT / meta_dir / "metadata.json").read_text())
+            # The binary is in AppFS already: this folder gives the launcher the name and icons.
+            entries = meta["application"]
+            app = dict(next((e for e in entries if "why2025" in [t.lower() for t in e.get("targets", [])]), entries[0]))
+            app["targets"] = ["WHY2025"]
+            for k in ("assets", "external_only"):
+                app.pop(k, None)
+            meta["application"] = [app]
+            (d / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
+            for icon in meta.get("icon", {}).values():
+                shutil.copy(ROOT / meta_dir / icon, d / icon)
+            for f in extra:
+                shutil.copy(ROOT / f, d / pathlib.Path(f).name)
+        out = pathlib.Path(tmp) / "locfd.bin"
+        subprocess.run([str(idf_python()), str(ROOT / "esp-idf/components/fatfs/wl_fatfsgen.py"), str(base),
+                        "--long_name_support", "--use_default_datetime", "--partition_size", str(FAT_SIZE),
+                        "--output_file", str(out), "--sector_size", "4096"], check=True)
+        return out.read_bytes()
+
+
+def idf_python():
+    """wl_fatfsgen.py needs the ESP-IDF Python environment (construct)."""
+    envs = sorted(pathlib.Path.home().glob(".espressif/python_env/idf6*/bin/python"))
+    if not envs:
+        raise SystemExit("ESP-IDF Python environment not found (~/.espressif/python_env/idf6*)")
+    return envs[-1]
 
 
 def git_rev(path):
@@ -89,14 +134,22 @@ def main():
     for group, name, src, addr in PARTS:
         dst = OUT / group / name
         dst.parent.mkdir(parents=True, exist_ok=True)
-        if src is None:
+        if src is None and name == "appfs.bin":
             data, manifest["apps"] = appfs_image()
+        elif src is None:
+            data = fat_image()
         else:
             data = (ROOT / src).read_bytes()
         dst.write_bytes(data)
         manifest["parts"].setdefault(group, []).append({
             "file": f"{group}/{name}", "address": addr, "size": len(data), "md5": hashlib.md5(data).hexdigest()})
         print(f"{group}/{name:24} 0x{addr:07x} {len(data) // 1024:6} KB")
+    # Comic Chat downloads its drawings from here when art.bin is not on the device (comic/art_blob.h)
+    art = (ROOT / "apps/why-comicchat/build/why2025/art.bin").read_bytes()
+    dst = OUT / "comicchat" / f"art-{zlib.crc32(art) & 0xFFFFFFFF:08x}.bin"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_bytes(art)
+    print("wrote", dst)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print("wrote", OUT / "manifest.json")
 

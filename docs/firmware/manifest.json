@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
   "launcher": "7f229cb",
-  "repo": null,
+  "repo": "7593d86",
   "parts": {
     "p4": [
       {
@@ -31,14 +31,14 @@
       {
         "file": "p4/appfs.bin",
         "address": 4325376,
-        "size": 2732032,
-        "md5": "85d29c01638d5f8a7065c60d2ac3ee19"
+        "size": 5046272,
+        "md5": "3fcd07e8931ecaaaec46245d9673ffcd"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "5d78838ec8deccdced0b00b0a025eb39"
+        "md5": "5c120e10410cc424007be853616a328b"
       }
     ],
     "c6": [
@@ -92,12 +92,17 @@
     {
       "slug": "nl.why2025.sshterm",
       "title": "SSH Terminal",
-      "size": 1831856
+      "size": 1839456
     },
     {
       "slug": "com.annejan.supaplex",
       "title": "Supaplex",
       "size": 827600
+    },
+    {
+      "slug": "nl.why2025.comicchat",
+      "title": "Comic Chat",
+      "size": 2227200
     }
   ]
 }

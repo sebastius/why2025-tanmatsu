@@ -23,6 +23,8 @@ __pycache__/
 /apps/*
 !/apps/why-sshterm/
 !/apps/tanmatsu-supaplex
+!/apps/why-comicchat/
+/apps/why-comicchat/sdkconfig_*
 /apps/why-sshterm/third_party/
 
 # libssh upstream tests/examples (not needed to build; they contain test keys)

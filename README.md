@@ -15,6 +15,7 @@ storage, the AppFS app installer, BadgeLink over the serial port.
 | `components/badge-bsp/` | badge-bsp 2.0.2 with a `why2025` target: display (ST7703 over MIPI DSI, RGB565), TCA8418 keyboard, SD card, power. Used by the launcher and every app through `override_path`. |
 | `tanmatsu-launcher/` | submodule: [sebastius/tanmatsu-launcher](https://github.com/sebastius/tanmatsu-launcher/tree/why2025), branch `why2025` |
 | `apps/why-sshterm/` | **SSH Terminal**: libssh client with an Ed25519 key generator (keys in internal flash, optional passphrase), public key as QR code, address book, themes, fonts, scrollback, and [Tailscale](apps/why-sshterm/components/microlink/README.WHY2025) via MicroLink |
+| `apps/why-comicchat/` | **Comic Chat**: IRC as a comic strip with the characters and backdrops of Microsoft Comic Chat (MIT), or as plain IRC. Several channels and queries at once, The Lounge for a persistent connection. Builds for the WHY2025 badge and the Tanmatsu. See [its README](apps/why-comicchat/README.md). |
 | `apps/tanmatsu-supaplex/` | submodule: [sebastius/tanmatsu-supaplex](https://github.com/sebastius/tanmatsu-supaplex/tree/why2025), Supaplex. The game data is not included: put it on the SD card in `/sd/supaplex`. |
 | `c6-hosted/fork/` | ESP-Hosted 2.12.3 slave firmware for the C6 (SDIO). Changed: the C6 drives the display and keyboard backlights (C6 GPIO15 / GPIO10) like BadgeVMS does; without it the display stays dark. |
 | `tools/` | install and BadgeLink helpers, the C6 UART bridge, a display test, `make_webflasher.py` |
@@ -34,7 +35,10 @@ Launcher:
     cd tanmatsu-launcher
     make build DEVICE=why2025 FAT=1 IDF_PATH=$PWD/../esp-idf IDF_SOURCE=$PWD/../esp-idf/export.sh
 
-Apps: `apps/why-sshterm/build.sh`, and `make build DEVICE=why2025 ...` in `apps/tanmatsu-supaplex`.
+Apps: `apps/why-sshterm/build.sh`, `apps/why-comicchat/build.sh why2025` (or `tanmatsu`), and
+`make build DEVICE=why2025 ...` in `apps/tanmatsu-supaplex`. Then `tools/make_webflasher.py` collects everything
+in `docs/firmware/` for the web flasher, with a folder per app in the internal storage image (name and icon for the
+launcher; Comic Chat's drawings).
 
 ## Flashing from the command line
 
@@ -63,5 +67,6 @@ Back to the original firmware: the official [BadgeVMS web flasher](https://why-p
 ## Licences
 
 Each part keeps its own licence: the launcher and badge-bsp are MIT (Nicolai Electronics), ESP-Hosted and esptool-js
-Apache-2.0, libssh LGPL-2.1, MicroLink MIT with BSD-3-Clause WireGuard, libvterm MIT, Supaplex GPL-3. The changes
+Apache-2.0, libssh LGPL-2.1, MicroLink MIT with BSD-3-Clause WireGuard, libvterm MIT, Supaplex GPL-3, the Comic Chat
+art MIT (Microsoft, see `apps/why-comicchat/THIRD_PARTY_NOTICES.md`). The changes
 and new code in this repository are MIT unless a file says otherwise.
