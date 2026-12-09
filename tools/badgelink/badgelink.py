@@ -781,7 +781,9 @@ class Badgelink:
         """
         Create a directory on the badge.
         """
-        self.conn.simple_request(FsActionReq(type=FsActionMkdir, path=path), timeout=self.def_timeout)
+        # WHY2025: mkdir on a large SD card can take longer than def_timeout. A retry would send it again,
+        # and the late answer then arrives as the reply to the next request ("Invalid sync").
+        self.conn.simple_request(FsActionReq(type=FsActionMkdir, path=path), timeout=self.xfer_timeout, tries=1)
     
     def fs_rmdir(self, path: str):
         """
