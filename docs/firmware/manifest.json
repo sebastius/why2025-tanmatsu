@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
   "launcher": "09aa2ea",
-  "repo": "f751f52",
+  "repo": "1b32de4",
   "parts": {
     "p4": [
       {
@@ -32,13 +32,13 @@
         "file": "p4/appfs.bin",
         "address": 4325376,
         "size": 6385664,
-        "md5": "f402f305c54763bb9f2b4259197d4274"
+        "md5": "d85dc1e32462f60bf95e9e3874452db4"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "21dd41acd937cc1f328723d464f62a33"
+        "md5": "01ae8d0e4b803964e0fdca621d6efa32"
       }
     ],
     "c6": [
@@ -116,22 +116,22 @@
     {
       "slug": "nl.why2025.comicchat",
       "title": "Comic Chat",
-      "version": "0.7.1",
-      "revision": 12,
+      "version": "0.7.2",
+      "revision": 13,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "apps/nl.why2025.comicchat.bin",
-      "size": 2225936,
-      "md5": "5a4e7ee16d65f80c8ee9e8e4c0aaf7db"
+      "size": 2226816,
+      "md5": "7e5d5aa482a05b926a66983f899867c7"
     },
     {
       "slug": "nl.why2025.fahrplan",
       "title": "Fahrplan",
-      "version": "0.1.0",
-      "revision": 1,
+      "version": "0.1.1",
+      "revision": 2,
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "apps/nl.why2025.fahrplan.bin",
-      "size": 1338640,
-      "md5": "96e98e77fc1fb6b384664500bae5a30c"
+      "size": 1338608,
+      "md5": "5be091d32eff722ad7d62401cd5aa307"
     }
   ]
 }
