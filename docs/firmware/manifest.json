@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
   "launcher": "7f229cb",
-  "repo": "fcd2a94",
+  "repo": "77777b0",
   "parts": {
     "p4": [
       {
@@ -25,20 +25,20 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1678016,
-        "md5": "303d117a3d7f07e1bbb16d090b6095c6"
+        "size": 1698592,
+        "md5": "f00c45331794665154b9798064e02284"
       },
       {
         "file": "p4/appfs.bin",
         "address": 4325376,
-        "size": 5046272,
-        "md5": "e6675d512fbbfb909b0feb11b3a3a71e"
+        "size": 6385664,
+        "md5": "f402f305c54763bb9f2b4259197d4274"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "6db0576c01b2aa73e805e09d001b5291"
+        "md5": "cd3fed1077bd90d6b61cb50d45815ec8"
       }
     ],
     "c6": [
@@ -122,6 +122,16 @@
       "file": "apps/nl.why2025.comicchat.bin",
       "size": 2225936,
       "md5": "5a4e7ee16d65f80c8ee9e8e4c0aaf7db"
+    },
+    {
+      "slug": "nl.why2025.fahrplan",
+      "title": "Fahrplan",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
+      "file": "apps/nl.why2025.fahrplan.bin",
+      "size": 1338640,
+      "md5": "96e98e77fc1fb6b384664500bae5a30c"
     }
   ]
 }
