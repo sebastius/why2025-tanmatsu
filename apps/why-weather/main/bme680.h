@@ -1,5 +1,5 @@
 #pragma once
-// Bosch BME680 on the badge's I2C bus (address 0x76): temperature, humidity, pressure and gas resistance.
+// Bosch BME680 on the BSP's I2C bus, address 0x76 (the WHY2025 badge's own) or 0x77 (most breakout boards): temperature, humidity, pressure and gas resistance.
 // Forced mode, one measurement per call; the formulas are the floating point ones of the BME680 datasheet.
 #include <stdbool.h>
 #include "esp_err.h"

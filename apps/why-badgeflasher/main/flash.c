@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "bsp/power.h"
+#include "device.h"
 #include "driver/gpio.h"
 #include "esp32_usb_cdc_acm_port.h"
 #include "esp_heap_caps.h"
@@ -42,9 +44,13 @@ static void usb_lib_task(void* arg) {
 
 bool fl_usb_start(void) {
     if (usb_up) return true;
+#if CC_TANMATSU
+    bsp_power_set_usb_host_boost_enabled(true);  // 5 V on the host port (on the Tanmatsu GPIO2 is a CATT pin)
+#else
     gpio_config_t io = {.pin_bit_mask = 1ULL << USB_SEL, .mode = GPIO_MODE_OUTPUT};
     gpio_config(&io);
     gpio_set_level(USB_SEL, 0);  // before the USB host starts, or the port stays dead
+#endif
     usb_host_config_t host = {.skip_phy_setup = false, .intr_flags = ESP_INTR_FLAG_LOWMED};
     esp_err_t         e    = usb_host_install(&host);
     if (e != ESP_OK) {
@@ -70,7 +76,9 @@ void fl_usb_stop(void) {
     usb_stop = true;
     for (int i = 0; i < 20 && lib_task_handle; i++) vTaskDelay(pdMS_TO_TICKS(50));
     usb_host_uninstall();
+#if !CC_TANMATSU
     gpio_set_level(USB_SEL, 1);
+#endif
     usb_up = false;
 }
 
@@ -236,7 +244,7 @@ static bool one_try(fl_chip_t chip, bool reset_into_loader, bool reset_after, co
     *retry_slower = false;
     if (status) status("connecting", -1);
     if (!open_port(reset_into_loader)) {
-        snprintf(err, err_len, "no other badge found: connect its side USB-C port to this badge's bottom port");
+        snprintf(err, err_len, "no other badge found: connect its side USB-C port to " FL_HERE);
         return false;
     }
     bool                      ok   = false;

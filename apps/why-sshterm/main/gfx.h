@@ -3,8 +3,7 @@
 #include <stdint.h>
 #include "font.h"
 
-#define GFX_W 720
-#define GFX_H 720
+#include "device.h"  // GFX_W, GFX_H
 
 // RGB888 (0xRRGGBB) to RGB565
 #define RGB(c) ((uint16_t)((((c) >> 8) & 0xF800) | (((c) >> 5) & 0x07E0) | (((c) >> 3) & 0x001F)))

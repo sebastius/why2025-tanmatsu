@@ -7,8 +7,8 @@
 
 // Looked for in this order. The last two are where a downloaded copy goes.
 static const char *const PATHS[] = {
-    "/sd/apps/nl.why2025.comicchat/art.bin",
-    "/int/apps/nl.why2025.comicchat/art.bin",
+    "/sd/apps/com.github.sebastius.comicchat/art.bin",
+    "/int/apps/com.github.sebastius.comicchat/art.bin",
     "/sd/comicchat/art.bin",
     "/int/comicchat/art.bin",
 };

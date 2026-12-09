@@ -16,8 +16,7 @@ __pycache__/
 # Generated sdkconfig files (the inputs are sdkconfig.defaults / sdkconfigs/*)
 /tools/*/sdkconfig
 /tools/*/sdkconfig.old
-/apps/why-sshterm/sdkconfig_why2025
-/apps/why-sshterm/sdkconfig_why2025.old
+/apps/why-sshterm/sdkconfig_*
 
 # Other app clones live in apps/ too; only these are part of this repository
 /apps/*

@@ -28,15 +28,15 @@ OUT = ROOT / "docs/firmware"
 APPFS_SIZE = 8192 * 1024
 FAT_SIZE = 3968 * 1024  # locfd partition
 APPS = [  # (slug, title, binary, metadata folder, extra files for /int/apps/<slug>/)
-    ("nl.why2025.sshterm", "SSH Terminal", "apps/why-sshterm/build/why2025/application.bin",
+    ("com.github.sebastius.sshterm", "SSH Terminal", "apps/why-sshterm/build/why2025/application.bin",
      "apps/why-sshterm/metadata", []),
     ("com.annejan.supaplex", "Supaplex", "apps/tanmatsu-supaplex/build/why2025/application.bin",
      "apps/tanmatsu-supaplex/metadata", []),
-    ("nl.why2025.comicchat", "Comic Chat", "apps/why-comicchat/build/why2025/application.bin",
+    ("com.github.sebastius.comicchat", "Comic Chat", "apps/why-comicchat/build/why2025/application.bin",
      "apps/why-comicchat/metadata", ["apps/why-comicchat/build/why2025/art.bin"]),
-    ("nl.why2025.fahrplan", "Fahrplan", "apps/why-fahrplan/build/why2025/application.bin",
+    ("com.github.sebastius.fahrplan", "Fahrplan", "apps/why-fahrplan/build/why2025/application.bin",
      "apps/why-fahrplan/metadata", []),
-    ("nl.why2025.weather", "Weather station", "apps/why-weather/build/why2025/application.bin",
+    ("com.github.sebastius.weather", "Weather station", "apps/why-weather/build/why2025/application.bin",
      "apps/why-weather/metadata", []),
 ]
 

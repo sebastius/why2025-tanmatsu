@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "launcher": "5023400",
-  "repo": "69a5ca0",
+  "repo": "72c35ed",
   "parts": {
     "p4": [
       {
@@ -25,20 +25,20 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1702288,
-        "md5": "7a355df7ffda816308e0004732257427"
+        "size": 1703776,
+        "md5": "90cd09e333664c5bd053020200aea760"
       },
       {
         "file": "p4/appfs.bin",
         "address": 4325376,
         "size": 6918144,
-        "md5": "70000d448828b3c7e8fe9554eaa5169a"
+        "md5": "1bf526a4e6a9ed404a32543deda4f64d"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "d7dd3b6709c020f5c0612f51d8e14177"
+        "md5": "0dc42872d82635086180bd2c7b489401"
       }
     ],
     "c6": [
@@ -94,14 +94,14 @@
   },
   "apps": [
     {
-      "slug": "nl.why2025.sshterm",
+      "slug": "com.github.sebastius.sshterm",
       "title": "SSH Terminal",
-      "version": "1.0.0",
-      "revision": 1,
+      "version": "1.0.1",
+      "revision": 2,
       "description": "SSH client with Ed25519 keys made on the badge, an address book, xterm-256color terminal with themes and fonts, and Tailscale.",
-      "file": "apps/nl.why2025.sshterm.bin",
-      "size": 1839456,
-      "md5": "31f0fb5115c6c7c8bb44b64d1def17ac"
+      "file": "apps/com.github.sebastius.sshterm.bin",
+      "size": 1840416,
+      "md5": "e2e76e00d9f96eddfa1169241274142d"
     },
     {
       "slug": "com.annejan.supaplex",
@@ -114,34 +114,34 @@
       "md5": "791b6790808940369bb45903b91404f2"
     },
     {
-      "slug": "nl.why2025.comicchat",
+      "slug": "com.github.sebastius.comicchat",
       "title": "Comic Chat",
-      "version": "0.7.2",
-      "revision": 13,
+      "version": "0.7.3",
+      "revision": 14,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
-      "file": "apps/nl.why2025.comicchat.bin",
-      "size": 2226816,
-      "md5": "7e5d5aa482a05b926a66983f899867c7"
+      "file": "apps/com.github.sebastius.comicchat.bin",
+      "size": 2226848,
+      "md5": "4dedce9e2c7f557c39f82f5e3ac41141"
     },
     {
-      "slug": "nl.why2025.fahrplan",
+      "slug": "com.github.sebastius.fahrplan",
       "title": "Fahrplan",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
+      "file": "apps/com.github.sebastius.fahrplan.bin",
+      "size": 1338608,
+      "md5": "bac9decd847c5b7f0f8aad9fc13c1c67"
+    },
+    {
+      "slug": "com.github.sebastius.weather",
+      "title": "Weather station",
       "version": "0.1.1",
       "revision": 2,
-      "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
-      "file": "apps/nl.why2025.fahrplan.bin",
-      "size": 1338608,
-      "md5": "5be091d32eff722ad7d62401cd5aa307"
-    },
-    {
-      "slug": "nl.why2025.weather",
-      "title": "Weather station",
-      "version": "0.1.0",
-      "revision": 1,
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME680 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
-      "file": "apps/nl.why2025.weather.bin",
-      "size": 493168,
-      "md5": "2f5539894588ca999a503a6ec0afc0e0"
+      "file": "apps/com.github.sebastius.weather.bin",
+      "size": 493312,
+      "md5": "07f62ae5c5c2677851b94c8bc2e38baa"
     }
   ]
 }

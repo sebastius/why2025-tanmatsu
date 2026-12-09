@@ -1,4 +1,4 @@
-// Drawing on a 720x720 RGB565 canvas in PSRAM, rotated onto the panel by the PPA.
+// Drawing on a GFX_W x GFX_H RGB565 canvas in PSRAM, rotated onto the panel by the PPA.
 #include "gfx.h"
 #include <math.h>
 #include <stdlib.h>
@@ -192,7 +192,11 @@ int gfx_text_width(const font_t* f, const char* s) {
 
 // Colours as printed on the WHY2025 key caps: F1 cross yellow, F2 triangle orange, F3 square red,
 // F4 circle green, F5 cloud cyan, F6 diamond purple.
+#if CC_TANMATSU
+static const uint32_t symbol_colors[6] = {0xD02828, 0xD8682A, 0xD8C828, 0x78C828, 0x28C0D0, 0xB030D8};
+#else
 static const uint32_t symbol_colors[6] = {0xD8C828, 0xD8682A, 0xD02828, 0x78C828, 0x28C0D0, 0xB030D8};
+#endif
 
 void gfx_symbol(int index, int cx, int cy, int size) {
     if (index < 0 || index > 5) return;

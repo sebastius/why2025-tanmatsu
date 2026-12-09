@@ -72,7 +72,7 @@ the code does not show.
   behind the helper that would reset the P4 and stop the helper. `open_port(false)` therefore uses a copy of the
   ops with `enter_bootloader` as a no-op.
 - **SD card:** never format it, and never touch files outside `/sd/badgeflasher` and
-  `/sd/apps/nl.why2025.badgeflasher`. The user's card holds other data.
+  `/sd/apps/com.github.sebastius.badgeflasher`. The user's card holds other data.
 - **Raw flash writes:** check that start + size stays inside the partition. P4 layout:
   - nvs 0x9000;
   - ota_0 0x20000–0x420000;

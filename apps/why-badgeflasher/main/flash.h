@@ -33,3 +33,11 @@ uint32_t fl_last_baud(void);
 // the session is tried again slower. plan (may be NULL) adds items after connecting.
 bool fl_session(fl_chip_t chip, bool reset_into_loader, bool reset_after, const fl_item_t* items, int n,
                 fl_plan_t plan, fl_status_t status, char* err, size_t err_len);
+
+// The port on this device that becomes the USB host, for the instructions on screen
+#include "device.h"
+#if CC_TANMATSU
+#define FL_HERE "the USB host port of this Tanmatsu"
+#else
+#define FL_HERE "the bottom port of this badge"
+#endif

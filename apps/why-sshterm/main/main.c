@@ -50,7 +50,7 @@ void app_main(void) {
     tsnet_start();  // only if switched on in the settings
     if (stored) {
         sd_mount();  // never formats; tells selfreg whether the app is installed on the card
-        selfreg("nl.why2025.sshterm");  // name and icon for the launcher after an AppFS-only install
+        selfreg("com.github.sebastius.sshterm");  // name and icon for the launcher after an AppFS-only install
     }
     if (!stored) ui_message("Storage", "Could not open the internal storage (/int). Keys and hosts cannot be saved.");
     screen_hosts();

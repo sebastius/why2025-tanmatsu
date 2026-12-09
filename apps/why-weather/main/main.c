@@ -352,6 +352,10 @@ static void describe(int s, char* buf, size_t len) {
 static void tile(int x, int y, int w, int h, int s, bool selected) {
     const theme_t* t   = ui_theme();
     uint32_t       col = series_color(s);
+    // 720x720: the value at twice the 16x32 font; 800x480 (Tanmatsu): less height, so the font as it is
+    const bool compact = GFX_H < 600;
+    const int  scale = compact ? 1 : 2, vy = y + (compact ? 34 : 38), vh = 32 * scale;
+    const int  sub_y = vy + vh + (compact ? 6 : 10), gy = sub_y + (compact ? 24 : 32);
     gfx_fill(x, y, w, h, RGB(mix(t->bg, t->fg, 0.05f)));
     gfx_fill(x, y, 6, h, RGB(col));
     if (selected) gfx_rect(x, y, w, h, 3, RGB(t->accent));
@@ -359,10 +363,10 @@ static void tile(int x, int y, int w, int h, int s, bool selected) {
 
     char val[24], line[48];
     fmt_value(val, sizeof(val), s, now_s.v[s]);
-    int ex = text_big(x + 20, y + 38, fonts[3], 2, val, RGB(t->fg));
-    gfx_text(ex + 6, y + 38 + 64 - 30, ui_font(), series[s].unit, RGB(t->dim), -1, 0);
+    int ex = text_big(x + 20, vy, fonts[3], scale, val, RGB(t->fg));
+    gfx_text(ex + 6, vy + vh - (compact ? 26 : 30), compact ? ui_small() : ui_font(), series[s].unit, RGB(t->dim), -1, 0);
     describe(s, line, sizeof(line));
-    gfx_text(x + 22, y + 112, ui_small(), line, RGB(t->fg), -1, w - 40);
+    gfx_text(x + 22, sub_y, ui_small(), line, RGB(t->fg), -1, w - 40);
 
     float mn, mx;
     if (range_stats(&ranges[1], s, &mn, &mx, NULL)) {
@@ -372,7 +376,7 @@ static void tile(int x, int y, int w, int h, int s, bool selected) {
         snprintf(line, sizeof(line), "1h  %s – %s", a, b);
         gfx_text(x + w - 16 - gfx_text_width(ui_small(), line), y + 14, ui_small(), line, RGB(t->dim), -1, 0);
     }
-    graph(x + 16, y + 144, w - 32, h - 160, s, &ranges[1], false);
+    graph(x + 16, gy, w - 32, y + h - 16 - gy, s, &ranges[1], false);
 }
 
 static char status_buf[48];
@@ -388,7 +392,10 @@ static void draw_dashboard(int sel) {
     ui_frame("Weather station", hints, NULL);
     if (!sensor_ok) {
         ui_wrap_text(24, UI_HEADER_H + 40, GFX_W - 48, ui_font(),
-                     "The BME680 sensor (I2C address 0x76) does not answer.", RGB(ui_theme()->warn));
+                     CC_TANMATSU ? "No BME680 sensor found. The Tanmatsu has none of its own: connect a BME680 "
+                                   "breakout board to the internal I2C bus (address 0x76 or 0x77)."
+                                 : "The BME680 sensor (I2C address 0x76) does not answer.",
+                     RGB(ui_theme()->warn));
         gfx_present();
         return;
     }

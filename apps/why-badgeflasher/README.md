@@ -53,8 +53,8 @@ ESP-IDF v6.0.2 (see the top-level README), then:
 
     ./build.sh why2025      # build/why2025/application.bin (WHY2025 only: the Tanmatsu has no such USB switch)
 
-Install it as `nl.why2025.badgeflasher`, for example with BadgeLink. Put `metadata/*` and the binary, renamed to
-`badgeflasher-why2025.bin`, into `/sd/apps/nl.why2025.badgeflasher/`.
+Install it as `com.github.sebastius.badgeflasher`, for example with BadgeLink. Put `metadata/*` and the binary, renamed to
+`badgeflasher-why2025.bin`, into `/sd/apps/com.github.sebastius.badgeflasher/`.
 
 ## How it was tested
 

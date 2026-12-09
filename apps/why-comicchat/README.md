@@ -21,14 +21,14 @@ ESP-IDF v6.0.2 (see the top-level README), then:
 
     ./build.sh why2025      # build/why2025/application.bin + build/why2025/art.bin
     ./build.sh tanmatsu     # build/tanmatsu/...
-    tools/package.sh        # build/package/nl.why2025.comicchat/: the app folder for the SD card
+    tools/package.sh        # build/package/com.github.sebastius.comicchat/: the app folder for the SD card
 
 The drawings are too big for the AppFS bootloader (it maps 3.2 MB of an app), so they are not compiled in:
 `tools/split_art.py` moves them out of `main/comic/art_data.cpp` into `art.bin`, which the app loads at start from
-its folder (`/sd/apps/nl.why2025.comicchat/` or `/int/apps/...`). Without it, the app offers to download this
+its folder (`/sd/apps/com.github.sebastius.comicchat/` or `/int/apps/...`). Without it, the app offers to download this
 version's `art.bin` from the web flasher's site (`docs/firmware/comicchat/`).
 
-Install on a WHY2025 badge: copy `build/package/nl.why2025.comicchat` to `apps/` on the SD card, or use the
+Install on a WHY2025 badge: copy `build/package/com.github.sebastius.comicchat` to `apps/` on the SD card, or use the
 [web flasher](https://sebastius.github.io/why2025-tanmatsu/).
 
 ## Generated files

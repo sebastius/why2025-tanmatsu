@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Put the built app together as an app folder: build/package/nl.why2025.comicchat/
-# Copy that folder to apps/ on the SD card (/sd/apps/nl.why2025.comicchat), or into an app repository.
+# Put the built app together as an app folder: build/package/com.github.sebastius.comicchat/
+# Copy that folder to apps/ on the SD card (/sd/apps/com.github.sebastius.comicchat), or into an app repository.
 # The comic art (art.bin) must lie next to the app: the binary loads it at start.
 set -e
 cd "$(dirname "$0")/.."
-OUT=build/package/nl.why2025.comicchat
+OUT=build/package/com.github.sebastius.comicchat
 rm -rf "$OUT"
 mkdir -p "$OUT"
 cp metadata/metadata.json metadata/icon16.png metadata/icon32.png metadata/icon64.png LICENSE THIRD_PARTY_NOTICES.md "$OUT"/

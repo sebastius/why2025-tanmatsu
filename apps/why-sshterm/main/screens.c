@@ -97,7 +97,7 @@ static void show_pubkey(const char* name) {
         int            top = UI_HEADER_H + 12;
         if (have_qr) {
             int size  = qrcodegen_getSize(qr);
-            int area  = big ? GFX_H - UI_HEADER_H - UI_FOOTER_H - 24 : 400;
+            int area  = big ? GFX_H - UI_HEADER_H - UI_FOOTER_H - 24 : (GFX_H >= 600 ? 400 : 200);
             int scale = area / (size + 8);
             int px    = (size + 8) * scale;
             int qx = (GFX_W - px) / 2, qy = top;
@@ -352,7 +352,8 @@ static void tailscale_login(void) {
                              "Scan the code with your phone (or open the link) and log in to add this badge to your "
                              "tailnet. This screen continues by itself.",
                              RGB(t->fg)) + 8;
-            y = draw_qr(url, y, 440) + 8;
+            int area = GFX_H - UI_FOOTER_H - y - 60;  // room for the link below it
+            y        = draw_qr(url, y, area < 440 ? area : 440) + 8;
             ui_wrap_text(16, y, GFX_W - 32, ui_small(), url, RGB(t->dim));
         } else {
             char text[96];

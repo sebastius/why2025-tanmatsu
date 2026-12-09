@@ -50,7 +50,7 @@ The side USB-C port is a CH340 on the P4's console UART, with the usual auto-res
     # launcher only (keeps /int, WiFi and apps)
     esptool --chip esp32p4 -p /dev/ttyUSB0 -b 921600 write-flash 0x20000 tanmatsu-launcher/build/why2025/launcher.bin
     # apps into AppFS, keeping the other installed apps (only changed sectors are written)
-    tools/install_apps_why2025.py nl.why2025.sshterm=apps/why-sshterm/build/why2025/application.bin:"SSH Terminal"
+    tools/install_apps_why2025.py com.github.sebastius.sshterm=apps/why-sshterm/build/why2025/application.bin:"SSH Terminal"
 
 The C6 is not on USB. To flash it, run `tools/c6-uart-bridge` on the P4: it holds the C6 in download mode and
 passes the UART through at 115200 baud. Then flash `c6-hosted/fork/slave/build` with

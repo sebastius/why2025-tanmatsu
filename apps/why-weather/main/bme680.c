@@ -9,7 +9,6 @@
 
 static const char* TAG = "bme680";
 
-#define ADDR          0x76
 #define REG_CHIP_ID   0xD0
 #define CHIP_ID       0x61
 #define REG_RESET     0xE0
@@ -56,14 +55,23 @@ esp_err_t bme680_init(void) {
     i2c_master_bus_handle_t bus;
     esp_err_t               e = bsp_i2c_primary_bus_get_handle(&bus);
     if (e != ESP_OK) return e;
-    i2c_device_config_t dc = {.dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = ADDR, .scl_speed_hz = 400000};
-    e                      = i2c_master_bus_add_device(bus, &dc, &dev);
-    if (e != ESP_OK) return e;
-    uint8_t id = 0;
-    if ((e = rd(REG_CHIP_ID, &id, 1)) != ESP_OK) return e;
-    if (id != CHIP_ID) {
-        ESP_LOGE(TAG, "chip id 0x%02x, expected 0x%02x", id, CHIP_ID);
-        return ESP_ERR_NOT_FOUND;
+    // 0x76: the WHY2025 badge's own sensor; 0x77: the default of most BME680 breakout boards
+    static const uint8_t addrs[] = {0x76, 0x77};
+    for (int i = 0;; i++) {
+        if (i == sizeof(addrs)) return ESP_ERR_NOT_FOUND;
+        bsp_i2c_primary_bus_claim();
+        e = i2c_master_probe(bus, addrs[i], 100);
+        bsp_i2c_primary_bus_release();
+        if (e != ESP_OK) continue;
+        i2c_device_config_t dc = {.dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = addrs[i], .scl_speed_hz = 400000};
+        if ((e = i2c_master_bus_add_device(bus, &dc, &dev)) != ESP_OK) return e;
+        uint8_t id = 0;
+        if (rd(REG_CHIP_ID, &id, 1) == ESP_OK && id == CHIP_ID) {
+            ESP_LOGI(TAG, "BME680 at 0x%02x", addrs[i]);
+            break;
+        }
+        ESP_LOGW(TAG, "0x%02x: chip id 0x%02x, not a BME680", addrs[i], id);
+        i2c_master_bus_rm_device(dev);
     }
     wr(REG_RESET, 0xB6);
     vTaskDelay(pdMS_TO_TICKS(10));

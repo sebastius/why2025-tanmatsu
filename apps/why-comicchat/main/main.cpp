@@ -1262,7 +1262,7 @@ extern "C" void app_main(void) {
     tzset();
     esp_sntp_config_t sntp = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
     esp_netif_sntp_init(&sntp);
-    if (stored) selfreg("nl.why2025.comicchat");
+    if (stored) selfreg("com.github.sebastius.comicchat");
     if (!stored) ui_message("Storage", "Could not open the internal storage (/int). Settings cannot be saved.");
     screen_servers();
     bsp_device_restart_to_launcher();

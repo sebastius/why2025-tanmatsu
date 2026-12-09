@@ -1,5 +1,5 @@
 // Badge Flasher: flash another WHY2025 badge with the firmware of the web flasher, badge to badge.
-// This badge's bottom USB-C port becomes a USB host; a USB-C cable goes to the other badge's side port
+// This badge's bottom USB-C port (on a Tanmatsu: its USB host port) becomes a USB host; a USB-C cable goes to the other badge's side port
 // (its CH340). The firmware comes over WiFi from the web flasher and is kept on the SD card.
 #include <stdio.h>
 #include <string.h>
@@ -21,7 +21,7 @@
 #include "theme.h"
 #include "ui.h"
 
-#define SLUG "nl.why2025.badgeflasher"
+#define SLUG "com.github.sebastius.badgeflasher"
 
 static const char* TAG = "badgeflasher";
 settings_t          settings;
@@ -136,17 +136,18 @@ static char   footer_text[200];
 static void draw_steps(void) {
     const theme_t* t = ui_theme();
     ui_frame("Flashing", NULL, NULL);
-    int y = UI_HEADER_H + 24;
+    const bool compact = GFX_H < 600;  // the Tanmatsu's 800x480
+    int        y       = UI_HEADER_H + (compact ? 14 : 24);
     for (int i = 0; i < n_steps; i++) {
         step_t*  s   = &steps[i];
         uint32_t col = s->result > 0 ? 0x3FB950 : s->result < 0 ? t->warn : i == cur_step ? t->fg : t->dim;
         gfx_text(24, y, ui_font(), s->title, RGB(col), -1, GFX_W - 48);
-        y += 28;
+        y += compact ? 26 : 28;
         gfx_text(40, y, ui_small(), s->state, RGB(i == cur_step || s->result ? t->fg : t->dim), -1, GFX_W - 64);
-        y += 22;
+        y += compact ? 18 : 22;
         gfx_fill(40, y, GFX_W - 80, 10, RGB(t->bar_bg));
         if (s->frac > 0) gfx_fill(40, y, (int)((GFX_W - 80) * (s->frac > 1 ? 1 : s->frac)), 10, RGB(s->result < 0 ? t->warn : t->accent));
-        y += 30;
+        y += compact ? 20 : 30;
     }
     if (footer_text[0]) ui_wrap_text(24, y + 10, GFX_W - 48, ui_font(), footer_text, RGB(t->fg));
     gfx_present();
@@ -170,7 +171,7 @@ static bool wait_for_badge(void) {
     for (;;) {
         ui_frame("Connect the other badge", hints, NULL);
         ui_wrap_text(24, UI_HEADER_H + 30, GFX_W - 48, ui_font(),
-                     "Connect a USB-C cable from the bottom port of this badge to the side port of the other "
+                     "Connect a USB cable from " FL_HERE " to the side port of the other "
                      "badge (the port next to the power switch).\n\nUse the cable directly: a USB hub does not "
                      "work.\n\nWaiting for the other badge...",
                      RGB(ui_theme()->fg));
@@ -419,9 +420,9 @@ static void do_apps(void) {
 
 static void show_help(void) {
     ui_message("How it works",
-               "This badge flashes another WHY2025 badge, like the web flasher does from a computer.\n\n"
-               "Connect a USB-C cable from the bottom port of this badge to the side port of the other badge. "
-               "This badge powers the other one and resets it into its loader by itself.\n\n"
+               "This device flashes a WHY2025 badge, like the web flasher does from a computer.\n\n"
+               "Connect a USB cable from " FL_HERE " to the side port of the other badge. "
+               "This device powers the other one and resets it into its loader by itself.\n\n"
                "Update: only the launcher; apps and data stay.\nApps: add or update apps.\n"
                "Full install: from BadgeVMS or a broken badge: WiFi firmware, launcher, storage and apps.");
 }
@@ -476,7 +477,7 @@ void app_main(void) {
         bsp_device_restart_to_launcher();
         return;
     }
-    if (!fl_usb_start()) ui_message("Badge Flasher", "Could not start USB on the bottom port.");
+    if (!fl_usb_start()) ui_message("Badge Flasher", "Could not start USB on " FL_HERE ".");
     net_start();
     fw_load_local();
     check_firmware(false);

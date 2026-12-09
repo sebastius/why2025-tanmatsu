@@ -21,7 +21,7 @@
 
 static const char* TAG = "fahrplan";
 
-#define SLUG "nl.why2025.fahrplan"
+#define SLUG "com.github.sebastius.fahrplan"
 
 // ---- time ----
 

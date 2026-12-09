@@ -12,7 +12,7 @@ An SSH client app for the Tanmatsu launcher on the WHY2025 badge.
   [MicroLink](components/microlink/README.WHY2025); hosts on the tailnet are reached over it.
 
 Build: `./build.sh` (ESP-IDF 6.0.2, see the top-level README), install with
-`tools/install_apps_why2025.py nl.why2025.sshterm=apps/why-sshterm/build/why2025/application.bin:"SSH Terminal"`.
+`tools/install_apps_why2025.py com.github.sebastius.sshterm=apps/why-sshterm/build/why2025/application.bin:"SSH Terminal"`.
 
 Third-party code, each under its own licence: libssh 0.12 (LGPL-2.1, via the ESP-IDF port of david-cermak, see
 `components/libssh/README.WHY2025`), libvterm (MIT), qrcodegen by Project Nayuki (MIT), MicroLink (MIT, WireGuard
