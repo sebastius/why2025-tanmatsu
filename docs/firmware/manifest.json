@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
-  "launcher": "5023400",
-  "repo": "72c35ed",
+  "launcher": "051bb82",
+  "repo": "f2c4dd4",
   "parts": {
     "p4": [
       {
@@ -25,20 +25,20 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1703776,
-        "md5": "90cd09e333664c5bd053020200aea760"
+        "size": 1708016,
+        "md5": "5abf14546eaab983480d6b53342a2908"
       },
       {
         "file": "p4/appfs.bin",
         "address": 4325376,
-        "size": 6918144,
-        "md5": "1bf526a4e6a9ed404a32543deda4f64d"
+        "size": 6922240,
+        "md5": "1f6a19c33c9f538a6880f7b5506f791b"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "0dc42872d82635086180bd2c7b489401"
+        "md5": "e82e614daec35c7c1dc89438a45fd500"
       }
     ],
     "c6": [
@@ -138,10 +138,10 @@
       "title": "Weather station",
       "version": "0.1.1",
       "revision": 2,
-      "description": "Temperature, humidity, air pressure and air quality from the badge's BME680 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
+      "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "apps/com.github.sebastius.weather.bin",
-      "size": 493312,
-      "md5": "07f62ae5c5c2677851b94c8bc2e38baa"
+      "size": 497792,
+      "md5": "12c058187a66a609542acf0b33ba1d7c"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "name": "Weather station",
-  "description": "Temperature, humidity, air pressure and air quality from the badge's BME680 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
+  "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
   "categories": [
     "utility"
   ],

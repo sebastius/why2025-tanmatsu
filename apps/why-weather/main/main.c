@@ -1,10 +1,10 @@
-// Weather station: the BME680 on the WHY2025 badge (temperature, humidity, pressure, air quality) with graphs.
+// Weather station: the BME690 on the WHY2025 badge (or a BME680/688/690 breakout on a Tanmatsu) (temperature, humidity, pressure, air quality) with graphs.
 // One measurement every 5 s. History in PSRAM: 5 s samples for the last hour, 1 minute averages for 24 hours.
 // The history lives as long as the app runs.
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include "bme680.h"
+#include "bme.h"
 #include "bsp/device.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
@@ -130,8 +130,8 @@ static float air_quality(float gas, float hum) {
 }
 
 static void measure(void) {
-    bme680_reading_t r;
-    if (!sensor_ok || bme680_measure(&r) != ESP_OK) {
+    bme_reading_t r;
+    if (!sensor_ok || bme_measure(&r) != ESP_OK) {
         ESP_LOGW(TAG, "measurement failed");
         return;
     }
@@ -383,7 +383,7 @@ static char status_buf[48];
 static const char* status_text(void) {
     int min = (int)((esp_timer_get_time() - started_us) / 60000000);
     if (!sensor_ok) return "no sensor";
-    snprintf(status_buf, sizeof(status_buf), "every %d s · running %d:%02d", INTERVAL_MS / 1000, min / 60, min % 60);
+    snprintf(status_buf, sizeof(status_buf), "%s · every %d s · %d:%02d", bme_name(), INTERVAL_MS / 1000, min / 60, min % 60);
     return status_buf;
 }
 
@@ -392,9 +392,9 @@ static void draw_dashboard(int sel) {
     ui_frame("Weather station", hints, NULL);
     if (!sensor_ok) {
         ui_wrap_text(24, UI_HEADER_H + 40, GFX_W - 48, ui_font(),
-                     CC_TANMATSU ? "No BME680 sensor found. The Tanmatsu has none of its own: connect a BME680 "
-                                   "breakout board to the internal I2C bus (address 0x76 or 0x77)."
-                                 : "The BME680 sensor (I2C address 0x76) does not answer.",
+                     CC_TANMATSU ? "No BME680, BME688 or BME690 sensor found. The Tanmatsu has none of its own: connect a "
+                                   "breakout board with one of them to the internal I2C bus (address 0x76 or 0x77)."
+                                 : "The BME690 sensor (I2C address 0x76) does not answer.",
                      RGB(ui_theme()->warn));
         gfx_present();
         return;
@@ -500,8 +500,8 @@ void app_main(void) {
     coarse.cap = COARSE_N;
     fine.buf   = heap_caps_calloc(FINE_N, sizeof(sample_t), MALLOC_CAP_SPIRAM);
     coarse.buf = heap_caps_calloc(COARSE_N, sizeof(sample_t), MALLOC_CAP_SPIRAM);
-    sensor_ok  = fine.buf && coarse.buf && bme680_init() == ESP_OK;
-    if (!sensor_ok) ESP_LOGE(TAG, "no BME680");
+    sensor_ok  = fine.buf && coarse.buf && bme_init() == ESP_OK;
+    if (!sensor_ok) ESP_LOGE(TAG, "no BME680/688/690");
 
     int     sel = 0, detail = -1, rg = 1;
     int64_t next = 0;
