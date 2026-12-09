@@ -44,3 +44,7 @@ summary { cursor: pointer; color: var(--muted); }
 pre#log { background: color-mix(in srgb, var(--line) 35%, transparent); border-radius: 8px; padding: 10px 12px; max-height: 260px; overflow: auto; font-size: 12px; margin: 10px 0 0; white-space: pre-wrap; }
 pre#log:empty { display: none; }
 footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 28px; }
+.apps { margin: 8px 0 10px; }
+.apps label.app { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; cursor: pointer; }
+.apps label.app input { margin-top: 4px; }
+.apps small { color: var(--muted, #888); }

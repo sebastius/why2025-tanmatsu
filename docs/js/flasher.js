@@ -6,6 +6,7 @@
 // UART through at 115200 baud. Then the launcher goes back on the P4.
 import { ESPLoader, Transport } from "../vendor/esptool-js/esptool.js";
 import { md5 } from "./md5.js";
+import { readMeta, listApps, addApp, commitMeta, SECTOR } from "./appfs.js";
 
 const $ = (id) => document.getElementById(id);
 const logEl = $("log");
@@ -62,7 +63,9 @@ async function flashSession(step, { chip, baud, before, after, parts }) {
     if (name !== chip) throw new Error(`Expected an ${chip} on this port, found ${name}`);
     step.state("downloading");
     const files = [];
-    for (const p of parts) files.push(p.data ? p : { address: p.address, data: await fetchPart(p) });
+    // parts: a list, or a function that works out the writes with the badge (installing single apps)
+    const list = typeof parts === "function" ? await parts(loader, step) : parts;
+    for (const p of list) files.push(p.data ? p : { address: p.address, data: await fetchPart(p) });
     const total = files.reduce((n, f) => n + f.data.length, 0);
     const offsets = files.map((_, i) => files.slice(0, i).reduce((n, f) => n + f.data.length, 0));
     step.state(`writing ${kb(total)}`);
@@ -97,15 +100,39 @@ function launcherParts({ storage, apps }) {
   return p;
 }
 
+// Install the chosen apps into AppFS and keep the other apps: read the AppFS metadata from the badge,
+// write each app into free pages, then the new metadata (the commit, written last).
+async function appWrites(loader, step, apps) {
+  const { address, size } = manifest.appfs;
+  step.state("reading the installed apps");
+  const sector0 = await loader.readFlash(address, SECTOR);
+  const meta = readMeta(sector0, size);
+  const before = listApps(meta);
+  log("Installed now: " + (before.length ? before.map((a) => a.title || a.slug).join(", ") : "none"));
+  const writes = [];
+  for (const app of apps) {
+    step.state("downloading " + app.title);
+    const data = await fetchPart(app);
+    for (const w of addApp(meta, { slug: app.slug, title: app.title, version: app.revision || 1, data }))
+      writes.push({ address: address + w.offset, data: w.data });
+    log(`${app.title}: ${kb(data.length)}`);
+  }
+  const c = commitMeta(meta);
+  writes.push({ address: address + c.offset, data: c.data });  // last: until here the old apps stay intact
+  return writes;
+}
+
 const steps = {
+  apps: (apps) => ({ title: "ESP32-P4: " + apps.map((a) => a.title).join(", "), chip: "ESP32-P4", baud: P4_BAUD,
+    before: "default_reset", after: "hard_reset", parts: (loader, step) => appWrites(loader, step, apps) }),
   bridge: () => ({ title: "ESP32-P4: helper program (UART bridge to the C6)", chip: "ESP32-P4", baud: P4_BAUD,
     before: "default_reset", after: "hard_reset", parts: manifest.parts.bridge }),
   c6: () => ({ title: "ESP32-C6: WiFi firmware (ESP-Hosted), 115200 baud", chip: "ESP32-C6", baud: 115200,
     before: "no_reset", after: "no_reset", parts: manifest.parts.c6 }),
   launcherFull: () => ({ title: "ESP32-P4: launcher, internal storage and apps", chip: "ESP32-P4", baud: P4_BAUD,
     before: "default_reset", after: "hard_reset", parts: launcherParts({ storage: true, apps: true }) }),
-  update: (apps) => ({ title: apps ? "ESP32-P4: launcher and apps" : "ESP32-P4: launcher", chip: "ESP32-P4",
-    baud: P4_BAUD, before: "default_reset", after: "hard_reset", parts: launcherParts({ storage: false, apps }) }),
+  update: () => ({ title: "ESP32-P4: launcher", chip: "ESP32-P4", baud: P4_BAUD, before: "default_reset",
+    after: "hard_reset", parts: launcherParts({ storage: false, apps: false }) }),
 };
 
 async function run(list, finalMessage) {
@@ -136,7 +163,8 @@ async function run(list, finalMessage) {
 
 function setButtons() {
   const ready = !!port && !!manifest && !busy;
-  for (const id of ["do-update", "do-full", "do-bridge", "do-c6", "do-launcher"]) $(id).disabled = !ready;
+  for (const id of ["do-update", "do-apps", "do-full", "do-bridge", "do-c6", "do-launcher"]) $(id).disabled = !ready;
+  if (ready && !chosenApps().length) $("do-apps").disabled = true;
   $("connect").disabled = busy;
 }
 
@@ -151,6 +179,18 @@ async function init() {
     const launcher = manifest.launcher ? `launcher ${manifest.launcher}` : "launcher";
     $("build").textContent = `Firmware of ${manifest.date} (${launcher}${manifest.repo ? ", repo " + manifest.repo : ""}).`;
     $("app-list").textContent = manifest.apps.map((a) => a.title).join(", ");
+    const list = $("apps");
+    for (const a of manifest.apps) {
+      const row = document.createElement("label");
+      row.className = "app";
+      row.innerHTML = `<input type="checkbox"><span><strong></strong> <span class="muted"></span><br><small></small></span>`;
+      row.querySelector("input").value = a.slug;
+      row.querySelector("input").addEventListener("change", setButtons);
+      row.querySelector("strong").textContent = a.title;
+      row.querySelector(".muted").textContent = `${a.version ? "v" + a.version + ", " : ""}${kb(a.size)}`;
+      row.querySelector("small").textContent = a.description || "";
+      list.appendChild(row);
+    }
   } catch (e) {
     $("build").textContent = "Could not load the firmware list: " + e;
   }
@@ -169,9 +209,16 @@ $("connect").addEventListener("click", async () => {
   setButtons();
 });
 
-$("do-update").addEventListener("click", () => {
-  const apps = $("update-apps").checked;
-  run([steps.update(apps)], "Done. The badge restarts into the launcher.");
+function chosenApps() {
+  if (!manifest) return [];
+  const slugs = [...document.querySelectorAll("#apps input:checked")].map((i) => i.value);
+  return manifest.apps.filter((a) => slugs.includes(a.slug));
+}
+
+$("do-update").addEventListener("click", () => run([steps.update()], "Done. The badge restarts into the launcher."));
+$("do-apps").addEventListener("click", () => {
+  const apps = chosenApps();
+  if (apps.length) run([steps.apps(apps)], "Done. The badge restarts into the launcher; the apps are under Apps.");
 });
 $("do-full").addEventListener("click", () => {
   if (!confirm("This erases BadgeVMS and all data in the badge's flash (not the SD card). Continue?")) return;

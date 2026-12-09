@@ -66,10 +66,18 @@ def appfs_image():
     appfs = load_appfs()
     fs = appfs.AppFS(APPFS_SIZE)
     apps = []
-    for slug, title, path, _, _ in APPS:
+    for slug, title, path, meta_dir, _ in APPS:
         data = (ROOT / path).read_bytes()
-        fs.create_file(slug, title, 1, data)
-        apps.append({"slug": slug, "title": title, "size": len(data)})
+        meta = json.loads((ROOT / meta_dir / "metadata.json").read_text())
+        version = meta["application"][0].get("revision", 1)
+        fs.create_file(slug, title, version, data)
+        # also on its own, for installing one app (docs/js/appfs.js)
+        dst = OUT / "apps" / f"{slug}.bin"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(data)
+        apps.append({"slug": slug, "title": title, "version": meta.get("version", ""), "revision": version,
+                     "description": meta.get("description", ""), "file": f"apps/{slug}.bin", "size": len(data),
+                     "md5": hashlib.md5(data).hexdigest()})
     data = bytes(fs.get_data())
     # Only up to the last used 4 KB: the rest is free (0xFF) in the metadata anyway.
     end = len(data.rstrip(b"\xff"))
@@ -129,6 +137,7 @@ def main():
         "launcher": git_rev("tanmatsu-launcher"),
         "repo": git_rev("."),
         "parts": {},
+        "appfs": {"address": 0x420000, "size": APPFS_SIZE},
         "apps": [],
     }
     for group, name, src, addr in PARTS:

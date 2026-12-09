@@ -32,12 +32,21 @@
     <h2>2 · Choose what to do</h2>
 
     <div class="action">
-      <h3>Update</h3>
-      <p>For a badge that already runs this launcher. Writes the launcher and, if ticked, the apps.
-        Your WiFi networks, settings and files on the internal storage (<code>/int</code>, e.g. SSH keys) stay.</p>
-      <label><input type="checkbox" id="update-apps" checked> Also (re)install the apps:
-        <span id="app-list" class="muted"></span>. This replaces all installed apps.</label>
-      <button id="do-update" disabled>Update</button>
+      <h3>Apps</h3>
+      <p>For a badge that already runs this launcher. Tick the apps to install or update: only those are written,
+        the other installed apps, your WiFi networks and the files on the internal storage (<code>/int</code>,
+        e.g. SSH keys) stay.</p>
+      <div id="apps" class="apps"></div>
+      <p class="muted">Installed this way, an app shows its icon in the launcher after its first start; Comic Chat
+        then downloads its drawings once (2 MB, needs WiFi). Supaplex needs its game data on the SD card in
+        <code>/sd/supaplex</code>.</p>
+      <button id="do-apps" disabled>Install selected apps</button>
+    </div>
+
+    <div class="action">
+      <h3>Update the launcher</h3>
+      <p>Writes only the launcher. Apps, WiFi networks, settings and <code>/int</code> stay.</p>
+      <button id="do-update" disabled>Update launcher</button>
     </div>
 
     <div class="action">
@@ -46,7 +55,8 @@
       <ol>
         <li>a small helper program on the main chip (ESP32-P4) that passes the serial port through to the radio chip,</li>
         <li>the WiFi firmware (ESP-Hosted) on the radio chip (ESP32-C6), at 115200 baud,</li>
-        <li>the launcher, its internal storage and the apps on the ESP32-P4.</li>
+        <li>the launcher, its internal storage and all apps (<span id="app-list" class="muted"></span>) on the
+          ESP32-P4.</li>
       </ol>
       <p class="warn-text">This erases BadgeVMS and everything stored on the badge's flash. The SD card is not touched.</p>
       <button id="do-full" disabled>First install</button>
