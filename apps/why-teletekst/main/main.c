@@ -7,8 +7,14 @@
 //
 // Keys: digits choose a page, left/right the previous/next page, up/down the subpages, Tab the next link and Enter
 // follows it, the four symbol keys are the fastext keys, R loads the page again, Esc goes back to the launcher.
-// The page refreshes itself every minute.
+//
+// A background task keeps every page in a cache (PSRAM, about 460 pages and subpages, 8 KB each): first the pages
+// around the one on screen, then the rest, over one kept-alive HTTPS connection. The page on screen is refreshed
+// every minute, all pages every fifteen minutes. The cache is saved to /sd/teletekst/cache.bin, so the next start
+// shows the pages at once, also before WiFi is up.
 #include <ctype.h>
+#include <sys/stat.h>
+#include "bsp/storage.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,6 +26,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "gfx.h"
 #include "net.h"
 #include "nvs.h"
@@ -37,7 +44,10 @@
 #define PAGE_Y     TOP_H
 #define FOOT_Y     (PAGE_Y + ROWS * CELL_H)
 #define MAX_BODY   (128 * 1024)
-#define REFRESH_US (60LL * 1000000)
+#define REFRESH_US (60LL * 1000000)       // the page on screen
+#define RECRAWL_US (15 * 60LL * 1000000)  // all pages
+#define CACHE_DIR  "/sd/teletekst"
+#define CACHE_FILE CACHE_DIR "/cache.bin"
 
 static const char* TAG = "teletekst";
 settings_t          settings;
@@ -72,52 +82,51 @@ static char    message[64];    // shown in the top bar instead of the WiFi state
 
 static const char* status_text(void) { return net_status(); }
 
-// ---- fetching ----
+// ---- fetching: one HTTPS connection, kept alive (a new TLS handshake costs about a second) ----
 
 typedef struct {
     char*  data;
     size_t len;
 } body_t;
 
-// HTTP status, or -1 when there was no connection. body->data is malloc'ed (NUL terminated) on 200.
-static int http_get(const char* url, body_t* body) {
-    body->data = NULL;
-    body->len  = 0;
-    esp_http_client_config_t cfg = {
-        .url               = url,
-        .crt_bundle_attach = esp_crt_bundle_attach,
-        .timeout_ms        = 10000,
-        .buffer_size       = 4096,
-        .user_agent        = "why2025-teletekst",
-    };
-    esp_http_client_handle_t c = esp_http_client_init(&cfg);
-    if (!c) return -1;
-    int status = -1;
-    if (esp_http_client_open(c, 0) == ESP_OK) {
-        esp_http_client_fetch_headers(c);
-        status = esp_http_client_get_status_code(c);
-        if (status == 200) {
-            char* buf = heap_caps_malloc(MAX_BODY + 1, MALLOC_CAP_SPIRAM);
-            if (buf) {
-                size_t len = 0;
-                int    n;
-                while (len < MAX_BODY && (n = esp_http_client_read(c, buf + len, MAX_BODY - len)) > 0) len += n;
-                if (n < 0) {
-                    free(buf);
-                    status = -1;
-                } else {
-                    buf[len]   = 0;
-                    body->data = buf;
-                    body->len  = len;
-                }
-            } else {
-                status = -1;
-            }
-        }
+static esp_http_client_handle_t client;
+static body_t                   body;
+
+static esp_err_t on_http_event(esp_http_client_event_t* e) {
+    if (e->event_id == HTTP_EVENT_ON_DATA && body.len + e->data_len <= MAX_BODY) {
+        memcpy(body.data + body.len, e->data, e->data_len);
+        body.len += e->data_len;
     }
-    esp_http_client_close(c);
-    esp_http_client_cleanup(c);
-    return status;
+    return ESP_OK;
+}
+
+// HTTP status, or -1 when there was no connection. The answer is in body (NUL terminated).
+static int http_get(const char* url) {
+    if (!body.data) body.data = heap_caps_malloc(MAX_BODY + 1, MALLOC_CAP_SPIRAM);
+    if (!body.data) return -1;
+    body.len = 0;
+    if (!client) {
+        esp_http_client_config_t cfg = {
+            .url               = url,
+            .crt_bundle_attach = esp_crt_bundle_attach,
+            .timeout_ms        = 4000,  // a page is a few KB: a stall is better retried than waited out
+            .buffer_size       = 4096,
+            .user_agent        = "why2025-teletekst",
+            .event_handler     = on_http_event,
+            .keep_alive_enable = true,
+        };
+        client = esp_http_client_init(&cfg);
+        if (!client) return -1;
+    } else {
+        esp_http_client_set_url(client, url);
+    }
+    if (esp_http_client_perform(client) != ESP_OK) {
+        esp_http_client_cleanup(client);  // start over with a new connection next time
+        client = NULL;
+        return -1;
+    }
+    body.data[body.len] = 0;
+    return esp_http_client_get_status_code(client);
 }
 
 // ---- parsing the page's HTML ----
@@ -242,20 +251,11 @@ static void copy_str(cJSON* root, const char* key, char* out, size_t len) {
 static int load(const char* id, page_t* p) {
     char url[64];
     snprintf(url, sizeof(url), URL_BASE "%s", id);
-    body_t body;
-    int    status = http_get(url, &body);
-    ESP_LOGI(TAG, "%s: HTTP %d, %u bytes", id, status, (unsigned)body.len);
-    if (status == 404) return 0;
-    if (status != 200 || !body.data) {
-        free(body.data);
-        return -1;
-    }
-    if (body.len == 0) {
-        free(body.data);
-        return 0;
-    }
+    int status = http_get(url);
+    ESP_LOGD(TAG, "%s: HTTP %d, %u bytes", id, status, (unsigned)body.len);
+    if (status == 404 || (status == 200 && body.len == 0)) return 0;
+    if (status != 200) return -1;
     cJSON* root = cJSON_Parse(body.data);
-    free(body.data);
     cJSON* content = root ? cJSON_GetObjectItem(root, "content") : NULL;
     if (!cJSON_IsString(content)) {
         cJSON_Delete(root);
@@ -278,6 +278,246 @@ static int load(const char* id, page_t* p) {
     }
     cJSON_Delete(root);
     return 1;
+}
+
+// ---- the cache ----
+
+enum { E_QUEUED, E_OK, E_MISSING };
+typedef struct {
+    char     id[12];
+    uint8_t  state;
+    bool     queued;
+    int64_t  fetched;  // esp_timer time; STALE = from the SD card, refresh it
+    page_t*  page;
+} entry_t;
+
+#define MAX_ENTRIES 1500
+#define STALE       (-(1LL << 50))
+#define Q_SIZE      2048
+static entry_t*          entries;  // PSRAM
+static int               entry_count;
+static SemaphoreHandle_t cache_mx;
+static volatile uint32_t cache_version;  // +1 for every stored page
+static volatile int64_t  last_store;
+static bool              cache_dirty;
+static int               ok_count;
+// two queues of entry indexes: "near" (around the page on screen) goes before "crawl" (everything else)
+static int16_t           q_near[Q_SIZE], q_crawl[Q_SIZE];
+static int               near_head, near_tail, crawl_head, crawl_tail;
+
+static int find_locked(const char* id) {
+    for (int i = 0; i < entry_count; i++) {
+        if (strcmp(entries[i].id, id) == 0) return i;
+    }
+    return -1;
+}
+
+static bool valid_id(const char* id) {
+    int n = atoi(id);
+    return n >= 100 && n <= 899 && strlen(id) < 12;
+}
+
+// Queue a page. near: in front of the crawl. force: also when it is in the cache already (a refresh).
+static void enqueue(const char* id, bool near, bool force) {
+    if (!id || !valid_id(id)) return;
+    xSemaphoreTake(cache_mx, portMAX_DELAY);
+    int i = find_locked(id);
+    if (i < 0 && entry_count < MAX_ENTRIES) {
+        i = entry_count++;
+        memset(&entries[i], 0, sizeof(entries[i]));
+        snprintf(entries[i].id, sizeof(entries[i].id), "%s", id);
+        entries[i].state = E_QUEUED;
+        force            = true;
+    }
+    if (i >= 0 && force && !entries[i].queued) {
+        entries[i].queued = true;
+        if (near) {  // the newest wish first
+            near_head            = (near_head - 1 + Q_SIZE) % Q_SIZE;
+            q_near[near_head]    = i;
+            if (near_head == near_tail) near_tail = (near_tail - 1 + Q_SIZE) % Q_SIZE;  // full: drop the oldest
+        } else if ((crawl_tail + 1) % Q_SIZE != crawl_head) {
+            q_crawl[crawl_tail] = i;
+            crawl_tail          = (crawl_tail + 1) % Q_SIZE;
+        } else {
+            entries[i].queued = false;
+        }
+    }
+    xSemaphoreGive(cache_mx);
+}
+
+static int dequeue(void) {
+    int i = -1;
+    xSemaphoreTake(cache_mx, portMAX_DELAY);
+    if (near_head != near_tail) {
+        i         = q_near[near_head];
+        near_head = (near_head + 1) % Q_SIZE;
+    } else if (crawl_head != crawl_tail) {
+        i          = q_crawl[crawl_head];
+        crawl_head = (crawl_head + 1) % Q_SIZE;
+    }
+    if (i >= 0) entries[i].queued = false;
+    xSemaphoreGive(cache_mx);
+    return i;
+}
+
+// Copy a cached page. Returns the entry's state, or -1 when it is not known; *fetched gets its time.
+static int cache_get(const char* id, page_t* out, int64_t* fetched) {
+    xSemaphoreTake(cache_mx, portMAX_DELAY);
+    int i = find_locked(id), st = -1;
+    if (i >= 0) {
+        st = entries[i].state;
+        if (st == E_OK && out) memcpy(out, entries[i].page, sizeof(page_t));
+        if (fetched) *fetched = entries[i].fetched;
+    }
+    xSemaphoreGive(cache_mx);
+    return st;
+}
+
+static void cache_store(const char* id, const page_t* p) {
+    xSemaphoreTake(cache_mx, portMAX_DELAY);
+    int i = find_locked(id);
+    if (i >= 0) {
+        if (p) {
+            if (!entries[i].page) entries[i].page = heap_caps_malloc(sizeof(page_t), MALLOC_CAP_SPIRAM);
+            if (entries[i].page) {
+                if (entries[i].state != E_OK) ok_count++;
+                memcpy(entries[i].page, p, sizeof(page_t));
+                entries[i].state = E_OK;
+            }
+        } else {
+            if (entries[i].state == E_OK) ok_count--;
+            entries[i].state = E_MISSING;
+        }
+        entries[i].fetched = esp_timer_get_time();
+        cache_dirty        = true;
+        cache_version++;
+        last_store = esp_timer_get_time();
+    }
+    xSemaphoreGive(cache_mx);
+}
+
+// The pages a page points to: next/previous, subpages, links and fastext
+static void enqueue_neighbours(const page_t* p, bool near) {
+    enqueue(p->next, near, false);
+    enqueue(p->next_sub, near, false);
+    enqueue(p->prev, near, false);
+    enqueue(p->prev_sub, near, false);
+    for (int i = 0; i < p->fast_count; i++) enqueue(p->fast[i].page, near, false);
+    for (int r = 0; r < ROWS; r++) {
+        for (int c = 0; c < COLS; c++) {
+            uint16_t l = p->cells[r][c].link;
+            if (l && (c == 0 || p->cells[r][c - 1].link != l)) {
+                char id[8];
+                snprintf(id, sizeof(id), "%u", l);
+                enqueue(id, near, false);
+            }
+        }
+    }
+}
+
+// ---- the cache on the SD card ----
+
+#define CACHE_MAGIC 0x54544331u  // "TTC1"
+
+static void cache_save(void) {
+    mkdir(CACHE_DIR, 0777);
+    FILE* f = fopen(CACHE_FILE ".tmp", "wb");
+    if (!f) return;
+    uint32_t head[2] = {CACHE_MAGIC, sizeof(page_t)};
+    bool     ok      = fwrite(head, sizeof(head), 1, f) == 1;
+    page_t*  tmp     = heap_caps_malloc(sizeof(page_t), MALLOC_CAP_SPIRAM);
+    for (int i = 0; ok && tmp && i < entry_count; i++) {
+        xSemaphoreTake(cache_mx, portMAX_DELAY);
+        bool have = entries[i].state == E_OK && entries[i].page;
+        if (have) memcpy(tmp, entries[i].page, sizeof(page_t));
+        xSemaphoreGive(cache_mx);
+        if (have) ok = fwrite(tmp, sizeof(page_t), 1, f) == 1;
+    }
+    free(tmp);
+    ok = fclose(f) == 0 && ok;
+    if (ok) {
+        unlink(CACHE_FILE);
+        ok = rename(CACHE_FILE ".tmp", CACHE_FILE) == 0;
+    }
+    ESP_LOGI(TAG, "cache saved: %d pages, %s", ok_count, ok ? "ok" : "failed");
+}
+
+static void cache_load(void) {
+    FILE* f = fopen(CACHE_FILE, "rb");
+    if (!f) return;
+    uint32_t head[2];
+    page_t*  tmp = heap_caps_malloc(sizeof(page_t), MALLOC_CAP_SPIRAM);
+    if (tmp && fread(head, sizeof(head), 1, f) == 1 && head[0] == CACHE_MAGIC && head[1] == sizeof(page_t)) {
+        while (entry_count < MAX_ENTRIES && fread(tmp, sizeof(page_t), 1, f) == 1) {
+            tmp->id[sizeof(tmp->id) - 1] = 0;
+            if (!valid_id(tmp->id)) continue;
+            int i = entry_count++;
+            memset(&entries[i], 0, sizeof(entries[i]));
+            snprintf(entries[i].id, sizeof(entries[i].id), "%s", tmp->id);
+            entries[i].page = heap_caps_malloc(sizeof(page_t), MALLOC_CAP_SPIRAM);
+            if (!entries[i].page) break;
+            memcpy(entries[i].page, tmp, sizeof(page_t));
+            entries[i].state   = E_OK;
+            entries[i].fetched = STALE;  // from an earlier run: refresh it
+            ok_count++;
+        }
+    }
+    free(tmp);
+    fclose(f);
+    ESP_LOGI(TAG, "cache loaded: %d pages", entry_count);
+}
+
+static bool sd_ok;
+
+static void worker(void* arg) {
+    page_t* p          = heap_caps_malloc(sizeof(page_t), MALLOC_CAP_SPIRAM);
+    int64_t last_crawl = 0, last_save = esp_timer_get_time();
+    int     done_since = 0, fails = 0;
+    bool    saved_once = false;
+    for (;;) {
+        if (!net_is_connected()) {
+            vTaskDelay(pdMS_TO_TICKS(500));
+            continue;
+        }
+        int i = dequeue();
+        if (i < 0) {
+            // all done: save the cache when it changed, and refresh everything that is old
+            int64_t now = esp_timer_get_time();
+            // after the first round (50 pages or more), then at most every 10 minutes (3.8 MB on the card)
+            if (sd_ok && cache_dirty && ((!saved_once && done_since >= 50) || now - last_save > 10 * 60 * 1000000LL)) {
+                cache_dirty = false;
+                saved_once  = true;
+                done_since  = 0;
+                cache_save();
+                last_save = now;
+            }
+            if (now - last_crawl > 30 * 1000000LL) {
+                last_crawl = now;
+                for (int k = 0; k < entry_count; k++) {
+                    if (entries[k].state != E_QUEUED && now - entries[k].fetched > RECRAWL_US) enqueue(entries[k].id, false, true);
+                }
+            }
+            vTaskDelay(pdMS_TO_TICKS(200));
+            continue;
+        }
+        char id[12];
+        xSemaphoreTake(cache_mx, portMAX_DELAY);
+        snprintf(id, sizeof(id), "%s", entries[i].id);
+        xSemaphoreGive(cache_mx);
+        int r = load(id, p);
+        if (r >= 0) fails = 0;
+        if (r == 1) {
+            cache_store(id, p);
+            enqueue_neighbours(p, false);
+            if (++done_since % 50 == 0) ESP_LOGI(TAG, "%d pages fetched, %d in the cache", done_since, ok_count);
+        } else if (r == 0) {
+            cache_store(id, NULL);
+        } else {
+            enqueue(id, false, true);  // try again later, with a new connection
+            vTaskDelay(pdMS_TO_TICKS(++fails > 3 ? 2000 : 100));
+            continue;
+        }
+    }
 }
 
 // ---- drawing ----
@@ -340,9 +580,10 @@ static void draw_page(void) {
         snprintf(left, sizeof(left), "P%s", page->id[0] ? page->id : "100");
     }
     gfx_text(12, 12, ui_font(), left, RGB(0xFFFF00), -1, 200);
-    if (page->next_sub[0] || page->prev_sub[0]) {
-        gfx_text(150, 12, ui_font(), "subpagina's: op/neer", RGB(t->dim), -1, 300);
-    }
+    char info[48];
+    snprintf(info, sizeof(info), "%s%d pag. in cache", page->next_sub[0] || page->prev_sub[0] ? "sub op/neer  " : "",
+             ok_count);
+    gfx_text(130, 16, ui_small(), info, RGB(t->dim), -1, 330);
     const char* right = message[0] ? message : net_status();
     int         w     = gfx_text_width(ui_font(), right);
     gfx_text(GFX_W - 12 - w, 12, ui_font(), right, RGB(message[0] ? 0xFF4040 : t->dim), -1, 0);
@@ -421,24 +662,62 @@ static void restore_page(char* id, size_t len) {
     nvs_close(h);
 }
 
-// Load a page and show it; on failure the old page stays, with a message.
+static int64_t  shown_fetched;  // the cache time of the page on screen
+static uint32_t shown_version;
+
+// Show the page in *incoming (cache_get put it there)
+static void show(const page_t* p, int64_t fetched) {
+    page_t* tmp = page;
+    if (p != incoming) memcpy(incoming, p, sizeof(page_t));
+    page          = incoming;
+    incoming      = tmp;
+    shown_fetched = fetched;
+    message[0]    = 0;
+}
+
+// Show a page: from the cache at once (and refreshed in the background when it is older than a minute), or wait
+// for it. On failure the old page stays, with a message.
 static void go(const char* id) {
     if (!id || !id[0]) return;
     entry[0] = 0;
-    snprintf(message, sizeof(message), "laden %s...", id);
-    draw_page();
-    int r = load(id, incoming);
-    if (r == 1) {
-        page_t* tmp = page;
-        page        = incoming;
-        incoming    = tmp;
-        link_sel    = -1;
-        message[0]  = 0;
-        if (!strchr(id, '-')) save_page(id);
-    } else if (r == 0) {
-        snprintf(message, sizeof(message), "pagina %s bestaat niet", id);
+    char want[12];
+    snprintf(want, sizeof(want), "%s", id);
+    int64_t fetched = 0;
+    int     st      = cache_get(want, incoming, &fetched);
+    if (st == E_OK) {
+        show(incoming, fetched);
+        link_sel = -1;
+        if (esp_timer_get_time() - fetched > REFRESH_US) enqueue(want, true, true);
+    } else if (st == E_MISSING && esp_timer_get_time() - fetched < REFRESH_US) {
+        snprintf(message, sizeof(message), "pagina %s bestaat niet", want);
     } else {
-        snprintf(message, sizeof(message), "geen verbinding");
+        enqueue(want, true, true);
+        snprintf(message, sizeof(message), "laden %s...", want);
+        draw_page();
+        int64_t until = esp_timer_get_time() + 15000000;
+        st            = -1;
+        while (esp_timer_get_time() < until) {
+            vTaskDelay(pdMS_TO_TICKS(30));
+            int64_t f;
+            st = cache_get(want, incoming, &f);
+            if ((st == E_OK || st == E_MISSING) && f > 0 && esp_timer_get_time() - f < 20000000) {
+                if (st == E_OK) {
+                    show(incoming, f);
+                    link_sel = -1;
+                }
+                break;
+            }
+            st = -1;
+        }
+        if (st == E_MISSING) {
+            snprintf(message, sizeof(message), "pagina %s bestaat niet", want);
+        } else if (st != E_OK) {
+            snprintf(message, sizeof(message), net_is_connected() ? "geen antwoord" : "geen WiFi");
+        }
+    }
+    if (st == E_OK) {
+        if (!strchr(want, '-')) save_page(want);
+        enqueue_neighbours(page, true);
     }
     draw_page();
 }
@@ -450,30 +729,57 @@ void app_main(void) {
     ui_status_text = status_text;
     page     = heap_caps_calloc(1, sizeof(page_t), MALLOC_CAP_SPIRAM);
     incoming = heap_caps_calloc(1, sizeof(page_t), MALLOC_CAP_SPIRAM);
-    if (!page || !incoming) return;
+    entries  = heap_caps_calloc(MAX_ENTRIES, sizeof(entry_t), MALLOC_CAP_SPIRAM);
+    cache_mx = xSemaphoreCreateMutex();
+    if (!page || !incoming || !entries || !cache_mx) return;
     parse_content("", page);
+    struct stat st;
+    sd_ok = bsp_storage_mount(BSP_STORAGE_TYPE_SDCARD, "/sd") == ESP_OK && stat("/sd", &st) == 0;
+    if (sd_ok) cache_load();
     char start[12];
     restore_page(start, sizeof(start));
     net_start();
-    snprintf(message, sizeof(message), "verbinden met WiFi...");
-    draw_page();
-    if (!net_wait_connected(30000)) {
-        ui_message("Teletekst", "Geen WiFi. Stel WiFi in in de launcher (Settings) en probeer het opnieuw.");
-        bsp_device_restart_to_launcher();
-        return;
+    enqueue(start, true, true);
+    enqueue("100", false, false);
+    xTaskCreatePinnedToCore(worker, "tt-fetch", 12288, NULL, 5, NULL, 1);
+    if (cache_get(start, NULL, NULL) == E_OK) {
+        go(start);  // from the SD card, before WiFi
+    } else {
+        snprintf(message, sizeof(message), "verbinden met WiFi...");
+        draw_page();
+        if (!net_wait_connected(30000)) {
+            ui_message("Teletekst", "Geen WiFi. Stel WiFi in in de launcher (Settings) en probeer het opnieuw.");
+            bsp_device_restart_to_launcher();
+            return;
+        }
+        go(start);
     }
-    go(start);
-    int64_t loaded = esp_timer_get_time();
+    int64_t refreshed = esp_timer_get_time(), drawn = 0;
+    int     last_count = ok_count;
     for (;;) {
         ukey_t k;
-        if (!ui_get_key(&k, 1000)) {
-            if (esp_timer_get_time() - loaded > REFRESH_US && !entry[0] && page->id[0]) {
-                char id[12];
-                snprintf(id, sizeof(id), "%s", page->id);
-                int keep = link_sel;
-                go(id);
-                link_sel = keep;
-                loaded   = esp_timer_get_time();
+        if (!ui_get_key(&k, 250)) {
+            int64_t now = esp_timer_get_time();
+            // a newer copy of the page on screen arrived: show it, keeping the highlighted link
+            if (!entry[0] && cache_version != shown_version) {
+                shown_version = cache_version;
+                int64_t f;
+                if (cache_get(page->id, incoming, &f) == E_OK && f > shown_fetched) {
+                    int keep = link_sel;
+                    show(incoming, f);
+                    link_sel = keep;
+                    draw_page();
+                    drawn = now;
+                }
+            }
+            if (now - refreshed > REFRESH_US && page->id[0]) {
+                refreshed = now;
+                enqueue(page->id, true, true);
+            }
+            if (ok_count != last_count && now - drawn > 2000000) {  // the cache count in the top bar
+                last_count = ok_count;
+                drawn      = now;
+                if (!entry[0]) draw_page();
             }
             continue;
         }
@@ -491,7 +797,8 @@ void app_main(void) {
                 draw_page();
             }
         } else if (k.type == UK_CHAR && (k.ascii == 'r' || k.ascii == 'R')) {
-            target = page->id;
+            enqueue(page->id, true, true);  // fetch it again now; the loop above shows it when it arrives
+            continue;
         } else if (k.type == UK_NAV) {
             int si = ui_symbol_index(&k);
             int fi = -1;
@@ -543,7 +850,7 @@ void app_main(void) {
             char id[12];
             snprintf(id, sizeof(id), "%s", target);  // target may point into the page that go() replaces
             go(id);
-            loaded = esp_timer_get_time();
+            refreshed = esp_timer_get_time();
         }
     }
 }
