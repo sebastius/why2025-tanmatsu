@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS main.cpp selfreg.c gfx.c fonts_data.c fonts_extra.c theme.c ui.c store.c net.c
+    SRCS main.cpp selfreg.c gfx.c fonts_packed.c theme.c ui.c store.c net.c
          compat/sprite.cpp
          comic/comic.cpp comic/render.cpp comic/art.cpp comic/art_index.cpp comic/art_blob.cpp comic/ccfont.cpp comic/font_data_why2025.cpp comic/font_data_tanmatsu.cpp
          comic/hyph.cpp comic/hyph_data.cpp comic/irc.cpp comic/lounge.cpp

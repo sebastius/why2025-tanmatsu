@@ -43,6 +43,7 @@ const uint8_t* font_glyph(const font_t* font, uint32_t cp) {
 }
 
 bool gfx_init(void) {
+    if (!fonts_unpack()) return false;
     bsp_configuration_t cfg = {.display = {.requested_color_format = BSP_DISPLAY_COLOR_FORMAT_16_565RGB, .num_fbs = 2}};
     if (bsp_device_initialize(&cfg) != ESP_OK) {
         ESP_LOGE(TAG, "BSP init failed");

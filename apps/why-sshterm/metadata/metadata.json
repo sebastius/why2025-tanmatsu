@@ -5,7 +5,7 @@
   "categories": [
     "utility"
   ],
-  "version": "1.0.1",
+  "version": "1.0.2",
   "icon": {
     "16x16": "icon16.png",
     "32x32": "icon32.png",
@@ -18,7 +18,7 @@
       "targets": [
         "why2025"
       ],
-      "revision": 2,
+      "revision": 3,
       "bsp_version": 2,
       "type": "appfs",
       "executable": "sshterm-why2025.bin"
@@ -27,7 +27,7 @@
       "targets": [
         "tanmatsu"
       ],
-      "revision": 2,
+      "revision": 3,
       "bsp_version": 2,
       "type": "appfs",
       "executable": "sshterm-tanmatsu.bin"

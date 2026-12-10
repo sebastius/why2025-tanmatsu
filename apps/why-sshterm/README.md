@@ -16,5 +16,5 @@ Build: `./build.sh` (ESP-IDF 6.0.2, see the top-level README), install with
 
 Third-party code, each under its own licence: libssh 0.12 (LGPL-2.1, via the ESP-IDF port of david-cermak, see
 `components/libssh/README.WHY2025`), libvterm (MIT), qrcodegen by Project Nayuki (MIT), MicroLink (MIT, WireGuard
-BSD-3-Clause), Spleen fonts by Frederic Cambus (BSD-2-Clause, `main/LICENSE.spleen`; `main/fonts_data.c` is
-generated from them by `tools/bdf2c.py`).
+BSD-3-Clause), Spleen fonts by Frederic Cambus (BSD-2-Clause, `main/LICENSE.spleen`; `fonts-src/fonts_data.c` is
+generated from them by `tools/bdf2c.py` and packed into `main/fonts_packed.c` by `tools/packfonts.py`).

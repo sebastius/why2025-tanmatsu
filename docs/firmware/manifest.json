@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
-  "launcher": "051bb82",
-  "repo": "f2c4dd4",
+  "launcher": "b556ffb",
+  "repo": "8325d97",
   "parts": {
     "p4": [
       {
@@ -31,14 +31,14 @@
       {
         "file": "p4/appfs.bin",
         "address": 4325376,
-        "size": 6922240,
-        "md5": "1f6a19c33c9f538a6880f7b5506f791b"
+        "size": 5455872,
+        "md5": "b8780c34b1616a51512481fd5b35b437"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "e82e614daec35c7c1dc89438a45fd500"
+        "md5": "002148201f417a605cb9a6c33d949c7d"
       }
     ],
     "c6": [
@@ -96,12 +96,12 @@
     {
       "slug": "com.github.sebastius.sshterm",
       "title": "SSH Terminal",
-      "version": "1.0.1",
-      "revision": 2,
+      "version": "1.0.2",
+      "revision": 3,
       "description": "SSH client with Ed25519 keys made on the badge, an address book, xterm-256color terminal with themes and fonts, and Tailscale.",
       "file": "apps/com.github.sebastius.sshterm.bin",
-      "size": 1840416,
-      "md5": "e2e76e00d9f96eddfa1169241274142d"
+      "size": 1526096,
+      "md5": "e9f26fa729ba6f47349cf44350608efb"
     },
     {
       "slug": "com.annejan.supaplex",
@@ -116,32 +116,32 @@
     {
       "slug": "com.github.sebastius.comicchat",
       "title": "Comic Chat",
-      "version": "0.7.3",
-      "revision": 14,
+      "version": "0.7.4",
+      "revision": 15,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "apps/com.github.sebastius.comicchat.bin",
-      "size": 2226848,
-      "md5": "4dedce9e2c7f557c39f82f5e3ac41141"
+      "size": 1505392,
+      "md5": "a3a96aadf2dc3dc357ae06e7feec2624"
     },
     {
       "slug": "com.github.sebastius.fahrplan",
       "title": "Fahrplan",
-      "version": "0.1.2",
-      "revision": 3,
+      "version": "0.1.3",
+      "revision": 4,
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "apps/com.github.sebastius.fahrplan.bin",
-      "size": 1338608,
-      "md5": "bac9decd847c5b7f0f8aad9fc13c1c67"
+      "size": 1069104,
+      "md5": "83b3fde04ac16e6fcf0fc0943152462e"
     },
     {
       "slug": "com.github.sebastius.weather",
       "title": "Weather station",
-      "version": "0.1.1",
-      "revision": 2,
+      "version": "0.1.2",
+      "revision": 3,
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "apps/com.github.sebastius.weather.bin",
-      "size": 497792,
-      "md5": "12c058187a66a609542acf0b33ba1d7c"
+      "size": 343904,
+      "md5": "561a7dfbe7903b59d8bdf513ca40b604"
     }
   ]
 }

@@ -17,3 +17,6 @@ CONFIG_BOOTLOADER_REGION_PROTECTION_ENABLE=n
 # The LP RAM is not cacheable: an SD card buffer that malloc puts there
 # fails its DMA (sdmmc error 0x106). Found on the badge with OpenLara.
 # CONFIG_ESP_SYSTEM_ALLOW_RTC_FAST_MEM_AS_HEAP is not set
+
+# Smaller app: the common CA certificates (about 99% of websites) instead of the full list
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y

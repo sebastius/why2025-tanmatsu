@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate main/fonts_extra.c: extra fixed-width bitmap fonts for the text view.
+"""Generate fonts-src/fonts_extra.c (then run tools/packfonts.py, see main/fonts_packed.c): extra fixed-width bitmap fonts for the text view.
 
 X11 "Fixed" misc fonts (public domain) and DejaVu Sans Mono (Bitstream Vera licence),
 rendered 1 bit per pixel with FreeType (pip install freetype-py).
@@ -75,5 +75,5 @@ for cname, name, path, px in FONTS:
     out.append(f"static const uint8_t {cname}_bm[{len(data)}] = {{{','.join(map(str, data))}}};")
     out.append(f'const font_t font_{cname} = {{"{name}", {w}, {h}, {bpr}, {len(cps)}, {cname}_cp, {cname}_bm}};')
     out.append("")
-open(os.path.join(os.path.dirname(__file__), "..", "main", "fonts_extra.c"), "w").write("\n".join(out))
+open(os.path.join(os.path.dirname(__file__), "..", "fonts-src", "fonts_extra.c"), "w").write("\n".join(out))
 print("extern const font_t " + ", ".join("font_" + f[0] for f in FONTS) + ";", file=sys.stderr)

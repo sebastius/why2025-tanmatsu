@@ -692,7 +692,7 @@ void ssh_install_key(const host_t* h, const char* key_name) {
                  h->user, h->host);
     else if (strstr(result, "SSHTERM_ALREADY"))
         snprintf(text, sizeof(text), "Key '%s' was already authorised on %s.", key_name, h->host);
-    else snprintf(text, sizeof(text), "Installing the key failed.\n%s", result);
+    else snprintf(text, sizeof(text), "Installing the key failed.\n%.200s", result);
     ui_message("Install key", text);
 }
 

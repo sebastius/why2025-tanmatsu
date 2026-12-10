@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert Spleen BDF fonts to a C table (fonts_data.c) for the SSH terminal."""
+"""Convert Spleen BDF fonts to a C table (fonts-src/fonts_data.c); tools/packfonts.py then packs it into main/fonts_packed.c."""
 import sys
 
 def parse(path):

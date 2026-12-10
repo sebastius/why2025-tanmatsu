@@ -1,4 +1,5 @@
 #pragma once
+#include <stdbool.h>
 #include <stdint.h>
 
 typedef struct {
@@ -11,6 +12,9 @@ typedef struct {
 
 extern const font_t* const fonts[];
 extern const int           fonts_count;
+
+// Inflate the packed font tables into PSRAM (fonts_packed.c). Before the first text; gfx_init calls it.
+bool fonts_unpack(void);
 
 // Glyph bitmap for a codepoint, or the replacement glyph when the font lacks it.
 const uint8_t* font_glyph(const font_t* font, uint32_t codepoint);
