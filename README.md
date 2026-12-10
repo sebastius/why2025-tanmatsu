@@ -47,8 +47,10 @@ launcher; Comic Chat's drawings).
 
 The side USB-C port is a CH340 on the P4's console UART, with the usual auto-reset.
 
-    # launcher only (keeps /int, WiFi and apps)
-    esptool --chip esp32p4 -p /dev/ttyUSB0 -b 921600 write-flash 0x20000 tanmatsu-launcher/build/why2025/launcher.bin
+    # launcher only (keeps /int, WiFi and apps); ota_data_initial makes it boot from ota_0 again
+    # after an update over WiFi has put the launcher in ota_1
+    esptool --chip esp32p4 -p /dev/ttyUSB0 -b 921600 write-flash 0x1d000 tanmatsu-launcher/build/why2025/ota_data_initial.bin \
+        0x20000 tanmatsu-launcher/build/why2025/launcher.bin
     # apps into AppFS, keeping the other installed apps (only changed sectors are written)
     tools/install_apps_why2025.py com.github.sebastius.sshterm=apps/why-sshterm/build/why2025/application.bin:"SSH Terminal"
 
@@ -56,6 +58,12 @@ The C6 is not on USB. To flash it, run `tools/c6-uart-bridge` on the P4: it hold
 passes the UART through at 115200 baud. Then flash `c6-hosted/fork/slave/build` with
 `--before no-reset --after no-reset`, and put the launcher back. The web flasher's *First install* does exactly
 these three steps. More notes (in Dutch): [tools/README-why2025-launcher.md](tools/README-why2025-launcher.md).
+
+Updates over WiFi: *Settings → Update firmware* (or *Tools (F2) → Start firmware update*) downloads
+`firmware/ota/why2025-stable.bin` from the web flasher's site (`tools/make_webflasher.py` puts the launcher
+there) into the other launcher slot (ota_0/ota_1, 2 MB each) and starts it; the running launcher stays until the
+download is complete and checked. It updates when the version differs from the running one (`git describe` of
+`tanmatsu-launcher`), so publish clean builds.
 
 Back to the original firmware: the official [BadgeVMS web flasher](https://why-prog.heplaphon.com/).
 

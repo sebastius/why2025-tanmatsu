@@ -19,6 +19,7 @@ import json
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 import zlib
 
@@ -163,6 +164,19 @@ def main():
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_bytes(art)
     print("wrote", dst)
+    # The launcher's OTA channel (tanmatsu-launcher/main/menu/firmware_update.c): it updates when the
+    # version in the image's app description differs from the running one, so that must be a clean one.
+    launcher = (ROOT / "tanmatsu-launcher/build/why2025/launcher.bin").read_bytes()
+    desc = launcher.find(bytes.fromhex("3254cdab"))  # ESP_APP_DESC_MAGIC_WORD
+    version = launcher[desc + 16:desc + 48].split(b"\0")[0].decode() if desc >= 0 else "?"
+    if "dirty" in version or manifest["launcher"] not in version:
+        print(f"WARNING: launcher.bin says version {version}, the launcher checkout is {manifest['launcher']}: "
+              "rebuild it (idf.py reconfigure) before publishing an OTA update", file=sys.stderr)
+    dst = OUT / "ota" / "why2025-stable.bin"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_bytes(launcher)
+    manifest["ota"] = {"file": "ota/why2025-stable.bin", "version": version}
+    print("wrote", dst, version)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print("wrote", OUT / "manifest.json")
 
