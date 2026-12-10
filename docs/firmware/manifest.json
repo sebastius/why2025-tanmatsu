@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
   "launcher": "8cf077a",
-  "repo": "86b1951",
+  "repo": "ad8892e",
   "parts": {
     "p4": [
       {
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "29b9894b51b60abe017f6f1773976fe9"
+        "md5": "e591e835a3c709d2e45fd57b9d7e6dbe"
       }
     ],
     "c6": [
@@ -162,6 +162,16 @@
       "file": "apps/com.github.sebastius.teletekst.bin",
       "size": 1010608,
       "md5": "ba3d490d2ba8b000f6ec0b3812f9815d"
+    },
+    {
+      "slug": "com.github.sebastius.modplayer",
+      "title": "MOD Player",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Tracker music (MOD, S3M, XM, IT) from /sd/mods, with a pattern view, spectrum, scope, sample names and matrix rain in six themes. Playlist, shuffle, repeat, pause and skip.",
+      "file": "apps/com.github.sebastius.modplayer.bin",
+      "size": 583184,
+      "md5": "46ae7128f2c05f31199e811ccb5fba87"
     },
     {
       "slug": "com.annejan.supaplex",

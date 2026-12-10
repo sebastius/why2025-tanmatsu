@@ -6,3 +6,6 @@
 	path = apps/tanmatsu-supaplex
 	url = https://github.com/sebastius/tanmatsu-supaplex.git
 	branch = why2025
+[submodule "apps/why-modplayer/components/libxmp/libxmp"]
+	path = apps/why-modplayer/components/libxmp/libxmp
+	url = https://github.com/libxmp/libxmp.git
