@@ -34,6 +34,31 @@ settings_t          settings;
 #define MAX_TRACKS 512
 #define FRAME_US   33333  // 30 pictures a second
 
+// The screen from top to bottom: header, the song, the main view, channels and scope, footer
+#if CC_TANMATSU  // 800 x 480
+#define SONG_TITLE_Y 32
+#define SONG_INFO_Y  68
+#define SONG_FILE_Y  -1  // no room
+#define SONG_BAR_Y   90
+#define VIEW_Y       106
+#define VIEW_H       270
+#define BOT_Y        382
+#define BOT_H        62
+#define NEXT_Y       448
+#define KEYS_Y       466
+#else
+#define SONG_TITLE_Y 38
+#define SONG_INFO_Y  76
+#define SONG_FILE_Y  96
+#define SONG_BAR_Y   118
+#define VIEW_Y       142
+#define VIEW_H       408
+#define BOT_Y        562
+#define BOT_H        104
+#define NEXT_Y       676
+#define KEYS_Y       698
+#endif
+
 #define F_TINY  (fonts[0])  // Spleen 6x12
 #define F_SMALL (fonts[1])  // 8x16
 #define F_MID   (fonts[2])  // 12x24
@@ -447,9 +472,9 @@ static void draw(void) {
     gfx_hw_begin();
     gfx_hw_fill(0, 0, GFX_W, GFX_H, T->bg);
     gfx_hw_fill(0, 0, GFX_W, 28, T->panel);
-    gfx_hw_fill(8, 142, GFX_W - 16, 408, T->panel);  // the main view
-    gfx_hw_fill(8, 562, 352, 104, T->panel);          // channels
-    gfx_hw_fill(368, 562, GFX_W - 376, 104, T->panel); // scope
+    gfx_hw_fill(8, VIEW_Y, GFX_W - 16, VIEW_H, T->panel);      // the main view
+    gfx_hw_fill(8, BOT_Y, 352, BOT_H, T->panel);              // channels
+    gfx_hw_fill(368, BOT_Y, GFX_W - 376, BOT_H, T->panel);    // scope
     gfx_hw_done();
     // Only this task loads and frees modules, so the patterns stay put while it draws them.
     struct xmp_module* m = player_module();
@@ -463,27 +488,27 @@ static void draw(void) {
     // the song
     const char* title = m && m->name[0] ? m->name : current >= 0 ? base_name(tracks[current]) : "NO SIGNAL";
     char        blink = (esp_timer_get_time() / 500000) % 2 ? '_' : ' ';
-    textf(12, 38, F_BIG, T->hi, "%s%c", title, blink);
+    textf(12, SONG_TITLE_Y, F_BIG, T->hi, "%s%c", title, blink);
     if (m) {
         char t1[8], t2[8];
         fmt_time(t1, sizeof(t1), fi.time);
         fmt_time(t2, sizeof(t2), fi.total_time);
-        textf(12, 76, F_SMALL, T->fg, "%.24s  %dCH  POS %02X/%02X  PAT %02X  ROW %02X/%02X  BPM %3d  SPD %d", m->type,
+        textf(12, SONG_INFO_Y, F_SMALL, T->fg, "%.24s  %dCH  POS %02X/%02X  PAT %02X  ROW %02X/%02X  BPM %3d  SPD %d", m->type,
               m->chn, fi.pos, m->len, fi.pattern, fi.row, fi.num_rows, fi.bpm, fi.speed);
-        textf(12, 96, F_SMALL, T->dim, "%s", current >= 0 ? tracks[current] : "");
+        if (SONG_FILE_Y >= 0) textf(12, SONG_FILE_Y, F_SMALL, T->dim, "%s", current >= 0 ? tracks[current] : "");
         // the time bar
-        int bx = 12, by = 118, bw = GFX_W - 24 - 120;
+        int bx = 12, by = SONG_BAR_Y, bw = GFX_W - 24 - 120;
         gfx_fill(bx, by, bw, 10, RGB(T->panel));
         gfx_rect(bx, by, bw, 10, 1, RGB(T->dim));
         if (fi.total_time > 0) gfx_fill(bx + 2, by + 2, (bw - 4) * fi.time / fi.total_time, 6, RGB(T->accent));
-        textf(GFX_W - 126, 113, F_SMALL, T->fg, "%s/%s", t1, t2);
-        if (player_paused()) textf(GFX_W - 126, 76, F_SMALL, T->warn, "** PAUSE **");
+        textf(GFX_W - 126, SONG_BAR_Y - 5, F_SMALL, T->fg, "%s/%s", t1, t2);
+        if (player_paused()) textf(GFX_W - 126, SONG_INFO_Y, F_SMALL, T->warn, "** PAUSE **");
     } else {
-        textf(12, 76, F_SMALL, T->dim, "%d tracks in %s", track_count, MUSIC_DIR);
+        textf(12, SONG_INFO_Y, F_SMALL, T->dim, "%d tracks in %s", track_count, MUSIC_DIR);
     }
 
     // the main view
-    int vy = 142, vh = 408;
+    int vy = VIEW_Y, vh = VIEW_H;
     if (show_list) {
         draw_list(8, vy, GFX_W - 16, vh);
     } else {
@@ -495,18 +520,18 @@ static void draw(void) {
         }
     }
     // channels and scope
-    draw_vu(8, 562, 352, 104, m ? m->chn : 0);
-    draw_scope(368, 562, GFX_W - 376, 104);
+    draw_vu(8, BOT_Y, 352, BOT_H, m ? m->chn : 0);
+    draw_scope(368, BOT_Y, GFX_W - 376, BOT_H);
 
     // footer: a message, or the next track and the keys
     bool msg = esp_timer_get_time() < status_until;
     if (msg) {
-        textf(10, 676, F_SMALL, T->warn, "!! %s", status_line);
+        textf(10, NEXT_Y, F_SMALL, T->warn, "!! %s", status_line);
     } else if (track_count) {
         int next = order[(order_index(current < 0 ? 0 : current) + 1) % track_count];
-        textf(10, 676, F_SMALL, T->dim, "NEXT> %s", tracks[next]);
+        textf(10, NEXT_Y, F_SMALL, T->dim, "NEXT> %s", tracks[next]);
     }
-    text(10, 698, F_TINY,
+    text(10, KEYS_Y, F_TINY,
          "SPC pause  </> track  ^/v pattern  TAB list  S shuffle  R repeat  X random  V view  T theme  C crt  ESC quit",
          T->dim);
     gfx_scanlines(cfg.crt);  // done by the PPA in gfx_present

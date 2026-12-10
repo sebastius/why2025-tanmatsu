@@ -38,9 +38,15 @@
 #define URL_BASE   "https://teletekst-data.nos.nl/json/"
 #define COLS       40
 #define ROWS       25
-#define CELL_W     18
-#define CELL_H     24
-#define TOP_H      48
+#if CC_TANMATSU  // 800 x 480: cells of 20 x 16 (the 8 x 16 font stretched), a slim bar above and below
+#define CELL_W 20
+#define CELL_H 16
+#define TOP_H  32
+#else
+#define CELL_W 18
+#define CELL_H 24
+#define TOP_H  48
+#endif
 #define PAGE_Y     TOP_H
 #define FOOT_Y     (PAGE_Y + ROWS * CELL_H)
 #define MAX_BODY   (128 * 1024)
@@ -523,7 +529,8 @@ static void worker(void* arg) {
 // ---- drawing ----
 
 static void draw_mosaic(int x, int y, uint8_t code, uint16_t fg) {
-    static const int cw[2] = {9, 9}, ch[3] = {8, 8, 8};
+    static const int cw[2] = {CELL_W / 2, CELL_W - CELL_W / 2},
+                     ch[3] = {CELL_H / 3, CELL_H / 3, CELL_H - 2 * (CELL_H / 3)};
     static const uint8_t bit[3][2] = {{0x01, 0x02}, {0x04, 0x08}, {0x10, 0x40}};
     int yy = y;
     for (int r = 0; r < 3; r++) {
@@ -536,13 +543,13 @@ static void draw_mosaic(int x, int y, uint8_t code, uint16_t fg) {
     }
 }
 
-// A 12 x 24 glyph stretched to 18 x 24
+// A glyph stretched to the cell: 12 x 24 to 18 x 24 on the WHY2025 badge, 8 x 16 to 20 x 16 on the Tanmatsu
 static void draw_char(int x, int y, uint32_t cp, uint16_t fg) {
-    const font_t*  f   = ui_font();
+    const font_t*  f   = CELL_H >= 24 ? ui_font() : ui_small();
     const uint8_t* bmp = font_glyph(f, cp);
     if (!bmp) return;
-    for (int r = 0; r < CELL_H && r < f->h; r++) {
-        const uint8_t* row = bmp + r * f->bytes_per_row;
+    for (int r = 0; r < CELL_H; r++) {
+        const uint8_t* row = bmp + (r * f->h / CELL_H) * f->bytes_per_row;
         uint16_t*      out = gfx_canvas + (y + r) * GFX_W + x;
         for (int dx = 0; dx < CELL_W; dx++) {
             int sx = dx * f->w / CELL_W;
@@ -579,14 +586,14 @@ static void draw_page(void) {
     } else {
         snprintf(left, sizeof(left), "P%s", page->id[0] ? page->id : "100");
     }
-    gfx_text(12, 12, ui_font(), left, RGB(0xFFFF00), -1, 200);
+    gfx_text(12, (TOP_H - 24) / 2, ui_font(), left, RGB(0xFFFF00), -1, 200);
     char info[48];
     snprintf(info, sizeof(info), "%s%d pag. in cache", page->next_sub[0] || page->prev_sub[0] ? "sub op/neer  " : "",
              ok_count);
-    gfx_text(130, 16, ui_small(), info, RGB(t->dim), -1, 330);
+    gfx_text(130, (TOP_H - 16) / 2, ui_small(), info, RGB(t->dim), -1, 330);
     const char* right = message[0] ? message : net_status();
     int         w     = gfx_text_width(ui_font(), right);
-    gfx_text(GFX_W - 12 - w, 12, ui_font(), right, RGB(message[0] ? 0xFF4040 : t->dim), -1, 0);
+    gfx_text(GFX_W - 12 - w, (TOP_H - 24) / 2, ui_font(), right, RGB(message[0] ? 0xFF4040 : t->dim), -1, 0);
     gfx_fill(0, TOP_H - 2, GFX_W, 2, RGB(0x202020));
 
     // the page
@@ -632,6 +639,14 @@ static void draw_page(void) {
     static const uint32_t fast_colors[4] = {0xFF0000, 0x00FF00, 0xFFFF00, 0x00FFFF};
     int                   bw             = GFX_W / 4;
     for (int i = 0; i < 4; i++) {
+#if CC_TANMATSU  // one row of 48 pixels: the keys only
+        int x = i * bw, y = FOOT_Y + 12;
+        if (i < page->fast_count) {
+            gfx_symbol(ui_symbol_order[i], x + 18, y + 12, 22);
+            gfx_text(x + 36, y, ui_font(), page->fast[i].title, RGB(fast_colors[i]), -1, bw - 42);
+        }
+    }
+#else
         int x = i * bw, y = FOOT_Y + 10;
         if (i < page->fast_count) {
             gfx_symbol(ui_symbol_order[i], x + 22, y + 26, 26);
@@ -640,6 +655,7 @@ static void draw_page(void) {
     }
     gfx_text(12, GFX_H - 22, ui_small(), "0-9 pagina  </> vorige/volgende  Tab link  R ververs  Esc stop",
              RGB(t->dim), -1, GFX_W - 24);
+#endif
     gfx_present();
 }
 
