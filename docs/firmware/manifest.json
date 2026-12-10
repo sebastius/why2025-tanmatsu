@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
-  "launcher": "331c9f7",
-  "repo": "8bf7185",
+  "launcher": "8cf077a",
+  "repo": "c0c6ac0",
   "parts": {
     "p4": [
       {
@@ -25,8 +25,8 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1807088,
-        "md5": "b5ff8b5f0b1f598e674e475c806cb0b1"
+        "size": 1807296,
+        "md5": "4c0199e34fd6c402bf04b326a2fa0f89"
       },
       {
         "file": "p4/appfs.bin",
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "35c5b2e0479d8f68920508d0a1cb6e67"
+        "md5": "e427ccd4ec871918faaa90185d2c99a8"
       }
     ],
     "c6": [
@@ -101,7 +101,7 @@
       "description": "SSH client with Ed25519 keys made on the badge, an address book, xterm-256color terminal with themes and fonts, and Tailscale.",
       "file": "apps/com.github.sebastius.sshterm.bin",
       "size": 1550208,
-      "md5": "75a93b531488e7590c78960be8a248b9"
+      "md5": "8eb5efa14631a8f82fe93b6f133d4a90"
     },
     {
       "slug": "com.github.sebastius.comicchat",
@@ -111,7 +111,7 @@
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "apps/com.github.sebastius.comicchat.bin",
       "size": 1529504,
-      "md5": "a89c6f3537ee08dd24ae186d030e3ab0"
+      "md5": "228b5c95c1a4e281b3c1b23365f5022d"
     },
     {
       "slug": "com.github.sebastius.fahrplan",
@@ -121,7 +121,7 @@
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "apps/com.github.sebastius.fahrplan.bin",
       "size": 1093184,
-      "md5": "e343aaa700c3b000ecdee2a9eb6f6adf"
+      "md5": "bf7ff094fdbf25ba1d176f7308ac85f8"
     },
     {
       "slug": "com.github.sebastius.weather",
@@ -131,7 +131,7 @@
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "apps/com.github.sebastius.weather.bin",
       "size": 378112,
-      "md5": "4bdd297c6752ccb46b5aecaf4f6d3ddd"
+      "md5": "5f1087ecc1d8a22428039d5bf3893225"
     },
     {
       "slug": "com.github.sebastius.badgeflasher",
@@ -141,7 +141,7 @@
       "description": "Flash another WHY2025 badge from this one, like the web flasher: launcher updates, apps, or a full install from BadgeVMS. A USB-C cable from the bottom port here to the side port of the other badge. The firmware comes over WiFi and is kept on the SD card.",
       "file": "apps/com.github.sebastius.badgeflasher.bin",
       "size": 1295696,
-      "md5": "77be8ea1eabaa23cd60143a72ae610c6"
+      "md5": "3390240f566aa41fc0ca4dc40f98e674"
     },
     {
       "slug": "com.github.sebastius.fetch",
@@ -151,7 +151,7 @@
       "description": "Downloads files over WiFi to the SD card, from a list in /sd/fetch/fetch.txt: one \"<URL> <path on the SD card>\" per line. For game data that is too big for BadgeLink. Never overwrites a file.",
       "file": "apps/com.github.sebastius.fetch.bin",
       "size": 1057024,
-      "md5": "69987ad7a11a71c77f3e4b60bb4a77d3"
+      "md5": "e730cb59418e7993e8c7904901a66557"
     },
     {
       "slug": "com.annejan.supaplex",
@@ -160,8 +160,8 @@
       "revision": 1,
       "description": "Supaplex (1991) on OpenSupaplex with music and sound. The freeware game data comes along - install to the SD card. Arrows and space to play. Arrows and the left and right space bars or a USB mouse for the menus.",
       "file": "apps/com.annejan.supaplex.bin",
-      "size": 874880,
-      "md5": "147faf5d8223b16a88d072530a00c125"
+      "size": 875088,
+      "md5": "e8f6a31546030f12d870322544837a91"
     },
     {
       "slug": "com.annejan.quake",
@@ -170,8 +170,8 @@
       "revision": 1,
       "description": "Quake (1996) with sound and CD music. Bring your own data - id1/pak0.pak and pak1.pak (or the shareware pak0.pak) in /quake on the SD card. Music as id1/music/track02.ogg to track11.ogg. The mission packs hipnotic and rogue work too.",
       "file": "apps/com.annejan.quake.bin",
-      "size": 929792,
-      "md5": "ec0ab2e0c0964131b18f55ee39392123"
+      "size": 929856,
+      "md5": "28ba6e9260a8e127b8f5065be306cd97"
     },
     {
       "slug": "com.annejan.descent",
@@ -180,8 +180,8 @@
       "revision": 1,
       "description": "Descent (1995) on DXX-Rebirth with the software renderer and sound and music. USB mouse and gamepad work. Bring your own data - descent.hog and descent.pig in /descent on the SD card. The full game (GOG or Steam) and the free shareware version work.",
       "file": "apps/com.annejan.descent.bin",
-      "size": 1880944,
-      "md5": "a86debb867b5a66801e59300764226f7"
+      "size": 1881024,
+      "md5": "23707d16effe73ee666fdc7ee2da5a95"
     },
     {
       "slug": "com.annejan.redalert",
@@ -190,8 +190,8 @@
       "revision": 4,
       "description": "Command & Conquer Red Alert on Vanilla Conquer with sound and USB mouse. LAN play is untested. Bring your own data - REDALERT.MIX in /redalert and the MAIN.MIX of each CD in /redalert/allied and /redalert/soviet on the SD card. The freeware CDs work.",
       "file": "apps/com.annejan.redalert.bin",
-      "size": 1861376,
-      "md5": "fc5bc3fecf038b1e4656b5a405c7133a"
+      "size": 1861456,
+      "md5": "2a1e555c8bc2add77176b07391a5901b"
     },
     {
       "slug": "com.annejan.scummvm",
@@ -200,8 +200,8 @@
       "revision": 7,
       "description": "Adventures on ScummVM. LucasArts SCUMM games up to Curse of Monkey Island - Humongous - Sierra AGI and SCI - Discworld 1 and 2 - Simon the Sorcerer - Zork Nemesis and Grand Inquisitor and more. Bring your own data in /scummvm on the SD card.",
       "file": "apps/com.annejan.scummvm.bin",
-      "size": 2988080,
-      "md5": "b4d3e1117994ab0b85ad586605e1a129"
+      "size": 2988160,
+      "md5": "2564053dcc81a2f9d04cf0e59036220f"
     },
     {
       "slug": "com.annejan.frotz",
@@ -282,10 +282,30 @@
       "file": "apps/com.annejan.devilutionx.bin",
       "size": 2173808,
       "md5": "3435c6cc48dadb40aac32ab551d53375"
+    },
+    {
+      "slug": "com.annejan.fallout-ce",
+      "title": "Fallout",
+      "version": "0.1.1",
+      "revision": 1,
+      "description": "Fallout Community Edition for Fallout and Fallout 2. Used by the Fallout and Fallout 2 apps - start those and not this one.",
+      "file": "apps/com.annejan.fallout-ce.bin",
+      "size": 2439456,
+      "md5": "ccb98ec0ab468b1598e95d8cd38899c2"
+    },
+    {
+      "slug": "com.annejan.openxcom",
+      "title": "X-COM (OpenXcom)",
+      "version": "0.2.0",
+      "revision": 2,
+      "description": "X-COM UFO Defense and Terror from the Deep on OpenXcom with music and sound. Bring your own data - the UFO and TFTD folders in /openxcom on the SD card. Arrows move the pointer - the space keys click. A USB mouse works too.",
+      "file": "apps/com.annejan.openxcom.bin",
+      "size": 3124848,
+      "md5": "1102414ff1a9c9252c6edd5dda77f8fe"
     }
   ],
   "ota": {
     "file": "ota/why2025-stable.bin",
-    "version": "v0.3.1-63-g331c9f7"
+    "version": "v0.3.1-64-g8cf077a"
   }
 }
