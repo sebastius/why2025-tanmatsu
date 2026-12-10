@@ -42,6 +42,8 @@ APPS = [  # (slug, title, binary, metadata folder)
      "apps/why-badgeflasher/metadata"),
     ("com.github.sebastius.fetch", "SD Fetch", "apps/why-fetch/build/why2025/application.bin",
      "apps/why-fetch/metadata"),
+    ("com.github.sebastius.teletekst", "Teletekst", "apps/why-teletekst/build/why2025/application.bin",
+     "apps/why-teletekst/metadata"),
     ("com.annejan.supaplex", "Supaplex", "apps/tanmatsu-supaplex/build/why2025/application.bin",
      "apps/tanmatsu-supaplex/metadata"),
     # AnneJan's game ports (apps/tanmatsu-*, clones that are not part of this repository)

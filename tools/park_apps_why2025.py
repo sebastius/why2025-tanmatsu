@@ -25,6 +25,7 @@ APPS = {
     "com.github.sebastius.weather": ("apps/why-weather", "build/why2025/application.bin", []),
     "com.github.sebastius.badgeflasher": ("apps/why-badgeflasher", "build/why2025/application.bin", []),
     "com.github.sebastius.fetch": ("apps/why-fetch", "build/why2025/application.bin", []),
+    "com.github.sebastius.teletekst": ("apps/why-teletekst", "build/why2025/application.bin", []),
     "com.annejan.supaplex": ("apps/tanmatsu-supaplex", "build/why2025/application.bin", []),
     "com.annejan.quake": ("apps/tanmatsu-quake", "build/why2025-release/application.bin", []),
     "com.annejan.redalert": ("apps/tanmatsu-redalert", "build/why2025-release/application.bin", []),

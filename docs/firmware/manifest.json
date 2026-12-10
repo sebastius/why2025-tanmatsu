@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
   "launcher": "8cf077a",
-  "repo": "c0c6ac0",
+  "repo": "86b1951",
   "parts": {
     "p4": [
       {
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "e427ccd4ec871918faaa90185d2c99a8"
+        "md5": "29b9894b51b60abe017f6f1773976fe9"
       }
     ],
     "c6": [
@@ -152,6 +152,16 @@
       "file": "apps/com.github.sebastius.fetch.bin",
       "size": 1057024,
       "md5": "e730cb59418e7993e8c7904901a66557"
+    },
+    {
+      "slug": "com.github.sebastius.teletekst",
+      "title": "Teletekst",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "NOS Teletekst over WiFi: type a page number, browse with the arrow keys, follow links with Tab and Enter, and use the four coloured fastext keys.",
+      "file": "apps/com.github.sebastius.teletekst.bin",
+      "size": 1010608,
+      "md5": "ba3d490d2ba8b000f6ec0b3812f9815d"
     },
     {
       "slug": "com.annejan.supaplex",

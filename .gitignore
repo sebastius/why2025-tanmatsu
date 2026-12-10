@@ -32,6 +32,8 @@ __pycache__/
 /apps/why-weather/sdkconfig_*
 !/apps/why-fetch/
 /apps/why-fetch/sdkconfig_*
+!/apps/why-teletekst/
+/apps/why-teletekst/sdkconfig_*
 /apps/why-sshterm/third_party/
 
 # libssh upstream tests/examples (not needed to build; they contain test keys)
