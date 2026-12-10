@@ -14,6 +14,8 @@
 #include "tca8418.h"
 #include "why2025_hardware.h"
 
+void bsp_audio_why2025_volume_step(int direction);  // badge_bsp_audio.c
+
 static char const* TAG = "BSP INPUT";
 
 static QueueHandle_t           event_queue       = NULL;
@@ -265,6 +267,23 @@ static void tca8418_key_callback(tca8418_handle_t* handle) {
             pressed = now_down;
         }
         WHY2025_keys_t key = (WHY2025_keys_t)code;
+
+        // Fn + '-' / Fn + '=': the system volume, in every app (badge_bsp_audio.c). The app does not see
+        // these keys, also not their release.
+        if (key == WHY2025_KEY_NUM_MINUS || key == WHY2025_KEY_EQUAL) {
+            static bool volume_key_down[2];
+            int         up = key == WHY2025_KEY_EQUAL;
+            if (pressed && (active_modifiers & BSP_INPUT_MODIFIER_FUNCTION)) {
+                volume_key_down[up] = true;
+                bsp_audio_why2025_volume_step(up ? 1 : -1);
+                continue;
+            }
+            if (!pressed && volume_key_down[up]) {
+                volume_key_down[up] = false;
+                continue;
+            }
+        }
+
         text_entry_key_pressed = pressed;
 
         if (key != WHY2025_KEY_SUPER) {
@@ -697,6 +716,11 @@ esp_err_t bsp_input_read_action(bsp_input_action_type_t action, bool* out_state)
         // No card-detect switch on the WHY2025 badge: report "inserted" so the launcher
         // tries to mount the card (mounting never formats; a missing card just fails).
         *out_state = true;
+        return ESP_OK;
+    }
+    if (action == BSP_INPUT_ACTION_TYPE_AUDIO_JACK && out_state != NULL) {
+        // No headphone jack: never inserted, so the speaker is the output.
+        *out_state = false;
         return ESP_OK;
     }
     return ESP_ERR_NOT_SUPPORTED;

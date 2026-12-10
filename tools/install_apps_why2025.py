@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Install app binaries into the AppFS partition of a WHY2025 badge running the Tanmatsu launcher.
 
-Usage: install_apps_why2025.py <slug>=<binary>[:<title>] [...]
+Usage: install_apps_why2025.py <slug>=<binary>[:<title>] [-<slug>] [...]
+       (-<slug> removes that app)
 
 Keeps a local copy of the AppFS partition (tools/.appfs_cache.bin). The badge checks that copy
 with an on-chip MD5 (seconds); only when it no longer matches is the whole 8 MB partition read
@@ -84,6 +85,9 @@ def main(entries):
         old = read_partition(tmp)
         fs = appfs.AppFS(old)
         for entry in entries:
+            if entry.startswith("-"):
+                print(("removed " if delete_file(fs, entry[1:]) else "not installed: ") + entry[1:])
+                continue
             slug, rest = entry.split("=", 1)
             binary, _, title = rest.partition(":")
             data = pathlib.Path(binary).read_bytes()

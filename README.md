@@ -5,14 +5,17 @@ The [Tanmatsu launcher](https://github.com/Nicolai-Electronics/tanmatsu-launcher
 
 **Web flasher: <https://sebastius.github.io/why2025-tanmatsu/>** (Chrome/Edge, badge on the side USB-C port)
 
-What works: display, keyboard (all keys, Fn layer, the six symbol keys), WiFi through the C6, SD card, internal
-storage, the AppFS app installer, BadgeLink over the serial port.
+What works: display, keyboard (all keys, Fn layer, the six symbol keys), sound, WiFi through the C6, SD card,
+internal storage, the AppFS app installer, BadgeLink over the serial port.
+
+**Volume:** Fn + `-` and Fn + `=`, in the launcher and in every app. The setting is kept (NVS) for all apps; when
+nothing plays, a short beep plays at the new volume.
 
 ## Contents
 
 | Path | What |
 | --- | --- |
-| `components/badge-bsp/` | badge-bsp 2.0.2 with a `why2025` target: display (ST7703 over MIPI DSI, RGB565), TCA8418 keyboard, SD card, power. Used by the launcher and every app through `override_path`. |
+| `components/badge-bsp/` | badge-bsp 2.0.2 with a `why2025` target: display (ST7703 over MIPI DSI, RGB565), TCA8418 keyboard, MAX98357A sound with a system volume, SD card, power. Used by the launcher and every app through `override_path`. |
 | `tanmatsu-launcher/` | submodule: [sebastius/tanmatsu-launcher](https://github.com/sebastius/tanmatsu-launcher/tree/why2025), branch `why2025` |
 | `apps/why-sshterm/` | **SSH Terminal**: libssh client with an Ed25519 key generator (keys in internal flash, optional passphrase), public key as QR code, address book, themes, fonts, scrollback, and [Tailscale](apps/why-sshterm/components/microlink/README.WHY2025) via MicroLink |
 | `apps/why-comicchat/` | **Comic Chat**: IRC as a comic strip with the characters and backdrops of Microsoft Comic Chat (MIT), or as plain IRC. Several channels and queries at once, The Lounge for a persistent connection. Builds for the WHY2025 badge and the Tanmatsu. See [its README](apps/why-comicchat/README.md). |
@@ -32,6 +35,10 @@ You need ESP-IDF **v6.0.2** in `esp-idf/` (or point `IDF_PATH` at it):
     cd why2025-tanmatsu
     git clone -b v6.0.2 --recursive https://github.com/espressif/esp-idf.git
     ./esp-idf/install.sh esp32p4,esp32c6
+    tools/patch_esp_idf.sh
+
+`tools/patch_esp_idf.sh` adds a 150 MHz PSRAM option to ESP-IDF (`patches/esp-idf/`); the WHY2025 builds use it,
+and the BSP stops a build that would run the PSRAM faster.
 
 Launcher:
 
@@ -75,6 +82,14 @@ Back to the original firmware: the official [BadgeVMS web flasher](https://why-p
   (device or host, 5 V on the port), 1 (the pull-up default) the C6's USB-Serial/JTAG. Set it before starting USB.
 - P4 GPIO12 = C6 CHIP_PU, GPIO13 = C6 BOOT, GPIO15 = P4 RX ← C6 TX, GPIO16 = P4 TX → C6 RX.
 - The display must run RGB565 end to end (DPI output and panel COLMOD); RGB888 from a 565 framebuffer shows garbage.
+- PSRAM runs at 150 MHz (the Tanmatsu: 200 MHz). On the badge we measured with `tools/psram-test`, writes above
+  160 MHz flip bit 23 (one data line, always at offset 0x6C0 of a 2 KB page); 150 MHz showed no errors at all.
+  **To do:** get back to 200 MHz (other badges, write timing, the M.2 connector).
+- Sound: a MAX98357A class D amplifier on I2S, one channel, no volume control of its own. The M.2 card's I2S net
+  names do not match the carrier's; what counts is the amplifier side: P4 GPIO24 = SD_MODE (amplifier on, 10 kΩ
+  pull-down), GPIO25 = LRCLK, GPIO26 = BCLK, GPIO27 = DIN. The BSP mixes left and right and applies the volume to
+  everything an app writes to its I2S channel (a link-time wrap of `i2s_channel_write`), so Tanmatsu apps play sound
+  unchanged; it switches the amplifier off a second after the last sound.
 - The space bar has three switches (key codes 65–67); the BSP merges them.
 - Symbol keys, left to right as printed: red square, orange triangle, yellow cross, green circle, cyan cloud, purple
   diamond. In Tanmatsu terms the cross is F1, the triangle F2 and the square F3.

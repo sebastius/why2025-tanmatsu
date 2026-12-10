@@ -1,14 +1,14 @@
 {
   "date": "2026-12-10",
-  "launcher": "7bee701",
-  "repo": "7873f5d",
+  "launcher": "331c9f7",
+  "repo": "c692ed7",
   "parts": {
     "p4": [
       {
         "file": "p4/bootloader.bin",
         "address": 8192,
         "size": 22336,
-        "md5": "956d4359400de43a88887be613a4f8e3"
+        "md5": "35e7440c3980b20e7cedaccbe2a6a0ce"
       },
       {
         "file": "p4/partition-table.bin",
@@ -25,20 +25,20 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1783264,
-        "md5": "88ae00e874b555a087930c32884ddaab"
+        "size": 1806944,
+        "md5": "a2f58814ba59a49821f9296f06b61f10"
       },
       {
         "file": "p4/appfs.bin",
         "address": 4325376,
-        "size": 5455872,
-        "md5": "b8780c34b1616a51512481fd5b35b437"
+        "size": 5623808,
+        "md5": "5df3647c72676601779ad8538ef2e670"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "a2107b7a19946570e15380875d32385c"
+        "md5": "a6bf6ac64d975134c8e589ff98d2a733"
       }
     ],
     "c6": [
@@ -100,8 +100,8 @@
       "revision": 3,
       "description": "SSH client with Ed25519 keys made on the badge, an address book, xterm-256color terminal with themes and fonts, and Tailscale.",
       "file": "apps/com.github.sebastius.sshterm.bin",
-      "size": 1526096,
-      "md5": "e9f26fa729ba6f47349cf44350608efb"
+      "size": 1550064,
+      "md5": "e33509da39d23af54570e67699aa706d"
     },
     {
       "slug": "com.annejan.supaplex",
@@ -110,8 +110,8 @@
       "revision": 1,
       "description": "Supaplex (1991) on OpenSupaplex with music and sound. The freeware game data comes along - install to the SD card. Arrows and space to play. Arrows and the left and right space bars or a USB mouse for the menus.",
       "file": "apps/com.annejan.supaplex.bin",
-      "size": 827600,
-      "md5": "791b6790808940369bb45903b91404f2"
+      "size": 874720,
+      "md5": "1680ca4306db9279c7dc77690361bc63"
     },
     {
       "slug": "com.github.sebastius.comicchat",
@@ -120,8 +120,8 @@
       "revision": 15,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "apps/com.github.sebastius.comicchat.bin",
-      "size": 1505392,
-      "md5": "a3a96aadf2dc3dc357ae06e7feec2624"
+      "size": 1529360,
+      "md5": "7c1579ac025a99d341938bbd2c77b41b"
     },
     {
       "slug": "com.github.sebastius.fahrplan",
@@ -130,8 +130,8 @@
       "revision": 4,
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "apps/com.github.sebastius.fahrplan.bin",
-      "size": 1069104,
-      "md5": "83b3fde04ac16e6fcf0fc0943152462e"
+      "size": 1093040,
+      "md5": "a69b86f159d1e4a05ec0482c0a5ca9fb"
     },
     {
       "slug": "com.github.sebastius.weather",
@@ -140,12 +140,12 @@
       "revision": 3,
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "apps/com.github.sebastius.weather.bin",
-      "size": 343904,
-      "md5": "561a7dfbe7903b59d8bdf513ca40b604"
+      "size": 377984,
+      "md5": "12499f74b619aecbedc08f55d8db23b8"
     }
   ],
   "ota": {
     "file": "ota/why2025-stable.bin",
-    "version": "v0.3.1-62-g7bee701"
+    "version": "v0.3.1-63-g331c9f7"
   }
 }

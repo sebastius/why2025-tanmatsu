@@ -1,0 +1,88 @@
+diff --git a/components/esp_hw_support/mspi_timing_tuning/port/esp32p4/mspi_timing_tuning_configs.h b/components/esp_hw_support/mspi_timing_tuning/port/esp32p4/mspi_timing_tuning_configs.h
+index 4d599c62..4e5b6656 100644
+--- a/components/esp_hw_support/mspi_timing_tuning/port/esp32p4/mspi_timing_tuning_configs.h
++++ b/components/esp_hw_support/mspi_timing_tuning/port/esp32p4/mspi_timing_tuning_configs.h
+@@ -26,9 +26,12 @@ extern "C" {
+ #elif CONFIG_SPIRAM_SPEED_200M
+ #define MSPI_TIMING_PSRAM_NEEDS_TUNING      1
+ #define MSPI_TIMING_MPLL_FREQ_MHZ           400
+-#elif CONFIG_SPIRAM_SPEED_80M
++#elif CONFIG_SPIRAM_SPEED_80M || CONFIG_SPIRAM_SPEED_160M
+ #define MSPI_TIMING_PSRAM_NEEDS_TUNING      1
+ #define MSPI_TIMING_MPLL_FREQ_MHZ           320
++#elif CONFIG_SPIRAM_SPEED_150M
++#define MSPI_TIMING_PSRAM_NEEDS_TUNING      1
++#define MSPI_TIMING_MPLL_FREQ_MHZ           300
+ #else
+ #define MSPI_TIMING_MPLL_FREQ_MHZ           400
+ #endif
+diff --git a/components/esp_hw_support/mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_dqs.c b/components/esp_hw_support/mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_dqs.c
+index c8267c37..ded42c88 100644
+--- a/components/esp_hw_support/mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_dqs.c
++++ b/components/esp_hw_support/mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_dqs.c
+@@ -35,7 +35,7 @@
+ #if CONFIG_SPIRAM_SPEED_250M
+ #define AP_HEX_PSRAM_RD_DUMMY_BITLEN       (2*(18-1))
+ #define AP_HEX_PSRAM_WR_DUMMY_BITLEN       (2*(9-1))
+-#elif CONFIG_SPIRAM_SPEED_200M
++#elif CONFIG_SPIRAM_SPEED_200M || CONFIG_SPIRAM_SPEED_160M || CONFIG_SPIRAM_SPEED_150M
+ #define AP_HEX_PSRAM_RD_DUMMY_BITLEN       (2*(14-1))
+ #define AP_HEX_PSRAM_WR_DUMMY_BITLEN       (2*(7-1))
+ #else
+diff --git a/components/esp_psram/device/esp_psram_impl_ap_hex.c b/components/esp_psram/device/esp_psram_impl_ap_hex.c
+index dd910af4..95cee227 100644
+--- a/components/esp_psram/device/esp_psram_impl_ap_hex.c
++++ b/components/esp_psram/device/esp_psram_impl_ap_hex.c
+@@ -33,7 +33,7 @@
+ #define AP_HEX_PSRAM_WR_DUMMY_BITLEN       (2*(9-1))
+ #define AP_HEX_PSRAM_RD_LATENCY            6
+ #define AP_HEX_PSRAM_WR_LATENCY            3
+-#elif CONFIG_SPIRAM_SPEED_200M
++#elif CONFIG_SPIRAM_SPEED_200M || CONFIG_SPIRAM_SPEED_160M || CONFIG_SPIRAM_SPEED_150M
+ #define AP_HEX_PSRAM_RD_DUMMY_BITLEN       (2*(14-1))
+ #define AP_HEX_PSRAM_RD_REG_DUMMY_BITLEN   (2*(7-1))
+ #define AP_HEX_PSRAM_WR_DUMMY_BITLEN       (2*(7-1))
+@@ -54,8 +54,10 @@
+ #define AP_HEX_PSRAM_CS_ECC_HOLD_TIME      4
+ #define AP_HEX_PSRAM_CS_HOLD_DELAY         3
+ 
+-#if CONFIG_SPIRAM_SPEED_80M
++#if CONFIG_SPIRAM_SPEED_80M || CONFIG_SPIRAM_SPEED_160M
+ #define AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ 320
++#elif CONFIG_SPIRAM_SPEED_150M
++#define AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ 300
+ #elif CONFIG_SPIRAM_SPEED_250M
+ #define AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ 500
+ #else
+diff --git a/components/esp_psram/esp32p4/Kconfig.spiram b/components/esp_psram/esp32p4/Kconfig.spiram
+index 3dd2074b..bd1c9bf6 100644
+--- a/components/esp_psram/esp32p4/Kconfig.spiram
++++ b/components/esp_psram/esp32p4/Kconfig.spiram
+@@ -37,6 +37,18 @@ menu "PSRAM config"
+         config SPIRAM_SPEED_200M
+             bool "200MHz clock speed"
+ 
++        config SPIRAM_SPEED_160M
++            bool "160MHz clock speed"
++            help
++                MPLL 320 MHz / 2, with the read and write latencies of 200 MHz. For boards whose
++                PSRAM is not reliable at 200 MHz, such as the WHY2025 badge.
++
++        config SPIRAM_SPEED_150M
++            bool "150MHz clock speed"
++            help
++                MPLL 300 MHz / 2, with the read and write latencies of 200 MHz. For boards whose
++                PSRAM is not reliable at 200 MHz, such as the WHY2025 badge.
++
+         config SPIRAM_SPEED_80M
+             bool "80MHz clock speed"
+ 
+@@ -49,6 +61,8 @@ menu "PSRAM config"
+         default 20 if SPIRAM_SPEED_20M
+         default 80 if SPIRAM_SPEED_80M
+         default 100 if SPIRAM_SPEED_100M
++        default 150 if SPIRAM_SPEED_150M
++        default 160 if SPIRAM_SPEED_160M
+         default 200 if SPIRAM_SPEED_200M
+         default 250 if SPIRAM_SPEED_250M
+ 

@@ -34,6 +34,17 @@ esp_err_t bsp_audio_set_amplifier_force(bool force);
 /// @return ESP-IDF error code
 esp_err_t bsp_audio_get_i2s_handle(i2s_chan_handle_t* out_handle);
 
+/// @brief Get the system (master) volume, on boards where the BSP keeps one (WHY2025)
+/// @param out_percentage 0 to 100
+/// @return ESP-IDF error code, ESP_ERR_NOT_SUPPORTED on other boards
+esp_err_t bsp_audio_get_master_volume(uint8_t* out_percentage);
+
+/// @brief Set the system (master) volume, on boards where the BSP keeps one (WHY2025). It multiplies with
+/// the volume of bsp_audio_set_volume() and is stored (in NVS) for every app.
+/// @param percentage 0 to 100
+/// @return ESP-IDF error code, ESP_ERR_NOT_SUPPORTED on other boards
+esp_err_t bsp_audio_set_master_volume(uint8_t percentage);
+
 #ifdef __cplusplus
 }
 #endif

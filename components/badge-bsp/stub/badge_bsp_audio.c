@@ -29,3 +29,11 @@ esp_err_t __attribute__((weak)) bsp_audio_set_amplifier_force(bool force) {
 esp_err_t __attribute__((weak)) bsp_audio_get_i2s_handle(i2s_chan_handle_t* out_handle) {
     return ESP_ERR_NOT_SUPPORTED;
 }
+
+esp_err_t __attribute__((weak)) bsp_audio_get_master_volume(uint8_t* out_percentage) {
+    return ESP_ERR_NOT_SUPPORTED;
+}
+
+esp_err_t __attribute__((weak)) bsp_audio_set_master_volume(uint8_t percentage) {
+    return ESP_ERR_NOT_SUPPORTED;
+}

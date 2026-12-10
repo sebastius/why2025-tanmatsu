@@ -79,6 +79,9 @@ set(ESP32S3_BSP_REQUIREMENTS
 # -------------------------
 
 set(BSP_REQUIRES ${COMMON_BSP_REQUIREMENTS})
+if(BSP_TARGET STREQUAL "why2025")
+    list(APPEND BSP_REQUIRES nvs_flash esp_timer)
+endif()
 
 if("${IDF_TARGET}" STREQUAL "esp32")
     list(APPEND BSP_REQUIRES ${ESP32_BSP_REQUIREMENTS})
@@ -127,6 +130,12 @@ target_include_directories(
 )
 
 target_link_libraries(${COMPONENT_LIB} PRIVATE bsp_stub)
+
+if(BSP_TARGET STREQUAL "why2025")
+    # The WHY2025 amplifier has no volume control: the BSP scales what apps write to its I2S channel
+    # (targets/why2025/badge_bsp_audio.c), without the apps having to change.
+    target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=i2s_channel_write")
+endif()
 
 include(package_manager)
 cu_pkg_define_version(${CMAKE_CURRENT_LIST_DIR})
