@@ -26,3 +26,7 @@
 #define BSP_I2S_WS      25  // LRCLK
 #define BSP_I2S_BCLK    26  // BCLK
 #define BSP_I2S_DOUT    27  // DIN
+
+// USB switch (U11) of the bottom USB-C port's data lines: 0 = the P4's high-speed USB (device or host),
+// 1 (pull-up, the default) = the C6's USB-Serial/JTAG. The port's VBUS is the charger input: no 5 V output.
+#define BSP_USB_SEL_PIN 2

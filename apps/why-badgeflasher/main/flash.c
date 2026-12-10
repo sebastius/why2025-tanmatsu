@@ -45,7 +45,7 @@ static void usb_lib_task(void* arg) {
 bool fl_usb_start(void) {
     if (usb_up) return true;
 #if CC_TANMATSU
-    bsp_power_set_usb_host_boost_enabled(true);  // 5 V on the host port (on the Tanmatsu GPIO2 is a CATT pin)
+    bsp_power_set_usb_host_boost_enabled(true);  // WHY2025: the USB switch to the P4 (BSP); Tanmatsu: 5 V on its host port
 #else
     gpio_config_t io = {.pin_bit_mask = 1ULL << USB_SEL, .mode = GPIO_MODE_OUTPUT};
     gpio_config(&io);

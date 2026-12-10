@@ -39,7 +39,9 @@ the code does not show.
     - **1 = the C6's USB-Serial/JTAG**.
   - ~OE is tied to GND, so the switch is always on.
   - Set GPIO2 before the USB stack starts. Changing it afterwards gave no enumeration.
-- **Power:** the badge puts 5 V on the bottom port; an unpowered hub lit up even while the launcher was running.
+- **Power:** the bottom port's VBUS is the IP5306 charger input (CC: 5.1k pull-downs), fed from the side port's VBUS
+  through diode D1; there is no 5 V boost to the port. So the port has 5 V only while the side port is on USB power
+  (as when an unpowered hub lit up during the tests, with the side port on the laptop).
 - **Hubs:** the ESP-IDF USB host (esp-usb 1.6) has no transaction translator, so LS/FS devices behind an HS hub are
   refused. The CH340 is FS, so it has to be connected directly.
 - **Side port:**

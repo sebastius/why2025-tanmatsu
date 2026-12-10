@@ -11,7 +11,8 @@ launcher, add apps, or do a full install (from BadgeVMS or a broken badge). No c
     this badge: BOTTOM USB-C port  ── USB-C to USB-C data cable ──  other badge: SIDE USB-C port
 
 - **This badge, bottom port.** The USB switch on the carrier routes this port to the P4's high-speed USB. The app
-  drives the switch and runs it as a USB host, and the badge puts 5 V on the port.
+  drives the switch and runs it as a USB host. The port has 5 V only while this badge's side port is plugged into
+  USB power: its VBUS is the charger input, fed from the side port through a diode.
 - **Other badge, side port.** This is its CH340, which sits on its P4's UART0 with the usual DTR/RTS auto-reset. It
   is the same port the web flasher uses, so the app resets the other badge into its ROM loader by itself.
 - **Connect directly; no USB hub.** The ESP-IDF USB host has no transaction translator, so a full-speed device such

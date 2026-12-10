@@ -33,13 +33,13 @@
 
     <div class="action">
       <h3>Apps</h3>
-      <p>For a badge that already runs this launcher. Tick the apps to install or update: only those are written,
-        the other installed apps, your WiFi networks and the files on the internal storage (<code>/int</code>,
-        e.g. SSH keys) stay.</p>
+      <p>For a badge that runs this launcher, also right after the first install: that one writes no apps. Tick the
+        apps to install or update: only those are written, the other installed apps, your WiFi networks and the files
+        on the internal storage (<code>/int</code>, e.g. SSH keys) stay. The app memory holds 8 MB; the games are 1 to
+        3 MB each (see "Games" below for their data).</p>
       <div id="apps" class="apps"></div>
       <p class="muted">Installed this way, an app shows its icon in the launcher after its first start; Comic Chat
-        then downloads its drawings once (2 MB, needs WiFi). Supaplex needs its game data on the SD card in
-        <code>/sd/supaplex</code>.</p>
+        then downloads its drawings once (2 MB, needs WiFi).</p>
       <button id="do-apps" disabled>Install selected apps</button>
     </div>
 
@@ -55,8 +55,8 @@
       <ol>
         <li>a small helper program on the main chip (ESP32-P4) that passes the serial port through to the radio chip,</li>
         <li>the WiFi firmware (ESP-Hosted) on the radio chip (ESP32-C6), at 115200 baud,</li>
-        <li>the launcher, its internal storage and all apps (<span id="app-list" class="muted"></span>) on the
-          ESP32-P4.</li>
+        <li>the launcher with empty internal storage and empty app memory on the ESP32-P4. Add apps afterwards under
+          "Apps".</li>
       </ol>
       <p class="warn-text">This erases BadgeVMS and everything stored on the badge's flash. The SD card is not touched.</p>
       <button id="do-full" disabled>First install</button>
@@ -67,7 +67,7 @@
       <p>If the first install stopped halfway, run the steps one by one. Step 2 only works right after step 1.</p>
       <button id="do-bridge" disabled>Step 1: helper on the P4</button>
       <button id="do-c6" disabled>Step 2: WiFi firmware on the C6</button>
-      <button id="do-launcher" disabled>Step 3: launcher + storage + apps</button>
+      <button id="do-launcher" disabled>Step 3: launcher + storage</button>
       <p>Back to the original firmware: use the official
         <a href="https://why-prog.heplaphon.com/">BadgeVMS web flasher</a>; BadgeVMS puts its own radio firmware back.</p>
     </details>
@@ -77,6 +77,78 @@
     <h2>3 · Progress</h2>
     <div id="steps"></div>
     <pre id="log" aria-live="polite"></pre>
+  </section>
+
+  <section class="card">
+    <h2>Games: where the game data goes</h2>
+    <p>The games are AnneJan's Tanmatsu ports, built for the WHY2025 badge. They are on the SD card
+      (<code>/sd/apps</code>) and the launcher copies one into the badge's app memory when you start it. None of them
+      contains game data: put it on the SD card with a card reader. Big files can also come over WiFi with the
+      <b>SD Fetch</b> app (a list of URLs in <code>/sd/fetch/fetch.txt</code>).</p>
+    <p class="muted">Keys as on the Tanmatsu: the left and right ends of the space bar are the left and right mouse
+      buttons (or fire / strafe), the middle is space. Fn + <code>-</code> / Fn + <code>=</code> set the volume in
+      every game. A USB mouse or keyboard works on the bottom USB-C port while the side port is on USB power (or
+      through a powered hub).</p>
+    <table class="games">
+      <tr><th>Game</th><th>On the SD card</th><th>Where to get it</th></tr>
+      <tr><td>Supaplex</td><td><code>/supaplex/</code>: the game's files</td>
+        <td>Freeware: the <code>resources</code> folder of
+          <a href="https://github.com/sergiou87/open-supaplex">OpenSupaplex</a>.</td></tr>
+      <tr><td>Quake</td><td><code>/quake/id1/pak0.pak</code> (and <code>pak1.pak</code> for the full game; music
+          as <code>/quake/id1/music/track02.ogg</code>…)</td>
+        <td>Shareware episode:
+          <a href="https://archive.org/details/quake-shareware-pak">archive.org</a>. Full game: Steam or GOG.</td></tr>
+      <tr><td>Descent</td><td><code>/descent/descent.hog</code>, <code>/descent/descent.pig</code></td>
+        <td>Shareware 1.4: <a href="https://icculus.org/d2x/data/desc14sw.tar.gz">icculus.org</a>. Full game:
+          GOG or Steam.</td></tr>
+      <tr><td>Command &amp; Conquer: Red Alert</td>
+        <td><code>/redalert/REDALERT.MIX</code> (<code>INSTALL/REDALERT.MIX</code> of either CD),
+          <code>/redalert/allied/MAIN.MIX</code>, <code>/redalert/soviet/MAIN.MIX</code> (<code>MAIN.MIX</code> of each
+          CD)</td>
+        <td>Freeware since 2008: the CD images on
+          <a href="https://archive.org/details/red_alert_cd">archive.org</a>; open the ISO with 7-Zip. One CD is
+          enough for that side's campaign.</td></tr>
+      <tr><td>ScummVM</td><td>each game in a folder of its own in <code>/scummvm/</code>, and the engines in
+          <code>/scummvm/engines/</code></td>
+        <td>Engines for this badge: <a href="firmware/scummvm/engines-why2025.zip">engines-why2025.zip</a> (unpack
+          into <code>/scummvm/engines</code>; the Tanmatsu engines do not work here). Freeware games such as Beneath
+          a Steel Sky, Flight of the Amazon Queen and Lure of the Temptress:
+          <a href="https://www.scummvm.org/games/">scummvm.org</a>. Some need an engine data file next to the game
+          (<code>lure.dat</code>, <code>queen.tbl</code>…) from
+          <a href="https://github.com/scummvm/scummvm/tree/master/dists/engine-data">ScummVM's engine-data</a>.</td></tr>
+      <tr><td>Frotz (Zork and other Infocom games)</td><td><code>/frotz/</code>: story files (<code>ZORK1.DAT</code>,
+          <code>.z3</code>, <code>.z5</code>, <code>.zblorb</code>…)</td>
+        <td>The Zork Anthology (GOG), or free interactive fiction from the
+          <a href="https://ifarchive.org/indexes/if-archive/games/zcode/">IF Archive</a>.</td></tr>
+      <tr><td>Super Nintendo</td><td><code>/snes/</code>: <code>.sfc</code> / <code>.smc</code> files</td>
+        <td>Your own cartridges.</td></tr>
+      <tr><td>Duke Nukem 3D</td><td><code>/duke3d/DUKE3D.GRP</code></td>
+        <td>Shareware 1.3D (first episode), or the Megaton Edition on Steam
+          (<code>gameroot/classic</code>).</td></tr>
+      <tr><td>Shadow Warrior</td><td><code>/shadowwarrior/SW.GRP</code> (music: <code>track02.ogg</code>…)</td>
+        <td>Shareware 1.2, or "Shadow Warrior Classic" (free on Steam and GOG).</td></tr>
+      <tr><td>Tomb Raider (OpenLara)</td><td><code>/openlara/DATA/</code>: the level files (<code>*.PHD</code>)</td>
+        <td>Tomb Raider I from Steam or GOG.</td></tr>
+      <tr><td>System Shock</td><td><code>/shock/res/data/</code>, <code>/shock/res/sound/</code></td>
+        <td>The DOS CD version: "System Shock: Classic Edition" on GOG (<code>SSHOCK/DATA</code>,
+          <code>SSHOCK/SOUND</code>).</td></tr>
+      <tr><td>Amiga</td><td><code>/amiga/kick.rom</code> and <code>*.adf</code> disk images</td>
+        <td>A Kickstart ROM of your own Amiga, or from Amiga Forever. Many demos and freeware disks are on
+          <a href="https://www.pouet.net/">pouet.net</a>.</td></tr>
+      <tr><td>Diablo (DevilutionX)</td><td><code>/diablo/DIABDAT.MPQ</code>, plus DevilutionX's
+          <code>assets</code> folder as <code>/diablo/assets</code></td>
+        <td>Diablo + Hellfire on GOG; the assets from
+          <a href="https://github.com/diasurgical/devilutionX/releases/tag/1.5.5">DevilutionX 1.5.5</a>.</td></tr>
+      <tr><td>Fallout</td><td><code>/fallout/</code>: <code>master.dat</code>, <code>critter.dat</code>,
+          <code>data/</code>, <code>fallout.cfg</code></td>
+        <td>Fallout on GOG or Steam.</td></tr>
+      <tr><td>X-COM (OpenXcom)</td><td><code>/openxcom/UFO/</code> (or <code>TFTD/</code>), plus OpenXcom's
+          <code>common/</code> and <code>standard/</code></td>
+        <td>X-COM: UFO Defense on GOG or Steam; OpenXcom's data from
+          <a href="https://openxcom.org/">openxcom.org</a>.</td></tr>
+    </table>
+    <p class="muted">Each game keeps its settings and saved games in its own folder. More in each game's README on
+      <a href="https://github.com/annejan?tab=repositories&amp;q=tanmatsu">AnneJan's GitHub</a>.</p>
   </section>
 
   <footer>

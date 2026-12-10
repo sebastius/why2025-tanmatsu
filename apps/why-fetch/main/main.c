@@ -3,7 +3,8 @@
 // The list is /sd/fetch/fetch.txt, one "<URL> <path>" per line; '#' starts a comment. The path is on the SD card
 // ("/sd/..." or relative to /sd). The app never overwrites a file: one that exists with the size the server
 // reports is done, one with another size is skipped and shown as a conflict. A download goes to "<path>.part"
-// first and gets its name when it is complete. Missing folders are made.
+// first and gets its name when it is complete; when the connection breaks, the app tries again (up to 10 times) and
+// goes on from the .part file with an HTTP Range request, also in a later run. Missing folders are made.
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -123,11 +124,16 @@ static bool stop_requested(void) {
     return ui_get_key(&k, 0) && ui_is_back(&k);
 }
 
-// false: the user stopped
-static bool fetch(int i) {
+// One attempt. false: the user stopped. *retry: the connection broke, try again (the .part file is kept).
+static bool fetch_once(int i, bool* retry) {
     item_t*     it = &items[i];
     struct stat st;
     bool        exists = stat(it->path, &st) == 0;
+    char        part[264];
+    snprintf(part, sizeof(part), "%s.part", it->path);
+    struct stat pst;
+    uint64_t    have = (!exists && stat(part, &pst) == 0) ? (uint64_t)pst.st_size : 0;
+    *retry           = false;
 
     esp_http_client_config_t cfg = {
         .url               = it->url,
@@ -142,24 +148,32 @@ static bool fetch(int i) {
         snprintf(it->note, sizeof(it->note), "out of memory");
         return true;
     }
+    if (have > 0) {  // go on where the last attempt stopped
+        char range[48];
+        snprintf(range, sizeof(range), "bytes=%llu-", (unsigned long long)have);
+        esp_http_client_set_header(c, "Range", range);
+    }
     bool      keep_going = true;
     FILE*     out        = NULL;
     uint8_t*  buf        = NULL;
-    char      part[264];
-    uint64_t  got  = 0;
-    esp_err_t e    = esp_http_client_open(c, 0);
+    uint64_t  got        = 0;
+    esp_err_t e          = esp_http_client_open(c, 0);
     if (e != ESP_OK) {
         it->status = ST_FAILED;
         snprintf(it->note, sizeof(it->note), "no connection");
+        *retry = true;
         goto done;
     }
-    int64_t total  = esp_http_client_fetch_headers(c);
+    int64_t length = esp_http_client_fetch_headers(c);
     int     status = esp_http_client_get_status_code(c);
-    if (status != 200) {
+    if (status == 200) {
+        have = 0;  // the server sends the whole file
+    } else if (status != 206 || have == 0) {
         it->status = ST_FAILED;
         snprintf(it->note, sizeof(it->note), "HTTP %d", status);
         goto done;
     }
+    int64_t total = length > 0 ? (int64_t)have + length : -1;
     if (exists) {
         if (total > 0 && st.st_size == total) {
             it->status = ST_EXISTS;
@@ -171,9 +185,7 @@ static bool fetch(int i) {
         goto done;
     }
     mkdirs(it->path);
-    snprintf(part, sizeof(part), "%s.part", it->path);
-    unlink(part);
-    out = fopen(part, "wb");
+    out = fopen(part, have ? "ab" : "wb");
     buf = heap_caps_malloc(BUF_SIZE, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
     if (!buf) buf = malloc(BUF_SIZE);
     if (!out || !buf) {
@@ -181,12 +193,14 @@ static bool fetch(int i) {
         snprintf(it->note, sizeof(it->note), "cannot write (%d)", errno);
         goto done;
     }
+    got             = have;
     int64_t started = esp_timer_get_time(), last_draw = 0;
     for (;;) {
         int n = esp_http_client_read(c, (char*)buf, BUF_SIZE);
         if (n < 0) {
             it->status = ST_FAILED;
-            snprintf(it->note, sizeof(it->note), "broke off at %llu", (unsigned long long)got);
+            snprintf(it->note, sizeof(it->note), "broke off at %llu MB", (unsigned long long)(got >> 20));
+            *retry = true;
             goto done;
         }
         if (n == 0) break;
@@ -210,7 +224,8 @@ static bool fetch(int i) {
     }
     if (total > 0 && got != (uint64_t)total) {
         it->status = ST_FAILED;
-        snprintf(it->note, sizeof(it->note), "incomplete");
+        snprintf(it->note, sizeof(it->note), "incomplete at %llu MB", (unsigned long long)(got >> 20));
+        *retry = true;
         goto done;
     }
     if (fclose(out) != 0) {
@@ -233,14 +248,24 @@ static bool fetch(int i) {
     ESP_LOGI(TAG, "%s: %s", it->path, it->note);
 done:
     if (it->status == ST_FAILED) ESP_LOGW(TAG, "%s: %s", it->path, it->note);
-    if (out) {
-        fclose(out);
-        unlink(part);
-    }
+    if (out) fclose(out);  // a .part file stays: the next attempt (or run) goes on from there
     free(buf);
     esp_http_client_close(c);
     esp_http_client_cleanup(c);
     return keep_going;
+}
+
+// false: the user stopped
+static bool fetch(int i) {
+    for (int attempt = 0; attempt < 10; attempt++) {
+        bool retry = false;
+        if (!fetch_once(i, &retry)) return false;
+        if (!retry) return true;
+        draw(-1, 0, 0, 0);
+        vTaskDelay(pdMS_TO_TICKS(3000));
+        if (!net_wait_connected(60000)) break;  // the network task reconnects by itself
+    }
+    return true;
 }
 
 static void wait_key_and_exit(void) {

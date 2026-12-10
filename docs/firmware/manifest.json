@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
   "launcher": "331c9f7",
-  "repo": "c692ed7",
+  "repo": "8bf7185",
   "parts": {
     "p4": [
       {
@@ -25,20 +25,20 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1806944,
-        "md5": "a2f58814ba59a49821f9296f06b61f10"
+        "size": 1807088,
+        "md5": "b5ff8b5f0b1f598e674e475c806cb0b1"
       },
       {
         "file": "p4/appfs.bin",
         "address": 4325376,
-        "size": 5623808,
-        "md5": "5df3647c72676601779ad8538ef2e670"
+        "size": 32768,
+        "md5": "5ce08467843dead0a51a7c6d423d89d1"
       },
       {
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "a6bf6ac64d975134c8e589ff98d2a733"
+        "md5": "35c5b2e0479d8f68920508d0a1cb6e67"
       }
     ],
     "c6": [
@@ -100,18 +100,8 @@
       "revision": 3,
       "description": "SSH client with Ed25519 keys made on the badge, an address book, xterm-256color terminal with themes and fonts, and Tailscale.",
       "file": "apps/com.github.sebastius.sshterm.bin",
-      "size": 1550064,
-      "md5": "e33509da39d23af54570e67699aa706d"
-    },
-    {
-      "slug": "com.annejan.supaplex",
-      "title": "Supaplex",
-      "version": "0.2.0",
-      "revision": 1,
-      "description": "Supaplex (1991) on OpenSupaplex with music and sound. The freeware game data comes along - install to the SD card. Arrows and space to play. Arrows and the left and right space bars or a USB mouse for the menus.",
-      "file": "apps/com.annejan.supaplex.bin",
-      "size": 874720,
-      "md5": "1680ca4306db9279c7dc77690361bc63"
+      "size": 1550208,
+      "md5": "75a93b531488e7590c78960be8a248b9"
     },
     {
       "slug": "com.github.sebastius.comicchat",
@@ -120,8 +110,8 @@
       "revision": 15,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "apps/com.github.sebastius.comicchat.bin",
-      "size": 1529360,
-      "md5": "7c1579ac025a99d341938bbd2c77b41b"
+      "size": 1529504,
+      "md5": "a89c6f3537ee08dd24ae186d030e3ab0"
     },
     {
       "slug": "com.github.sebastius.fahrplan",
@@ -130,8 +120,8 @@
       "revision": 4,
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "apps/com.github.sebastius.fahrplan.bin",
-      "size": 1093040,
-      "md5": "a69b86f159d1e4a05ec0482c0a5ca9fb"
+      "size": 1093184,
+      "md5": "e343aaa700c3b000ecdee2a9eb6f6adf"
     },
     {
       "slug": "com.github.sebastius.weather",
@@ -140,8 +130,158 @@
       "revision": 3,
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "apps/com.github.sebastius.weather.bin",
-      "size": 377984,
-      "md5": "12499f74b619aecbedc08f55d8db23b8"
+      "size": 378112,
+      "md5": "4bdd297c6752ccb46b5aecaf4f6d3ddd"
+    },
+    {
+      "slug": "com.github.sebastius.badgeflasher",
+      "title": "Badge Flasher",
+      "version": "0.1.2",
+      "revision": 5,
+      "description": "Flash another WHY2025 badge from this one, like the web flasher: launcher updates, apps, or a full install from BadgeVMS. A USB-C cable from the bottom port here to the side port of the other badge. The firmware comes over WiFi and is kept on the SD card.",
+      "file": "apps/com.github.sebastius.badgeflasher.bin",
+      "size": 1295696,
+      "md5": "77be8ea1eabaa23cd60143a72ae610c6"
+    },
+    {
+      "slug": "com.github.sebastius.fetch",
+      "title": "SD Fetch",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Downloads files over WiFi to the SD card, from a list in /sd/fetch/fetch.txt: one \"<URL> <path on the SD card>\" per line. For game data that is too big for BadgeLink. Never overwrites a file.",
+      "file": "apps/com.github.sebastius.fetch.bin",
+      "size": 1057024,
+      "md5": "69987ad7a11a71c77f3e4b60bb4a77d3"
+    },
+    {
+      "slug": "com.annejan.supaplex",
+      "title": "Supaplex",
+      "version": "0.2.0",
+      "revision": 1,
+      "description": "Supaplex (1991) on OpenSupaplex with music and sound. The freeware game data comes along - install to the SD card. Arrows and space to play. Arrows and the left and right space bars or a USB mouse for the menus.",
+      "file": "apps/com.annejan.supaplex.bin",
+      "size": 874880,
+      "md5": "147faf5d8223b16a88d072530a00c125"
+    },
+    {
+      "slug": "com.annejan.quake",
+      "title": "Quake",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Quake (1996) with sound and CD music. Bring your own data - id1/pak0.pak and pak1.pak (or the shareware pak0.pak) in /quake on the SD card. Music as id1/music/track02.ogg to track11.ogg. The mission packs hipnotic and rogue work too.",
+      "file": "apps/com.annejan.quake.bin",
+      "size": 929792,
+      "md5": "ec0ab2e0c0964131b18f55ee39392123"
+    },
+    {
+      "slug": "com.annejan.descent",
+      "title": "Descent",
+      "version": "0.1.1",
+      "revision": 1,
+      "description": "Descent (1995) on DXX-Rebirth with the software renderer and sound and music. USB mouse and gamepad work. Bring your own data - descent.hog and descent.pig in /descent on the SD card. The full game (GOG or Steam) and the free shareware version work.",
+      "file": "apps/com.annejan.descent.bin",
+      "size": 1880944,
+      "md5": "a86debb867b5a66801e59300764226f7"
+    },
+    {
+      "slug": "com.annejan.redalert",
+      "title": "Red Alert",
+      "version": "0.1.3",
+      "revision": 4,
+      "description": "Command & Conquer Red Alert on Vanilla Conquer with sound and USB mouse. LAN play is untested. Bring your own data - REDALERT.MIX in /redalert and the MAIN.MIX of each CD in /redalert/allied and /redalert/soviet on the SD card. The freeware CDs work.",
+      "file": "apps/com.annejan.redalert.bin",
+      "size": 1861376,
+      "md5": "fc5bc3fecf038b1e4656b5a405c7133a"
+    },
+    {
+      "slug": "com.annejan.scummvm",
+      "title": "ScummVM",
+      "version": "0.7.0",
+      "revision": 7,
+      "description": "Adventures on ScummVM. LucasArts SCUMM games up to Curse of Monkey Island - Humongous - Sierra AGI and SCI - Discworld 1 and 2 - Simon the Sorcerer - Zork Nemesis and Grand Inquisitor and more. Bring your own data in /scummvm on the SD card.",
+      "file": "apps/com.annejan.scummvm.bin",
+      "size": 2988080,
+      "md5": "b4d3e1117994ab0b85ad586605e1a129"
+    },
+    {
+      "slug": "com.annejan.frotz",
+      "title": "Frotz",
+      "version": "0.2.0",
+      "revision": 2,
+      "description": "Play Infocom text adventures such as Zork I to III and Beyond Zork and Zork Zero with its pictures and other Z-machine stories with sound. Put your story files in /frotz on the SD card.",
+      "file": "apps/com.annejan.frotz.bin",
+      "size": 602624,
+      "md5": "445ffe36a4de8c2b1bd0d9ab800bf4e5"
+    },
+    {
+      "slug": "com.annejan.snes",
+      "title": "Super Nintendo",
+      "version": "0.2.1",
+      "revision": 3,
+      "description": "Super Nintendo (SNES) emulator - snes9x from pico-snesPlus and Adafruit Retro_Metro. Bring your own ROMs - put your .sfc and .smc files in /snes on the SD card. Games go on where you left them. USB gamepads work.",
+      "file": "apps/com.annejan.snes.bin",
+      "size": 877728,
+      "md5": "958b46523400872c98f7dd23d455e48c"
+    },
+    {
+      "slug": "com.annejan.duke3d",
+      "title": "Duke Nukem 3D",
+      "version": "0.2.1",
+      "revision": 1,
+      "description": "Duke Nukem 3D (1996) on Chocolate Duke3D with sound and OPL3 music. Bring your own data - DUKE3D.GRP in /duke3d on the SD card. The add-ons Duke It Out in D.C. - Nuclear Winter and Caribbean play too - put their GRP files next to it.",
+      "file": "apps/com.annejan.duke3d.bin",
+      "size": 1206064,
+      "md5": "19b1285f4df5b80e2259a921c14ddf0d"
+    },
+    {
+      "slug": "com.annejan.shadowwarrior",
+      "title": "Shadow Warrior",
+      "version": "0.1.1",
+      "revision": 1,
+      "description": "Shadow Warrior (1997) on JFShadowWarrior with sound and music. Bring your own data - SW.GRP and track02.ogg to track14.ogg in /shadowwarrior on the SD card. Version 1.2 and the add-ons Wanton Destruction and Twin Dragon are tested.",
+      "file": "apps/com.annejan.shadowwarrior.bin",
+      "size": 1626208,
+      "md5": "a6eb08ff483f43a3e46649086122b505"
+    },
+    {
+      "slug": "com.annejan.openlara",
+      "title": "Tomb Raider (OpenLara)",
+      "version": "0.3.1",
+      "revision": 6,
+      "description": "The open source engine for the classic Tomb Raider games. Bring your own game data - copy it to /openlara on the SD card. Tomb Raider 1 plays with music and cutscene videos. II and III play in part.",
+      "file": "apps/com.annejan.openlara.bin",
+      "size": 1713408,
+      "md5": "cdd13ee96caf606b8c832eac807c6fc4"
+    },
+    {
+      "slug": "com.annejan.systemshock",
+      "title": "System Shock",
+      "version": "0.2.0",
+      "revision": 2,
+      "description": "System Shock (1994) on Shockolate with music and USB mouse. Bring your own data - copy DATA and SOUND of the DOS CD version (GOG Classic Edition) to /shock/res/data and /shock/res/sound on the SD card.",
+      "file": "apps/com.annejan.systemshock.bin",
+      "size": 1331696,
+      "md5": "c0a956564fc7f3b2eaf393ebdcfc4498"
+    },
+    {
+      "slug": "com.annejan.amiga",
+      "title": "Amiga",
+      "version": "0.7.0",
+      "revision": 8,
+      "description": "Amiga 500 and 1200 and CD32 emulator (esp32ami and Musashi). Bring your own Kickstart ROMs and disks - put .rom .adf .hdf and CD32 .cue/.iso files in /amiga on the SD card. Floppies are read only. Hard disks are written at once - keep a copy.",
+      "file": "apps/com.annejan.amiga.bin",
+      "size": 2012144,
+      "md5": "e74d20c548c9aeddd24c1962a4a3e3d3"
+    },
+    {
+      "slug": "com.annejan.devilutionx",
+      "title": "Diablo (DevilutionX)",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Diablo (1996) and Hellfire on DevilutionX with music and sound. Bring your own data - DIABDAT.MPQ in /diablo on the SD card. The badge keys play it like a gamepad - a USB mouse works too.",
+      "file": "apps/com.annejan.devilutionx.bin",
+      "size": 2173808,
+      "md5": "3435c6cc48dadb40aac32ab551d53375"
     }
   ],
   "ota": {

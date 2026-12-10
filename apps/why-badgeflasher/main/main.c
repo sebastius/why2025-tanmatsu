@@ -291,7 +291,7 @@ static job_t c6_job(int wait) {
 
 static job_t launcher_full_job(void) {
     int n = launcher_items(0, true, true);
-    return (job_t){"ESP32-P4: launcher, internal storage and apps", FL_P4, true, true, items, n, NULL, 0};
+    return (job_t){"ESP32-P4: launcher and empty storage", FL_P4, true, true, items, n, NULL, 0};
 }
 
 static void do_full(void) {
@@ -309,7 +309,7 @@ static void do_single_steps(void) {
     for (;;) {
         ui_item_t list[3] = {{"1. Helper on the P4", "UART bridge to the C6"},
                              {"2. WiFi firmware on the C6", "after step 1"},
-                             {"3. Launcher, storage and apps", "erases /int"}};
+                             {"3. Launcher and storage", "erases /int"}};
         int       r       = ui_list("Single steps", list, 3, &sel, NULL, "Run", NULL);
         if (r < 0) return;
         if (r != 'E' || !firmware_ready()) continue;
@@ -424,7 +424,7 @@ static void show_help(void) {
                "Connect a USB cable from " FL_HERE " to the side port of the other badge. "
                "This device powers the other one and resets it into its loader by itself.\n\n"
                "Update: only the launcher; apps and data stay.\nApps: add or update apps.\n"
-               "Full install: from BadgeVMS or a broken badge: WiFi firmware, launcher, storage and apps.");
+               "Full install: from BadgeVMS or a broken badge: WiFi firmware, launcher and empty storage; add apps afterwards.");
 }
 
 static void main_menu(void) {

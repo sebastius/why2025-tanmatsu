@@ -30,6 +30,16 @@ APPS = {
     "com.annejan.redalert": ("apps/tanmatsu-redalert", "build/why2025-release/application.bin", []),
     "com.annejan.descent": ("apps/tanmatsu-descent", "build/why2025-release/application.bin", []),
     "com.annejan.scummvm": ("apps/tanmatsu-scummvm", "build/why2025-release/application.bin", []),
+    "com.annejan.frotz": ("apps/tanmatsu-frotz", "build/why2025-release/application.bin", []),
+    "com.annejan.snes": ("apps/tanmatsu-snes", "build/why2025-release/application.bin", []),
+    "com.annejan.duke3d": ("apps/tanmatsu-duke3d", "build/why2025-release/application.bin", []),
+    "com.annejan.shadowwarrior": ("apps/tanmatsu-shadowwarrior", "build/why2025-release/application.bin", []),
+    "com.annejan.openlara": ("apps/tanmatsu-lara", "build/why2025/application.bin", []),
+    "com.annejan.systemshock": ("apps/tanmatsu-shockolate", "build/why2025-release/application.bin", []),
+    "com.annejan.amiga": ("apps/tanmatsu-amiga", "build/why2025-release/application.bin", []),
+    "com.annejan.devilutionx": ("apps/tanmatsu-devilutionx", "build/why2025-release/application.bin", []),
+    "com.annejan.fallout-ce": ("apps/tanmatsu-fallout", "build/why2025-release/application.bin", []),
+    "com.annejan.openxcom": ("apps/tanmatsu-xcom", "build/why2025-release/application.bin", []),
 }
 
 

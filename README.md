@@ -48,8 +48,10 @@ Launcher:
 
 Apps: `apps/why-sshterm/build.sh`, `apps/why-comicchat/build.sh why2025` (or `tanmatsu`), and
 `make build DEVICE=why2025 ...` in `apps/tanmatsu-supaplex`. Then `tools/make_webflasher.py` collects everything
-in `docs/firmware/` for the web flasher, with a folder per app in the internal storage image (name and icon for the
-launcher; Comic Chat's drawings).
+in `docs/firmware/` for the web flasher. Its *First install* writes only the base (C6 WiFi firmware, launcher, empty
+internal storage and empty AppFS); the apps, also AnneJan's game ports (`apps/tanmatsu-*`, built with
+`tools/port_app_to_why2025.py`), are installed afterwards one by one under *Apps*. The page also says per game where
+its data goes on the SD card.
 
 ## Flashing from the command line
 
@@ -89,7 +91,10 @@ shows their double-buffered picture without changes to the games.
 ## Hardware notes
 
 - The bottom (main) USB-C port goes through a USB switch (FSUSB42): P4 GPIO2 = 0 connects the P4's high-speed USB
-  (device or host, 5 V on the port), 1 (the pull-up default) the C6's USB-Serial/JTAG. Set it before starting USB.
+  (device or host), 1 (the pull-up default) the C6's USB-Serial/JTAG. Set it before starting USB. The BSP does it in
+  `bsp_power_set_usb_host_boost_enabled()`, which games call for a USB mouse or keyboard. The port's VBUS is the
+  charger input (with 5.1 kΩ CC pull-downs): the badge does not power a device there. VBUS only carries 5 V while the
+  side port is plugged into USB power; otherwise use a powered hub.
 - P4 GPIO12 = C6 CHIP_PU, GPIO13 = C6 BOOT, GPIO15 = P4 RX ← C6 TX, GPIO16 = P4 TX → C6 RX.
 - The display must run RGB565 end to end (DPI output and panel COLMOD); RGB888 from a 565 framebuffer shows garbage.
 - PSRAM runs at 150 MHz (the Tanmatsu: 200 MHz). On the badge we measured with `tools/psram-test`, writes above

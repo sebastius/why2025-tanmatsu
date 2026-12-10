@@ -122,7 +122,7 @@ async function flashSession(step, { chip, before, after, parts }) {
 function launcherParts({ storage, apps }) {
   const p = [part("p4", "bootloader.bin"), part("p4", "partition-table.bin"), part("p4", "ota_data_initial.bin"),
     part("p4", "launcher.bin")];
-  if (apps) p.push(part("p4", "appfs.bin"));
+  if (apps) p.push(part("p4", "appfs.bin"));  // an empty AppFS: the apps go in later, under "Apps"
   if (storage) {
     // Fresh install: internal storage, and empty NVS and coredump partitions (BadgeVMS data lived there).
     p.push(part("p4", "locfd.bin"), blank(0x9000, 0x10000), blank(0x19000, 0x4000));
@@ -159,7 +159,7 @@ const steps = {
     before: "default_reset", after: "hard_reset", parts: manifest.parts.bridge }),
   c6: () => ({ title: "ESP32-C6: WiFi firmware (ESP-Hosted), 115200 baud", chip: "ESP32-C6",
     before: "no_reset", after: "no_reset", parts: manifest.parts.c6 }),
-  launcherFull: () => ({ title: "ESP32-P4: launcher, internal storage and apps", chip: "ESP32-P4",
+  launcherFull: () => ({ title: "ESP32-P4: launcher and empty storage", chip: "ESP32-P4",
     before: "default_reset", after: "hard_reset", parts: launcherParts({ storage: true, apps: true }) }),
   update: () => ({ title: "ESP32-P4: launcher", chip: "ESP32-P4", before: "default_reset",
     after: "hard_reset", parts: launcherParts({ storage: false, apps: false }) }),
@@ -208,7 +208,6 @@ async function init() {
     manifest = await (await fetch("firmware/manifest.json", { cache: "no-cache" })).json();
     const launcher = manifest.launcher ? `launcher ${manifest.launcher}` : "launcher";
     $("build").textContent = `Firmware of ${manifest.date} (${launcher}${manifest.repo ? ", repo " + manifest.repo : ""}).`;
-    $("app-list").textContent = manifest.apps.map((a) => a.title).join(", ");
     const list = $("apps");
     for (const a of manifest.apps) {
       const row = document.createElement("label");
