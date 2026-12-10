@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Park apps on the SD card of a WHY2025 badge: /sd/apps/<slug>/ gets metadata.json, the icons, the binary and the
+app's extra files. The launcher lists such an app and copies it into AppFS when it starts; with "Auto-cleanup
+AppFS" on (the default) it first removes the least recently used apps that also have their binary on a card or
+/int. So AppFS works as a cache and there is room for more apps than fit in it.
+
+Usage: park_apps_why2025.py [slug ...]        (default: every app below that has a build)
+Writes only into /sd/apps/<slug>/ of the apps named, over BadgeLink. Does not touch AppFS.
+"""
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BL = str(ROOT / "tools/badgelink-why.sh")
+
+# slug: (app folder, binary, extra files)
+APPS = {
+    "com.github.sebastius.sshterm": ("apps/why-sshterm", "build/why2025/application.bin", []),
+    "com.github.sebastius.comicchat": ("apps/why-comicchat", "build/why2025/application.bin",
+                                       ["build/why2025/art.bin"]),
+    "com.github.sebastius.fahrplan": ("apps/why-fahrplan", "build/why2025/application.bin", []),
+    "com.github.sebastius.weather": ("apps/why-weather", "build/why2025/application.bin", []),
+    "com.github.sebastius.badgeflasher": ("apps/why-badgeflasher", "build/why2025/application.bin", []),
+    "com.github.sebastius.fetch": ("apps/why-fetch", "build/why2025/application.bin", []),
+    "com.annejan.supaplex": ("apps/tanmatsu-supaplex", "build/why2025/application.bin", []),
+    "com.annejan.quake": ("apps/tanmatsu-quake", "build/why2025-release/application.bin", []),
+    "com.annejan.redalert": ("apps/tanmatsu-redalert", "build/why2025-release/application.bin", []),
+    "com.annejan.descent": ("apps/tanmatsu-descent", "build/why2025-release/application.bin", []),
+    "com.annejan.scummvm": ("apps/tanmatsu-scummvm", "build/why2025-release/application.bin", []),
+}
+
+
+def badgelink(*args, tries=4):
+    for _ in range(tries):
+        r = subprocess.run([BL, *args], env={**__import__("os").environ, "BADGELINK_ACTIVE": "1"},
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            return r.stdout
+    raise SystemExit(f"BadgeLink failed: {' '.join(args)}\n{r.stdout}{r.stderr}")
+
+
+def stage(slug, folder, binary, extra, out):
+    """The app's folder as the launcher wants it: one why2025 entry, its executable next to it."""
+    meta_dir = ROOT / folder / "metadata"
+    meta = json.loads((meta_dir / "metadata.json").read_text())
+    entries = meta["application"]
+    app = dict(next((e for e in entries if "why2025" in [t.lower() for t in e.get("targets", [])]), entries[0]))
+    app["targets"] = ["WHY2025"]
+    app["type"] = "appfs"
+    for k in ("assets", "external_only"):
+        app.pop(k, None)
+    exe = app.get("executable") or f"{slug.split('.')[-1]}-why2025.bin"
+    app["executable"] = exe
+    meta["application"] = [app]
+    files = {"metadata.json": json.dumps(meta, indent=2).encode() + b"\n"}
+    for icon in meta.get("icon", {}).values():
+        files[icon] = (meta_dir / icon).read_bytes()
+    files[exe] = (ROOT / folder / binary).read_bytes()
+    for f in extra:
+        files[pathlib.Path(f).name] = (ROOT / folder / f).read_bytes()
+    for name, data in files.items():
+        (out / name).write_bytes(data)
+    return list(files)
+
+
+def main(slugs):
+    slugs = slugs or [s for s, (f, b, _) in APPS.items() if (ROOT / f / b).exists()]
+    subprocess.run([BL, "fs", "list", "/sd"], capture_output=True)  # switch the badge into BadgeLink mode
+    for slug in slugs:
+        folder, binary, extra = APPS[slug]
+        remote = f"/sd/apps/{slug}"
+        with tempfile.TemporaryDirectory() as tmp:
+            names = stage(slug, folder, binary, extra, pathlib.Path(tmp))
+            if subprocess.run([BL, "fs", "stat", remote], capture_output=True,
+                              env={**__import__("os").environ, "BADGELINK_ACTIVE": "1"}).returncode != 0:
+                badgelink("fs", "mkdir", remote)
+            for name in names:
+                badgelink("fs", "upload", f"{remote}/{name}", str(pathlib.Path(tmp) / name))
+            size = sum((pathlib.Path(tmp) / n).stat().st_size for n in names)
+        print(f"{slug}: {len(names)} files, {size // 1024} KB in {remote}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

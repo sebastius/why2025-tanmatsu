@@ -252,9 +252,14 @@ static void tca8418_key_callback(tca8418_handle_t* handle) {
             break;
         }
         ESP_LOGI(TAG, "key event %d (%s)", code, pressed ? "down" : "up");
-        // The space bar sits on three switches (65, 66, 67; BadgeVMS maps all three to space).
-        // Report them as one key: down when the first goes down, up when the last goes up.
+        // The space bar sits on three switches: 65 left, 66 middle, 67 right (key matrix columns 4, 5, 6 on the
+        // carrier). Each switch is reported on its own as the Tanmatsu's split space bar (SPACE_L / _M / _R
+        // navigation keys: games use the ends as mouse buttons). As text and as the space scancode the bar is one
+        // key: down when the first switch goes down, up when the last goes up.
         if (code >= 65 && code <= 67) {
+            static const bsp_input_navigation_key_t part[3] = {
+                BSP_INPUT_NAVIGATION_KEY_SPACE_L, BSP_INPUT_NAVIGATION_KEY_SPACE_M, BSP_INPUT_NAVIGATION_KEY_SPACE_R};
+            send_navigation_event(part[code - 65], pressed, active_modifiers);
             static uint8_t space_switches = 0;
             bool           was_down       = space_switches != 0;
             uint8_t        bit            = (uint8_t)(1u << (code - 65));
@@ -472,8 +477,7 @@ static void tca8418_key_callback(tca8418_handle_t* handle) {
                 send_scancode_event(BSP_INPUT_SCANCODE_BACKSLASH, pressed);
                 handle_keyboard_text_entry('\\', '|', "\\", "|", "̇", "̌", active_modifiers);
                 break;
-            case WHY2025_KEY_SPACE:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_SPACE_M, pressed, active_modifiers);
+            case WHY2025_KEY_SPACE:  // the whole bar (see above); its parts went out as SPACE_L / _M / _R
                 handle_keyboard_text_entry(' ', ' ', " ", " ", " ", " ", active_modifiers);
                 break;
             case WHY2025_KEY_RIGHT:

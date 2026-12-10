@@ -231,7 +231,17 @@ esp_err_t bsp_display_blit(size_t x_start, size_t y_start, size_t x_end, size_t 
     const size_t w = 720, h = 720, bpp = color_format_888 ? 3 : 2;
     bool whole = x_start == 0 && y_start == 0 && x_end == w && y_end == h;
     // An app that draws into the panel's framebuffers itself (esp_lcd_dpi_panel_get_frame_buffer) passes one
-    // of them: show that one, nothing to copy.
+    // of them: show that one, nothing to copy. AnneJan's game ports pass only the band with the picture
+    // (fb + y_start rows) and keep the letterbox bars the same in both buffers: show the whole buffer as well.
+    if (x_start == 0 && x_end == w && y_end <= h && y_start < y_end) {
+        for (int i = 0; i < 2; i++) {
+            if (fbs[i] != NULL && buffer == (const uint8_t*)fbs[i] + y_start * w * bpp) {
+                buffer = fbs[i];
+                whole  = true;
+                break;
+            }
+        }
+    }
     if (whole && (buffer == fbs[0] || buffer == fbs[1])) {
         flush_busy    = true;
         esp_err_t res = esp_lcd_panel_draw_bitmap(panel_handle, 0, 0, w, h, buffer);

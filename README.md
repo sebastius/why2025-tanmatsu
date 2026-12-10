@@ -22,9 +22,10 @@ nothing plays, a short beep plays at the new volume.
 | `apps/why-fahrplan/` | **Fahrplan**: the 40C3 schedule. Star talks, walk through your own list, filter by day, room, language, time and track; checks for a new Fahrplan at start. |
 | `apps/why-weather/` | **Weather station**: temperature, humidity, air pressure and an air quality estimate from the BME690, with graphs of the last 10 minutes, hour and 24 hours, and a temperature calibration. The launcher's status bar shows the same four values. |
 | `apps/why-badgeflasher/` | **Badge Flasher**: flash another WHY2025 badge from this one (launcher update, apps, full install), at 1.5 Mbaud with compression, firmware from the web flasher kept on the SD card. Bottom port here → side port there. See [its README](apps/why-badgeflasher/README.md). |
+| `apps/why-fetch/` | **SD Fetch**: downloads files over WiFi to the SD card from a list in `/sd/fetch/fetch.txt` (`<URL> <path>` per line), for game data that is too big for BadgeLink. Never overwrites a file. |
 | `apps/tanmatsu-supaplex/` | submodule: [sebastius/tanmatsu-supaplex](https://github.com/sebastius/tanmatsu-supaplex/tree/why2025), Supaplex. The game data is not included: put it on the SD card in `/sd/supaplex`. |
 | `c6-hosted/fork/` | ESP-Hosted 2.12.3 slave firmware for the C6 (SDIO). Changed: the C6 drives the display and keyboard backlights (C6 GPIO15 / GPIO10) like BadgeVMS does; without it the display stays dark. |
-| `tools/` | install and BadgeLink helpers, the C6 UART bridge, a display test, `make_webflasher.py` |
+| `tools/` | install and BadgeLink helpers (`park_apps_why2025.py` puts apps on the SD card, see below), the C6 UART bridge, a display test, `make_webflasher.py` |
 | `docs/` | the web flasher (GitHub Pages) with the current binaries |
 
 ## Building
@@ -76,6 +77,15 @@ bootloader from the web flasher of 2026-12-10 or later; an update over WiFi does
 
 Back to the original firmware: the official [BadgeVMS web flasher](https://why-prog.heplaphon.com/).
 
+## Apps on the SD card
+
+AppFS (8 MB) holds only a few apps. The launcher also lists apps in `/sd/apps/<slug>/` (metadata, icons and the
+binary) and copies one into AppFS when it starts; with "Auto-cleanup AppFS" on (the default) it first removes the
+least recently used apps that also have their binary on the card. `tools/park_apps_why2025.py` puts every app with
+a build there, over BadgeLink. AnneJan's game ports (Quake, Descent, Red Alert, ScummVM; `apps/tanmatsu-*`, not
+in this repository) build with `tools/port_app_to_why2025.py` and `make build DEVICE=why2025 RELEASE=1`; the BSP
+shows their double-buffered picture without changes to the games.
+
 ## Hardware notes
 
 - The bottom (main) USB-C port goes through a USB switch (FSUSB42): P4 GPIO2 = 0 connects the P4's high-speed USB
@@ -90,7 +100,9 @@ Back to the original firmware: the official [BadgeVMS web flasher](https://why-p
   pull-down), GPIO25 = LRCLK, GPIO26 = BCLK, GPIO27 = DIN. The BSP mixes left and right and applies the volume to
   everything an app writes to its I2S channel (a link-time wrap of `i2s_channel_write`), so Tanmatsu apps play sound
   unchanged; it switches the amplifier off a second after the last sound.
-- The space bar has three switches (key codes 65–67); the BSP merges them.
+- The space bar has three switches: key codes 65 (left), 66 (middle), 67 (right), matrix columns 4–6. The BSP
+  reports each as the Tanmatsu's split space bar (`SPACE_L` / `_M` / `_R`; games use the ends as mouse buttons) and
+  the whole bar as one space for text and the space scancode.
 - Symbol keys, left to right as printed: red square, orange triangle, yellow cross, green circle, cyan cloud, purple
   diamond. In Tanmatsu terms the cross is F1, the triangle F2 and the square F3.
 

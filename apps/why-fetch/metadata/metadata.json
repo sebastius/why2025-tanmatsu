@@ -1,0 +1,28 @@
+{
+  "name": "SD Fetch",
+  "description": "Downloads files over WiFi to the SD card, from a list in /sd/fetch/fetch.txt: one \"<URL> <path on the SD card>\" per line. For game data that is too big for BadgeLink. Never overwrites a file.",
+  "categories": [
+    "utility"
+  ],
+  "version": "0.1.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Sebastian",
+  "license_type": "MIT",
+  "application": [
+    {
+      "targets": [
+        "why2025"
+      ],
+      "revision": 1,
+      "bsp_version": 2,
+      "type": "appfs",
+      "executable": "fetch-why2025.bin"
+    }
+  ],
+  "repository_url": "https://github.com/sebastius/why2025-tanmatsu",
+  "license_file": "LICENSE"
+}
