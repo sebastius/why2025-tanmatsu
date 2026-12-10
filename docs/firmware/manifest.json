@@ -1,14 +1,14 @@
 {
   "date": "2026-12-10",
-  "launcher": "7bfb18b",
-  "repo": "9e11c10",
+  "launcher": "7bee701",
+  "repo": "7873f5d",
   "parts": {
     "p4": [
       {
         "file": "p4/bootloader.bin",
         "address": 8192,
-        "size": 22192,
-        "md5": "ee2ce1bdb6a1078d8d4da6ec292b7381"
+        "size": 22336,
+        "md5": "956d4359400de43a88887be613a4f8e3"
       },
       {
         "file": "p4/partition-table.bin",
@@ -25,8 +25,8 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1781808,
-        "md5": "3bf320d0075ba26e7a8dbfc720a8beb5"
+        "size": 1783264,
+        "md5": "88ae00e874b555a087930c32884ddaab"
       },
       {
         "file": "p4/appfs.bin",
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "5ecd10e02ff41025643b194e104756b6"
+        "md5": "a2107b7a19946570e15380875d32385c"
       }
     ],
     "c6": [
@@ -146,6 +146,6 @@
   ],
   "ota": {
     "file": "ota/why2025-stable.bin",
-    "version": "v0.3.1-61-g7bfb18b"
+    "version": "v0.3.1-62-g7bee701"
   }
 }

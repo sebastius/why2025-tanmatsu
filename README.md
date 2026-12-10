@@ -63,7 +63,9 @@ Updates over WiFi: *Settings → Update firmware* (or *Tools (F2) → Start firm
 `firmware/ota/why2025-stable.bin` from the web flasher's site (`tools/make_webflasher.py` puts the launcher
 there) into the other launcher slot (ota_0/ota_1, 2 MB each) and starts it; the running launcher stays until the
 download is complete and checked. It updates when the version differs from the running one (`git describe` of
-`tanmatsu-launcher`), so publish clean builds.
+`tanmatsu-launcher`), so publish clean builds. The new launcher starts on trial: if the badge restarts before its
+startup is done (a crash, or the power goes off), the bootloader goes back to the previous launcher. This needs the
+bootloader from the web flasher of 2026-12-10 or later; an update over WiFi does not replace the bootloader.
 
 Back to the original firmware: the official [BadgeVMS web flasher](https://why-prog.heplaphon.com/).
 
