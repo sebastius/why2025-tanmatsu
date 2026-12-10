@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
   "launcher": "8cf077a",
-  "repo": "ad8892e",
+  "repo": "e2205eb",
   "parts": {
     "p4": [
       {
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "e591e835a3c709d2e45fd57b9d7e6dbe"
+        "md5": "46acc6672584aebca0aaddca4a299b8f"
       }
     ],
     "c6": [
@@ -100,8 +100,8 @@
       "revision": 3,
       "description": "SSH client with Ed25519 keys made on the badge, an address book, xterm-256color terminal with themes and fonts, and Tailscale.",
       "file": "apps/com.github.sebastius.sshterm.bin",
-      "size": 1550208,
-      "md5": "8eb5efa14631a8f82fe93b6f133d4a90"
+      "size": 1550224,
+      "md5": "c31605661dff46fe4dc99b50d2147cf5"
     },
     {
       "slug": "com.github.sebastius.comicchat",
@@ -110,8 +110,8 @@
       "revision": 15,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "apps/com.github.sebastius.comicchat.bin",
-      "size": 1529504,
-      "md5": "228b5c95c1a4e281b3c1b23365f5022d"
+      "size": 1529520,
+      "md5": "2d9ff16d55c0c618e8ee40a2036a710e"
     },
     {
       "slug": "com.github.sebastius.fahrplan",
@@ -120,8 +120,8 @@
       "revision": 4,
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "apps/com.github.sebastius.fahrplan.bin",
-      "size": 1093184,
-      "md5": "bf7ff094fdbf25ba1d176f7308ac85f8"
+      "size": 1093200,
+      "md5": "af37882e84ad4e39e500c9168971bd19"
     },
     {
       "slug": "com.github.sebastius.weather",
@@ -130,8 +130,8 @@
       "revision": 3,
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "apps/com.github.sebastius.weather.bin",
-      "size": 378112,
-      "md5": "5f1087ecc1d8a22428039d5bf3893225"
+      "size": 378144,
+      "md5": "fe7aff863644d1b4daec5e11d14645fb"
     },
     {
       "slug": "com.github.sebastius.badgeflasher",
@@ -140,8 +140,8 @@
       "revision": 5,
       "description": "Flash another WHY2025 badge from this one, like the web flasher: launcher updates, apps, or a full install from BadgeVMS. A USB-C cable from the bottom port here to the side port of the other badge. The firmware comes over WiFi and is kept on the SD card.",
       "file": "apps/com.github.sebastius.badgeflasher.bin",
-      "size": 1295696,
-      "md5": "3390240f566aa41fc0ca4dc40f98e674"
+      "size": 1295728,
+      "md5": "fd019e20472b63c7b32db1969b4a58d2"
     },
     {
       "slug": "com.github.sebastius.fetch",
@@ -150,8 +150,8 @@
       "revision": 1,
       "description": "Downloads files over WiFi to the SD card, from a list in /sd/fetch/fetch.txt: one \"<URL> <path on the SD card>\" per line. For game data that is too big for BadgeLink. Never overwrites a file.",
       "file": "apps/com.github.sebastius.fetch.bin",
-      "size": 1057024,
-      "md5": "e730cb59418e7993e8c7904901a66557"
+      "size": 1057040,
+      "md5": "173097b300826b1dc8cd07f9d53ce060"
     },
     {
       "slug": "com.github.sebastius.teletekst",
@@ -160,8 +160,8 @@
       "revision": 1,
       "description": "NOS Teletekst over WiFi: type a page number, browse with the arrow keys, follow links with Tab and Enter, and use the four coloured fastext keys.",
       "file": "apps/com.github.sebastius.teletekst.bin",
-      "size": 1010608,
-      "md5": "ba3d490d2ba8b000f6ec0b3812f9815d"
+      "size": 1010640,
+      "md5": "3f2e2ca4f903a06f4ca9feebd543552d"
     },
     {
       "slug": "com.github.sebastius.modplayer",
@@ -170,8 +170,8 @@
       "revision": 1,
       "description": "Tracker music (MOD, S3M, XM, IT) from /sd/mods, with a pattern view, spectrum, scope, sample names and matrix rain in six themes. Playlist, shuffle, repeat, pause and skip.",
       "file": "apps/com.github.sebastius.modplayer.bin",
-      "size": 583184,
-      "md5": "46ae7128f2c05f31199e811ccb5fba87"
+      "size": 583232,
+      "md5": "d6884fb36263456d4e50709fce10d1bf"
     },
     {
       "slug": "com.annejan.supaplex",

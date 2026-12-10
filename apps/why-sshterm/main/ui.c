@@ -48,24 +48,28 @@ static bool repeat_armed(void) {
 bool ui_get_key(ukey_t* k, uint32_t timeout_ms) {
     int64_t deadline = esp_timer_get_time() + (int64_t)timeout_ms * 1000;
     for (;;) {
-        int64_t now = esp_timer_get_time();
-        if (repeat_armed()) {
-            if (next_repeat == 0) next_repeat = held_time + REPEAT_DELAY_US;
-            if (now >= next_repeat) {
-                next_repeat = now + REPEAT_RATE_US;
-                *k          = last_key;
-                return true;
-            }
-        }
-        int64_t wait = deadline - now;
-        if (repeat_armed() && next_repeat - now < wait) wait = next_repeat - now;
-        if (wait < 0) wait = 0;
-        TickType_t        ticks = wait > 0 ? pdMS_TO_TICKS(wait / 1000) + 1 : 0;
+        int64_t           now = esp_timer_get_time();
         bsp_input_event_t e;
-        if (!queue || xQueueReceive(queue, &e, ticks) != pdTRUE) {
-            if (esp_timer_get_time() >= deadline && !(repeat_armed() && esp_timer_get_time() >= next_repeat))
-                return false;
-            continue;
+        // Events that are waiting come first: a key released while the app was busy (drawing, loading) must
+        // end its repeat before the repeat fires again, or the key repeats for ever.
+        if (!queue || xQueueReceive(queue, &e, 0) != pdTRUE) {
+            if (repeat_armed()) {
+                if (next_repeat == 0) next_repeat = held_time + REPEAT_DELAY_US;
+                if (now >= next_repeat) {
+                    next_repeat = now + REPEAT_RATE_US;
+                    *k          = last_key;
+                    return true;
+                }
+            }
+            int64_t wait = deadline - now;
+            if (repeat_armed() && next_repeat - now < wait) wait = next_repeat - now;
+            if (wait < 0) wait = 0;
+            TickType_t ticks = wait > 0 ? pdMS_TO_TICKS(wait / 1000) + 1 : 0;
+            if (!queue || xQueueReceive(queue, &e, ticks) != pdTRUE) {
+                if (esp_timer_get_time() >= deadline && !(repeat_armed() && esp_timer_get_time() >= next_repeat))
+                    return false;
+                continue;
+            }
         }
         now = esp_timer_get_time();
         switch (e.type) {
