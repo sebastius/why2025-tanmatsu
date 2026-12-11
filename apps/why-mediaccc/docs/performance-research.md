@@ -51,6 +51,14 @@ Bijgehouden zodat onderzoek niet dubbel gebeurt. Per item: wat, uitkomst, status
 | CPU 400 MHz (getest op verzoek, 11 dec) | **Instabiel.** CPLL-code 10 geeft echt 399 MHz (cyclusteller), MEM 200/APB 100. Omschakelen tijdens het draaien beschadigt PSRAM-data (heap kapot, ook bij 'terug naar 360'). Via IDF bij het opstarten (tijdelijke patch rtc_clk.c/clk.c + DFS uit): boot, UI en WiFi werken, maar 3 van 3 runs crashen/hangen binnen seconden na start van het afspelen; 360 met dezelfde build foutloos. Spanning niet verhoogd (niet doen). Niet bruikbaar. |
 | Frequentiebeheer (DFS 40-360) uit | geen verschil in decodeersnelheid (A/B/A: 37 / 43 / 43 ms/pakket met adaptief overslaan) |
 
+## Rotatie (11 dec, 14:40)
+
+- Sinds 0.1.1 draait het beeld mee met de badge (BMI270). De rotatie zit volledig in de PPA-stap naar het paneel:
+  geen extra kopie, dus dezelfde kosten in elke stand. Bij een wissel tijdens video tekent `present_video` de UI
+  rond de video twee frames opnieuw (beide framebuffers).
+- `rotate_block` (de video als blok in het gedraaide paneel) is getest voor alle vier de PPA-hoeken met een
+  tijdelijke zelftest: 60000 van de 60000 pixels gelijk aan de volledige rotatie, in alle vier.
+
 ## Externe bronnen
 - lichenos #648 (perf lab op deze badge): PSRAM seq read 111 MB/s (64 B regels), 181 MB/s (128 B); 160 MHz geen winst, 200 MHz bitfouten; latency per regel is de grens.
 - esp-codec-bench: FFmpeg H.264 op P4 vergelijkbaar met ons.
