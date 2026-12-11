@@ -658,7 +658,8 @@ esp_err_t why_keyboard_reset_and_init() {
         return res;
     }
     ESP_RETURN_ON_ERROR(why_keyboard_configure(), TAG, "Failed to configure keyboard");
-    ESP_RETURN_ON_FALSE(xTaskCreate(tca8418_poll_task, "tca8418_poll", 4096, &tca8418_handle, 5, NULL) == pdPASS,
+    // on core 0: apps may run their heaviest work (a video decoder) on core 1
+    ESP_RETURN_ON_FALSE(xTaskCreatePinnedToCore(tca8418_poll_task, "tca8418_poll", 4096, &tca8418_handle, 5, NULL, 0) == pdPASS,
                         ESP_ERR_NO_MEM, TAG, "Failed to start keyboard poll task");
     return ESP_OK;
 }

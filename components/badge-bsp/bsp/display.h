@@ -59,6 +59,8 @@ typedef enum {
 typedef struct {
     bsp_display_color_format_t requested_color_format;  // Requested color format, applied if supported by the display
     size_t                     num_fbs;                 // Number of framebuffers to allocate
+    uint8_t                    refresh_rate_hz;  // 0: the display's default rate. A lower rate, where supported, leaves
+                                                 // memory bandwidth to the application (the panel is refreshed from PSRAM)
 } bsp_display_configuration_t;
 
 /// @brief Get display parameters

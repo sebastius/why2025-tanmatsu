@@ -84,9 +84,14 @@ static esp_err_t bsp_display_initialize_panel(const bsp_display_configuration_t*
     };
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_dbi(mipi_dsi_bus, &dbi_config, &mipi_dbi_io));
 
-    ESP_LOGI(TAG, "Install ST7703 panel driver");
+    // The panel has no frame memory of its own: it is refreshed from the framebuffer in PSRAM, ~63 MB/s at the
+    // default ~61 Hz. An application that needs the memory bandwidth (a video player) can ask for ~39 Hz:
+    // 30 MHz = 240 MHz / 8, the same timing otherwise. Only set here, at initialisation: changing the pixel clock
+    // of a running panel shifts the picture.
+    uint32_t dpi_mhz = configuration && configuration->refresh_rate_hz && configuration->refresh_rate_hz <= 40 ? 30 : 47;
+    ESP_LOGI(TAG, "Install ST7703 panel driver (pixel clock %lu MHz)", (unsigned long)dpi_mhz);
     const esp_lcd_dpi_panel_config_t dpi_config = {.dpi_clk_src        = MIPI_DSI_DPI_CLK_SRC_DEFAULT,
-                                                   .dpi_clock_freq_mhz = 47,
+                                                   .dpi_clock_freq_mhz = dpi_mhz,
                                                    .virtual_channel    = 0,
                                                    .in_color_format    = color_format_888 ? LCD_COLOR_FMT_RGB888 : LCD_COLOR_FMT_RGB565,
                                                    .out_color_format   = color_format_888 ? LCD_COLOR_FMT_RGB888 : LCD_COLOR_FMT_RGB565,
