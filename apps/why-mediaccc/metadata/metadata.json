@@ -11,7 +11,7 @@
     "64x64": "icon64.png"
   },
   "author": "Sebastian",
-  "license_type": "MIT",
+  "license_type": "MIT AND LGPL-2.1-or-later AND BSD-2-Clause",
   "application": [
     {
       "targets": [
