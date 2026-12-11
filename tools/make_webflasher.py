@@ -46,6 +46,8 @@ APPS = [  # (slug, title, binary, metadata folder)
      "apps/why-teletekst/metadata"),
     ("com.github.sebastius.modplayer", "MOD Player", "apps/why-modplayer/build/why2025/application.bin",
      "apps/why-modplayer/metadata"),
+    ("com.github.sebastius.mediaccc", "media.ccc.de", "apps/why-mediaccc/build/why2025/application.bin",
+     "apps/why-mediaccc/metadata"),
     ("com.annejan.supaplex", "Supaplex", "apps/tanmatsu-supaplex/build/why2025/application.bin",
      "apps/tanmatsu-supaplex/metadata"),
     # AnneJan's game ports (apps/tanmatsu-*, clones that are not part of this repository)

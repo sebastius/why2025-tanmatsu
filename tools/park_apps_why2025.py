@@ -27,6 +27,7 @@ APPS = {
     "com.github.sebastius.fetch": ("apps/why-fetch", "build/why2025/application.bin", []),
     "com.github.sebastius.teletekst": ("apps/why-teletekst", "build/why2025/application.bin", []),
     "com.github.sebastius.modplayer": ("apps/why-modplayer", "build/why2025/application.bin", []),
+    "com.github.sebastius.mediaccc": ("apps/why-mediaccc", "build/why2025/application.bin", []),
     "com.annejan.supaplex": ("apps/tanmatsu-supaplex", "build/why2025/application.bin", []),
     "com.annejan.quake": ("apps/tanmatsu-quake", "build/why2025-release/application.bin", []),
     "com.annejan.redalert": ("apps/tanmatsu-redalert", "build/why2025-release/application.bin", []),

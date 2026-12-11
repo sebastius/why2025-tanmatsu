@@ -36,6 +36,8 @@ __pycache__/
 /apps/why-teletekst/sdkconfig_*
 !/apps/why-modplayer/
 /apps/why-modplayer/sdkconfig_*
+!/apps/why-mediaccc/
+/apps/why-mediaccc/sdkconfig_*
 /apps/why-sshterm/third_party/
 
 # libssh upstream tests/examples (not needed to build; they contain test keys)

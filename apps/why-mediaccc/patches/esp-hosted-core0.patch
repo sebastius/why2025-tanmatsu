@@ -1,0 +1,23 @@
+esp-hosted host tasks (SDIO read/write/process, RPC) pinned to core 0: unpinned, these priority-23 tasks
+also ran on core 1 and took time from the H.264 decoder there. App-specific; applied by build.sh after
+esp-hosted-rx-buffer.patch.
+
+--- a/host/port/esp/freertos/src/port_esp_hosted_host_os.c
++++ b/host/port/esp/freertos/src/port_esp_hosted_host_os.c
+@@ -190,14 +190,14 @@
+ 	}
+ 
+ 	task_created = pdTRUE;
+-	*thread_handle = xTaskCreateStatic((void (*)(void *))start_routine, tname, tstack_size, sr_arg, tprio, thread_stack, task_buffer);
++	*thread_handle = xTaskCreateStaticPinnedToCore((void (*)(void *))start_routine, tname, tstack_size, sr_arg, tprio, thread_stack, task_buffer, 0);
+ 	if (!*thread_handle) {
+ 		heap_caps_free(thread_stack);
+ 		heap_caps_free(task_buffer);
+ 		task_created = pdFALSE;
+ 	}
+ #else
+-	task_created = xTaskCreate((void (*)(void *))start_routine, tname, tstack_size, sr_arg, tprio, thread_handle);
++	task_created = xTaskCreatePinnedToCore((void (*)(void *))start_routine, tname, tstack_size, sr_arg, tprio, thread_handle, 0);
+ #endif
+ 	if (!(*thread_handle)) {
+ 		ESP_LOGE(TAG, "Failed to create thread: %s\n", tname);

@@ -1,0 +1,55 @@
+esp-hosted-mcu host, SDIO streaming mode: the receive buffer grows with the largest burst and needs one
+contiguous block of internal DMA memory; when the internal RAM is fragmented that allocation failed and an
+assert stopped the badge. Now it grows in 4 KB steps and falls back to PSRAM (the P4's SDMMC can DMA into it).
+Applied by build.sh to managed_components/nicolaielectronics__esp-hosted-tanmatsu.
+
+diff --git a/host/drivers/transport/sdio/sdio_drv.c b/host/drivers/transport/sdio/sdio_drv.c
+--- a/host/drivers/transport/sdio/sdio_drv.c
++++ b/host/drivers/transport/sdio/sdio_drv.c
+@@ -892,8 +892,14 @@
+ 			// free already allocated memory
+ 			g_h.funcs->_h_free_align(*buf);
+ 		}
++		// grow in steps of 4 KB: each reallocation can split up the free memory
++		len = (len + 4095) & ~4095;
+ 		*buf = (uint8_t *)g_h.funcs->_h_malloc_align(len, HOSTED_MEM_ALIGNMENT_64);
+-		assert(*buf);
++		if (!*buf) {
++			double_buf.buffer[index].buf_size = 0;
++			ESP_LOGE(TAG, "no memory for a receive buffer of %ld bytes", (long)len);
++			return NULL;
++		}
+ 		double_buf.buffer[index].buf_size = len;
+ 		ESP_LOGD(TAG, "buf %d size: %ld", index, double_buf.buffer[index].buf_size);
+ 	}
+diff --git a/host/port/esp/freertos/src/port_esp_hosted_host_os.c b/host/port/esp/freertos/src/port_esp_hosted_host_os.c
+--- a/host/port/esp/freertos/src/port_esp_hosted_host_os.c
++++ b/host/port/esp/freertos/src/port_esp_hosted_host_os.c
+@@ -12,6 +12,7 @@
+ #include "driver/gpio.h"
+ #include "esp_event.h"
+ #include "esp_heap_caps.h"
++#include "soc/soc_caps.h"
+ #include "freertos/portmacro.h"
+ #include "esp_macros.h"
+ #include "esp_wifi.h"
+@@ -130,7 +131,18 @@
+ 
+ void *hosted_malloc_align(size_t size, size_t align)
+ {
+-	return heap_caps_aligned_alloc(align, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
++	void *p = heap_caps_aligned_alloc(align, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
++#if CONFIG_SPIRAM && SOC_PSRAM_DMA_CAPABLE && (!CONFIG_ESP_HOSTED_SDIO_HOST_INTERFACE || SOC_SDMMC_PSRAM_DMA_CAPABLE)
++	if (!p) {
++		/* The internal RAM can be too fragmented for one large block (the SDIO
++		 * streaming receive buffer grows with the largest burst). The DMA can
++		 * reach PSRAM as well (with the DMA flag, the heap aligns the
++		 * block to the cache line). */
++		p = heap_caps_aligned_alloc(align, size,
++				MALLOC_CAP_SPIRAM | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
++	}
++#endif
++	return p;
+ }
+ 
+ void hosted_free_align(void* ptr)
