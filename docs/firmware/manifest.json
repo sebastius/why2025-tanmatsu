@@ -1,7 +1,7 @@
 {
   "date": "2026-12-11",
   "launcher": "d18c124",
-  "repo": "5b03ca8",
+  "repo": "658699b",
   "parts": {
     "p4": [
       {
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "9006ef16893dc118611941879120301b"
+        "md5": "f2ae1141ed93542a1c7b64d519251534"
       }
     ],
     "c6": [
@@ -190,8 +190,8 @@
       "revision": 1,
       "description": "Supaplex (1991) on OpenSupaplex with music and sound. The freeware game data comes along - install to the SD card. Arrows and space to play. Arrows and the left and right space bars or a USB mouse for the menus.",
       "file": "apps/com.annejan.supaplex.bin",
-      "size": 875088,
-      "md5": "e8f6a31546030f12d870322544837a91"
+      "size": 882432,
+      "md5": "0a9fca6f933e0d282d280aec1146c35f"
     },
     {
       "slug": "com.annejan.quake",
@@ -200,8 +200,8 @@
       "revision": 1,
       "description": "Quake (1996) with sound and CD music. Bring your own data - id1/pak0.pak and pak1.pak (or the shareware pak0.pak) in /quake on the SD card. Music as id1/music/track02.ogg to track11.ogg. The mission packs hipnotic and rogue work too.",
       "file": "apps/com.annejan.quake.bin",
-      "size": 929856,
-      "md5": "28ba6e9260a8e127b8f5065be306cd97"
+      "size": 936752,
+      "md5": "8ada1b407d7a874568ee77a73fd77333"
     },
     {
       "slug": "com.annejan.descent",
@@ -210,8 +210,8 @@
       "revision": 1,
       "description": "Descent (1995) on DXX-Rebirth with the software renderer and sound and music. USB mouse and gamepad work. Bring your own data - descent.hog and descent.pig in /descent on the SD card. The full game (GOG or Steam) and the free shareware version work.",
       "file": "apps/com.annejan.descent.bin",
-      "size": 1881024,
-      "md5": "23707d16effe73ee666fdc7ee2da5a95"
+      "size": 1888080,
+      "md5": "b7193698f84cf1f0a374a854caed41d7"
     },
     {
       "slug": "com.annejan.redalert",
@@ -220,8 +220,8 @@
       "revision": 4,
       "description": "Command & Conquer Red Alert on Vanilla Conquer with sound and USB mouse. LAN play is untested. Bring your own data - REDALERT.MIX in /redalert and the MAIN.MIX of each CD in /redalert/allied and /redalert/soviet on the SD card. The freeware CDs work.",
       "file": "apps/com.annejan.redalert.bin",
-      "size": 1861456,
-      "md5": "2a1e555c8bc2add77176b07391a5901b"
+      "size": 1872944,
+      "md5": "14a848e9c96ca954f101f066e85fe62e"
     },
     {
       "slug": "com.annejan.scummvm",
@@ -230,8 +230,8 @@
       "revision": 7,
       "description": "Adventures on ScummVM. LucasArts SCUMM games up to Curse of Monkey Island - Humongous - Sierra AGI and SCI - Discworld 1 and 2 - Simon the Sorcerer - Zork Nemesis and Grand Inquisitor and more. Bring your own data in /scummvm on the SD card.",
       "file": "apps/com.annejan.scummvm.bin",
-      "size": 2988160,
-      "md5": "2564053dcc81a2f9d04cf0e59036220f"
+      "size": 2994160,
+      "md5": "7df4713a11e2e9c886759abe39d2bc64"
     },
     {
       "slug": "com.annejan.frotz",
@@ -240,8 +240,8 @@
       "revision": 2,
       "description": "Play Infocom text adventures such as Zork I to III and Beyond Zork and Zork Zero with its pictures and other Z-machine stories with sound. Put your story files in /frotz on the SD card.",
       "file": "apps/com.annejan.frotz.bin",
-      "size": 602624,
-      "md5": "445ffe36a4de8c2b1bd0d9ab800bf4e5"
+      "size": 609808,
+      "md5": "cfd6c57428865c27326a6ca97f1f4058"
     },
     {
       "slug": "com.annejan.snes",
@@ -250,8 +250,8 @@
       "revision": 3,
       "description": "Super Nintendo (SNES) emulator - snes9x from pico-snesPlus and Adafruit Retro_Metro. Bring your own ROMs - put your .sfc and .smc files in /snes on the SD card. Games go on where you left them. USB gamepads work.",
       "file": "apps/com.annejan.snes.bin",
-      "size": 877728,
-      "md5": "958b46523400872c98f7dd23d455e48c"
+      "size": 889024,
+      "md5": "a942ef6aaaecaf21a9e9ac331e23ede2"
     },
     {
       "slug": "com.annejan.duke3d",
@@ -260,8 +260,8 @@
       "revision": 1,
       "description": "Duke Nukem 3D (1996) on Chocolate Duke3D with sound and OPL3 music. Bring your own data - DUKE3D.GRP in /duke3d on the SD card. The add-ons Duke It Out in D.C. - Nuclear Winter and Caribbean play too - put their GRP files next to it.",
       "file": "apps/com.annejan.duke3d.bin",
-      "size": 1206064,
-      "md5": "19b1285f4df5b80e2259a921c14ddf0d"
+      "size": 1212992,
+      "md5": "3ef52232fe20b2a13ce7f2c52c1c3287"
     },
     {
       "slug": "com.annejan.shadowwarrior",
@@ -270,8 +270,8 @@
       "revision": 1,
       "description": "Shadow Warrior (1997) on JFShadowWarrior with sound and music. Bring your own data - SW.GRP and track02.ogg to track14.ogg in /shadowwarrior on the SD card. Version 1.2 and the add-ons Wanton Destruction and Twin Dragon are tested.",
       "file": "apps/com.annejan.shadowwarrior.bin",
-      "size": 1626208,
-      "md5": "a6eb08ff483f43a3e46649086122b505"
+      "size": 1633328,
+      "md5": "3ed7af35c373a89abd3f843f5c5a7d1d"
     },
     {
       "slug": "com.annejan.openlara",
@@ -280,8 +280,8 @@
       "revision": 6,
       "description": "The open source engine for the classic Tomb Raider games. Bring your own game data - copy it to /openlara on the SD card. Tomb Raider 1 plays with music and cutscene videos. II and III play in part.",
       "file": "apps/com.annejan.openlara.bin",
-      "size": 1713408,
-      "md5": "cdd13ee96caf606b8c832eac807c6fc4"
+      "size": 1720816,
+      "md5": "f159616af427e43897d17aac534d89f1"
     },
     {
       "slug": "com.annejan.systemshock",
@@ -290,8 +290,8 @@
       "revision": 2,
       "description": "System Shock (1994) on Shockolate with music and USB mouse. Bring your own data - copy DATA and SOUND of the DOS CD version (GOG Classic Edition) to /shock/res/data and /shock/res/sound on the SD card.",
       "file": "apps/com.annejan.systemshock.bin",
-      "size": 1331696,
-      "md5": "c0a956564fc7f3b2eaf393ebdcfc4498"
+      "size": 1338784,
+      "md5": "18ea5640d7e647484489bac14e7c34a8"
     },
     {
       "slug": "com.annejan.amiga",
@@ -310,8 +310,8 @@
       "revision": 1,
       "description": "Diablo (1996) and Hellfire on DevilutionX with music and sound. Bring your own data - DIABDAT.MPQ in /diablo on the SD card. The badge keys play it like a gamepad - a USB mouse works too.",
       "file": "apps/com.annejan.devilutionx.bin",
-      "size": 2173808,
-      "md5": "3435c6cc48dadb40aac32ab551d53375"
+      "size": 2180848,
+      "md5": "d723ad8c5e9634da68579b5003e9ff6c"
     },
     {
       "slug": "com.annejan.fallout-ce",
@@ -320,8 +320,8 @@
       "revision": 1,
       "description": "Fallout Community Edition for Fallout and Fallout 2. Used by the Fallout and Fallout 2 apps - start those and not this one.",
       "file": "apps/com.annejan.fallout-ce.bin",
-      "size": 2439456,
-      "md5": "ccb98ec0ab468b1598e95d8cd38899c2"
+      "size": 2446496,
+      "md5": "64ff68d90fc96b7224ab2209bfe5f19a"
     },
     {
       "slug": "com.annejan.openxcom",
@@ -330,8 +330,8 @@
       "revision": 2,
       "description": "X-COM UFO Defense and Terror from the Deep on OpenXcom with music and sound. Bring your own data - the UFO and TFTD folders in /openxcom on the SD card. Arrows move the pointer - the space keys click. A USB mouse works too.",
       "file": "apps/com.annejan.openxcom.bin",
-      "size": 3124848,
-      "md5": "1102414ff1a9c9252c6edd5dda77f8fe"
+      "size": 3132336,
+      "md5": "55da1019bfa5cb47da6c16cda93fc127"
     }
   ],
   "ota": {
