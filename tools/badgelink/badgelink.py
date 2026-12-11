@@ -415,7 +415,7 @@ class Badgelink:
             conn = BadgelinkConnection(conn)
         self.conn = conn
         self.def_timeout = 5  # WHY2025: UART + slow FAT on large SD cards
-        self.chunk_timeout = 5
+        self.chunk_timeout = 30  # a big file on the SD card: FAT sometimes takes seconds for the next cluster
         self.xfer_timeout = 30
         self.protocol_version = 1  # Default to v1 for backwards compatibility
 
