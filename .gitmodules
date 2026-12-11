@@ -9,3 +9,10 @@
 [submodule "apps/why-modplayer/components/libxmp/libxmp"]
 	path = apps/why-modplayer/components/libxmp/libxmp
 	url = https://github.com/libxmp/libxmp.git
+[submodule "apps/why-pc/tab5-pc"]
+	path = apps/why-pc/tab5-pc
+	url = https://github.com/yejun/tab5-pc.git
+[submodule "apps/tanmatsu-port-kit"]
+	path = apps/tanmatsu-port-kit
+	url = https://github.com/sebastius/tanmatsu-port-kit.git
+	branch = auto-rotation

@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
+# SPDX-License-Identifier: CC0-1.0
+dependencies:
+  idf: ">=6.0"
+  badgeteam/badge-bsp:
+    version: "*"
+    override_path: "../../../components/badge-bsp"
+  usb_host_hid: "^1.2.1"
+  badgeteam/hid-host: "^0.3.0"

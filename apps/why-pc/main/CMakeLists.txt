@@ -1,0 +1,16 @@
+idf_component_register(
+	SRCS
+		"main.c"
+	PRIV_REQUIRES
+		esp_timer
+		fatfs
+		nvs_flash
+		badge-bsp
+		tpk_display
+		tpk_audio
+		tpk_badge_hid
+		usb
+		tiny386
+	INCLUDE_DIRS
+		"."
+)
