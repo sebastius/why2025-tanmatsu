@@ -75,3 +75,25 @@ esp_err_t __attribute__((weak)) bsp_display_get_vcom_default(uint8_t* out_vcom) 
 esp_err_t __attribute__((weak)) bsp_display_set_vcom(uint8_t vcom) {
     return ESP_ERR_NOT_SUPPORTED;
 }
+
+esp_err_t __attribute__((weak)) bsp_display_set_auto_rotation(bool enable) {
+    (void)enable;
+    return ESP_ERR_NOT_SUPPORTED;
+}
+
+bool __attribute__((weak)) bsp_display_get_auto_rotation(void) {
+    return false;
+}
+
+esp_err_t __attribute__((weak)) bsp_display_set_auto_rotation_setting(bool enable) {
+    (void)enable;
+    return ESP_ERR_NOT_SUPPORTED;
+}
+
+bool __attribute__((weak)) bsp_display_get_auto_rotation_setting(void) {
+    return false;
+}
+
+bsp_display_rotation_t __attribute__((weak)) bsp_display_get_rotation(void) {
+    return bsp_display_get_default_rotation();
+}

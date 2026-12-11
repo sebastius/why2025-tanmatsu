@@ -207,6 +207,7 @@ typedef enum _bsp_input_action_type {
     BSP_INPUT_ACTION_TYPE_POWER_BUTTON,
     BSP_INPUT_ACTION_TYPE_FPGA_CDONE,
     BSP_INPUT_ACTION_TYPE_PMIC_FAULT,
+    BSP_INPUT_ACTION_TYPE_ROTATION,  // bsp_display_get_rotation() changed (automatic rotation)
 } bsp_input_action_type_t;
 
 // Modifiers

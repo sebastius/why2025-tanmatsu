@@ -15,6 +15,7 @@
 #include "why2025_hardware.h"
 
 void bsp_audio_why2025_volume_step(int direction);  // badge_bsp_audio.c
+void bsp_display_why2025_toggle_auto_rotation(void);  // badge_bsp_rotation.c
 
 static char const* TAG = "BSP INPUT";
 
@@ -285,6 +286,20 @@ static void tca8418_key_callback(tca8418_handle_t* handle) {
             }
             if (!pressed && volume_key_down[up]) {
                 volume_key_down[up] = false;
+                continue;
+            }
+        }
+
+        // Fn + R: automatic rotation on/off for every app (badge_bsp_rotation.c). The app does not see the key.
+        if (key == WHY2025_KEY_R) {
+            static bool rotation_key_down;
+            if (pressed && (active_modifiers & BSP_INPUT_MODIFIER_FUNCTION)) {
+                rotation_key_down = true;
+                bsp_display_why2025_toggle_auto_rotation();
+                continue;
+            }
+            if (!pressed && rotation_key_down) {
+                rotation_key_down = false;
                 continue;
             }
         }

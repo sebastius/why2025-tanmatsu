@@ -89,6 +89,30 @@ esp_err_t bsp_display_get_panel_io(esp_lcd_panel_io_handle_t* io);
 /// @return The default display rotation
 bsp_display_rotation_t bsp_display_get_default_rotation();
 
+/// @brief Automatic rotation: follow the way the device is held (devices with an accelerometer)
+/// @details An app that can draw in every rotation opts in with bsp_display_set_auto_rotation(true) and then draws
+///          with bsp_display_get_rotation(). The user can switch automatic rotation off for all apps
+///          (bsp_display_set_auto_rotation_setting(), kept in NVS; on the WHY2025 badge also Fn + R in any app).
+///          A change of bsp_display_get_rotation() is announced with an input event of type
+///          INPUT_EVENT_TYPE_ACTION, action BSP_INPUT_ACTION_TYPE_ROTATION. Keys are not remapped.
+/// @param enable true: this app follows the device's orientation (default false)
+/// @return ESP-IDF error code, ESP_ERR_NOT_SUPPORTED on devices without an accelerometer
+esp_err_t bsp_display_set_auto_rotation(bool enable);
+
+/// @brief Whether this app asked for automatic rotation
+bool bsp_display_get_auto_rotation(void);
+
+/// @brief The user's system-wide switch for automatic rotation (default on), kept in NVS
+esp_err_t bsp_display_set_auto_rotation_setting(bool enable);
+
+/// @brief The user's system-wide switch for automatic rotation
+bool bsp_display_get_auto_rotation_setting(void);
+
+/// @brief The rotation to draw with now
+/// @return The default rotation, turned along with the device while automatic rotation is on (asked for by the app
+///         and not switched off by the user); otherwise bsp_display_get_default_rotation()
+bsp_display_rotation_t bsp_display_get_rotation(void);
+
 /// @brief Get display brightness
 /// @return ESP-IDF error code
 esp_err_t bsp_display_get_backlight_brightness(uint8_t* out_percentage);
