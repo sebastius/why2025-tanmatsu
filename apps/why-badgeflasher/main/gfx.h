@@ -11,7 +11,12 @@
 extern uint16_t* gfx_canvas;  // GFX_W * GFX_H, logical (upright) orientation
 
 bool gfx_init(void);
-void gfx_present(void);  // rotate the canvas onto the panel
+void gfx_present(void);
+// Automatic rotation (follows how the badge is held), this app's own switch, kept in NVS; on by default
+bool gfx_autorotate(void);
+void gfx_set_autorotate(bool on);
+// The badge was turned (input event BSP_INPUT_ACTION_TYPE_ROTATION): show the last picture again, turned
+void gfx_rotation_event(void);  // rotate the canvas onto the panel
 
 void gfx_fill(int x, int y, int w, int h, uint16_t color);
 void gfx_rect(int x, int y, int w, int h, int thickness, uint16_t color);

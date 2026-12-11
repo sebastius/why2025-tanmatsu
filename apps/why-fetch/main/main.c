@@ -86,9 +86,11 @@ static void mb(uint64_t bytes, char* out, size_t len) {
     snprintf(out, len, "%lu.%lu MB", (unsigned long)(bytes / 1048576), (unsigned long)(bytes % 1048576 * 10 / 1048576));
 }
 
+static bool finished;  // all files tried: the settings key works
+
 static void draw(int current, uint64_t done, uint64_t total, int64_t started) {
-    const theme_t*     t        = ui_theme();
-    static const char* hints[6] = {"Stop", NULL, NULL, NULL, NULL, NULL};
+    const theme_t* t        = ui_theme();
+    const char*    hints[6] = {finished ? "Quit" : "Stop", NULL, NULL, NULL, NULL, finished ? "Settings" : NULL};
     ui_frame("SD Fetch", hints, NULL);
     int y = UI_HEADER_H + 16;
     for (int i = 0; i < item_count; i++) {
@@ -268,11 +270,27 @@ static bool fetch(int i) {
     return true;
 }
 
-static void wait_key_and_exit(void) {
+// The end screen: any key goes back to the launcher, the settings key opens the settings first
+static void wait_key_and_exit(void (*redraw)(void)) {
     ukey_t k;
-    while (!ui_get_key(&k, 1000)) {
+    for (;;) {
+        if (!ui_get_key(&k, 1000)) continue;
+        if (ui_symbol_index(&k) != 5) break;
+        ui_settings_screen();
+        redraw();
     }
     bsp_device_restart_to_launcher();
+}
+
+static int end_done, end_failed;
+
+static void draw_end(void) {
+    draw(-1, 0, 0, 0);
+    const theme_t* t = ui_theme();
+    char           text[96];
+    snprintf(text, sizeof(text), "%d of %d files on the card. Press a key.", end_done, item_count);
+    gfx_text(16, GFX_H - 60, ui_font(), text, RGB(end_failed ? t->warn : t->accent), -1, GFX_W - 32);
+    gfx_present();
 }
 
 void app_main(void) {
@@ -310,11 +328,9 @@ void app_main(void) {
         else done++;
     }
     ESP_LOGI(TAG, "finished: %d done, %d not", done, failed);
-    draw(-1, 0, 0, 0);
-    const theme_t* t = ui_theme();
-    char           text[96];
-    snprintf(text, sizeof(text), "%d of %d files on the card. Press a key.", done, item_count);
-    gfx_text(16, GFX_H - 60, ui_font(), text, RGB(failed ? t->warn : t->accent), -1, GFX_W - 32);
-    gfx_present();
-    wait_key_and_exit();
+    finished   = true;
+    end_done   = done;
+    end_failed = failed;
+    draw_end();
+    wait_key_and_exit(draw_end);
 }

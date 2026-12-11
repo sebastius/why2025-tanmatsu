@@ -41,6 +41,7 @@ scroll the description.
 - **Display refresh**: 60 Hz or 40 Hz, from the next start of the app. The display has no frame memory of its own,
   so the badge sends it the whole picture from PSRAM at every refresh. At 40 Hz that leaves the video decoder a
   bit more of the memory bandwidth (about 5 % faster). Only this app uses the setting.
+- **Rotate with the badge**: on (default) or off for this app. Fn + R switches it for all apps.
 
 The settings are kept in NVS (namespace `mediaccc`), the position in each talk too.
 

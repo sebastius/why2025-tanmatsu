@@ -490,11 +490,12 @@ void screen_settings(void) {
         snprintf(bar_l, sizeof(bar_l), "%s", settings.status_bar ? "on" : "off");
         snprintf(sb_l, sizeof(sb_l), "%d lines", settings.scrollback);
         ui_item_t   items[] = {{"Theme", theme_l},   {"Terminal font", font_l}, {"Status bar", bar_l},
-                               {"Scrollback", sb_l}, {"Tailscale", tsnet_state_text()}};
+                               {"Scrollback", sb_l}, {"Tailscale", tsnet_state_text()},
+                               {"Rotate with the badge", gfx_autorotate() ? "on" : "off"}};
         const char* hints[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
 
         int r = -2;
-        r = ui_list("Settings", items, 5, &sel, hints, "Change", NULL);
+        r = ui_list("Settings", items, 6, &sel, hints, "Change", NULL);
         if (r != 'E') {
             settings_save();
             return;
@@ -515,6 +516,7 @@ void screen_settings(void) {
             if (ui_list("Scrollback", opts, 5, &cur, h, "Choose", NULL) == 'E') settings.scrollback = sb_opts[cur];
         }
         if (sel == 4) screen_tailscale();
+        if (sel == 5) gfx_set_autorotate(!gfx_autorotate());
         settings_save();
     }
 }

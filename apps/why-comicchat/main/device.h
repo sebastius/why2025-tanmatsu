@@ -15,3 +15,6 @@
 #define CC_SCALE    2.25f  // 351x504 px
 #define CC_PANELS   2
 #endif
+
+// This app's key for its own automatic rotation switch (NVS, at most 15 characters)
+#define GFX_APP_ID "comicchat"

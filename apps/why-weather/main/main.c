@@ -388,7 +388,7 @@ static const char* status_text(void) {
 }
 
 static void draw_dashboard(int sel) {
-    static const char* hints[6] = {"Quit", NULL, NULL, NULL, "Theme", "Calibrate"};
+    const char* hints[6] = {"Quit", NULL, NULL, gfx_autorotate() ? "Rotate: on" : "Rotate: off", "Theme", "Calibrate"};
     ui_frame("Weather station", hints, NULL);
     if (!sensor_ok) {
         ui_wrap_text(24, UI_HEADER_H + 40, GFX_W - 48, ui_font(),
@@ -537,6 +537,7 @@ void app_main(void) {
         if (ui_is_back(&k)) break;
         if (sym == 4) next_theme();
         if (sym == 5) calibrate();
+        if (sym == 3) gfx_set_autorotate(!gfx_autorotate());  // this app turns with the badge, or not
         if (ui_is_enter(&k) && sensor_ok) detail = sel;
         if (k.type == UK_NAV) {
             if (k.nav == BSP_INPUT_NAVIGATION_KEY_LEFT || k.nav == BSP_INPUT_NAVIGATION_KEY_RIGHT) sel ^= 1;

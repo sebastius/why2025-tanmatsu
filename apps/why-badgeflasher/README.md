@@ -34,6 +34,7 @@ Menu:
 | Full install | helper on the P4, then the C6 WiFi firmware through it, then the launcher with `/int`, AppFS and empty NVS/coredump. Erases everything in the flash of the other badge (not its SD card). |
 | Single steps | the three steps of a full install one by one, to recover. |
 | Firmware | check for new firmware now. |
+| Settings | rotate with the badge, on or off (this app; Fn + R for all apps). Writes nothing on the other badge. |
 
 ## Speed
 

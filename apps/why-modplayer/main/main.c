@@ -3,7 +3,7 @@
 //
 // Keys: space pause, left/right previous/next track, up/down previous/next pattern, Tab the playlist (Enter plays
 // the highlighted track), S shuffle, R repeat (off/all/one), X a random track, V the visualisation, T the theme,
-// C the CRT scanlines, Esc back to the launcher. Fn + -/= set the volume.
+// C the CRT scanlines, O rotate with the badge on/off, Esc back to the launcher. Fn + -/= set the volume.
 #include <ctype.h>
 #include <dirent.h>
 #include <math.h>
@@ -532,7 +532,7 @@ static void draw(void) {
         textf(10, NEXT_Y, F_SMALL, T->dim, "NEXT> %s", tracks[next]);
     }
     text(10, KEYS_Y, F_TINY,
-         "SPC pause  </> track  ^/v pattern  TAB list  S shuffle  R repeat  X random  V view  T theme  C crt  ESC quit",
+         "SPC pause  </> track  ^/v pattern  TAB list  S shuffle  R repeat  X random  V view  T theme  C crt  O rotate  ESC quit",
          T->dim);
     gfx_scanlines(cfg.crt);  // done by the PPA in gfx_present
     gfx_present();
@@ -598,6 +598,10 @@ void app_main(void) {
                         T         = &mthemes[cfg.theme];
                         break;
                     case 'c': cfg.crt = !cfg.crt; break;
+                    case 'o':
+                        gfx_set_autorotate(!gfx_autorotate());
+                        set_status(gfx_autorotate() ? "rotate with the badge" : "rotation fixed");
+                        break;
                     case 'l':
                         show_list = !show_list;
                         list_sel  = current < 0 ? 0 : current;

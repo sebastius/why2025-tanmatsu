@@ -439,16 +439,17 @@ static void main_menu(void) {
         } else {
             strlcpy(fwline, "none yet", sizeof(fwline));
         }
-        ui_item_t list[6] = {
+        ui_item_t list[7] = {
             {"Update the launcher", "keeps apps and data"},
             {"Install apps", NULL},
             {"Full install", "erases the other badge"},
             {"Single steps", NULL},
             {"Firmware", fwline},
             {"How it works", NULL},
+            {"Settings", NULL},
         };
         static const char* hints[6] = {"Quit", NULL, NULL, NULL, NULL, NULL};
-        int                r        = ui_list("Badge Flasher", list, 6, &sel, hints, "Choose", NULL);
+        int                r        = ui_list("Badge Flasher", list, 7, &sel, hints, "Choose", NULL);
         if (r == 0 || r < 0) return;
         if (r != 'E') continue;
         switch (sel) {
@@ -458,6 +459,7 @@ static void main_menu(void) {
             case 3: do_single_steps(); break;
             case 4: check_firmware(true); break;
             case 5: show_help(); break;
+            case 6: ui_settings_screen(); break;
         }
     }
 }

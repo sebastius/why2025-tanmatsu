@@ -28,6 +28,7 @@ PHOSPHOR, with or without CRT scanlines.
 | V | The next view |
 | T | The next theme |
 | C | CRT scanlines on/off |
+| O | Rotate with the badge on/off (this app; Fn + R for all apps) |
 | Esc | Back to the launcher |
 | Fn + - and Fn + = | Volume (the badge's master volume) |
 

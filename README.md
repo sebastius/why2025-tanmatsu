@@ -11,6 +11,12 @@ internal storage, the AppFS app installer, BadgeLink over the serial port.
 **Volume:** Fn + `-` and Fn + `=`, in the launcher and in every app. The setting is kept (NVS) for all apps; when
 nothing plays, a short beep plays at the new volume.
 
+**Rotation:** the launcher and the apps in this repository turn their picture with the badge (the BMI270
+accelerometer), in steps of a quarter turn; the keys stay as they are. Switch it off for everything under
+*Settings → Rotation* or with Fn + `R` in any app (a beep confirms), or for one app in that app's settings. Apps opt
+in with `bsp_display_set_auto_rotation()` and draw with `bsp_display_get_rotation()`; a change arrives as input
+event `BSP_INPUT_ACTION_TYPE_ROTATION`. While the badge lies flat the picture stays as it is.
+
 ## Contents
 
 | Path | What |

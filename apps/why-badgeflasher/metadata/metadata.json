@@ -5,7 +5,7 @@
   "categories": [
     "utility"
   ],
-  "version": "0.1.3",
+  "version": "0.1.4",
   "icon": {
     "16x16": "icon16.png",
     "32x32": "icon32.png",
@@ -19,7 +19,7 @@
       "targets": [
         "why2025"
       ],
-      "revision": 6,
+      "revision": 7,
       "bsp_version": 2,
       "type": "appfs",
       "executable": "badgeflasher-why2025.bin"
@@ -28,7 +28,7 @@
       "targets": [
         "tanmatsu"
       ],
-      "revision": 6,
+      "revision": 7,
       "bsp_version": 2,
       "type": "appfs",
       "executable": "badgeflasher-tanmatsu.bin"

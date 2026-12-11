@@ -14,6 +14,7 @@ characters and backdrops of [Microsoft's Comic Chat release](https://github.com/
   fonts and the themes, with a live preview. The input line has a cursor (arrows, Fn+arrows for begin/end).
 - **Keys**: type to talk; Tab / Shift+Tab or Alt+1..9 switch tabs; arrows browse back through the strip when the
   input is empty; Fn+up/down page. Symbol keys: leave, menu, channels, text/comic view, people, back to live.
+  The menu also switches *Rotate with the badge* for this app (Fn + R for all apps).
 
 ## Building
 

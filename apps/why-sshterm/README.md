@@ -8,6 +8,8 @@ An SSH client app for the Tanmatsu launcher on the WHY2025 badge.
   check with fingerprint on first connect.
 - **Terminal**: libvterm (xterm-256color), 9 themes, Spleen fonts 6×12 to 16×32, scrollback, Fn+1…= for F1–F12,
   Fn+arrows for PgUp/PgDn/Home/End, symbol keys for menu, theme, font, scrollback, special keys and quit.
+- **Rotation**: the screen turns with the badge; *Settings → Rotate with the badge* switches that off for this app,
+  Fn + R for all apps.
 - **Tailscale**: the badge joins your tailnet as its own node (log in with a QR code) using
   [MicroLink](components/microlink/README.WHY2025); hosts on the tailnet are reached over it.
 

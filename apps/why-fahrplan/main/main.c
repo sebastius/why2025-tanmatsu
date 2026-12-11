@@ -551,9 +551,11 @@ static void screen_filters(void) {
         snprintf(colours, sizeof(colours), "Colours: %s", themes[settings.theme].name);
         char about[64];
         snprintf(about, sizeof(about), "About this Fahrplan");
+        char rotate[48];
+        snprintf(rotate, sizeof(rotate), "Rotate with the badge: %s", gfx_autorotate() ? "on" : "off");
         ui_item_t items[] = {{day, NULL},   {room, NULL},    {lang, NULL},          {tm, NULL},
-                             {track, NULL}, {"Clear all filters", NULL}, {colours, NULL}, {about, NULL}};
-        int r = ui_list("Filter", items, 8, &sel, NULL, "Change", NULL);
+                             {track, NULL}, {"Clear all filters", NULL}, {colours, NULL}, {rotate, NULL}, {about, NULL}};
+        int r = ui_list("Filter", items, 9, &sel, NULL, "Change", NULL);
         if (r != 'E') return;
         switch (sel) {
             case 0: {
@@ -626,7 +628,8 @@ static void screen_filters(void) {
                 settings.theme  = c >= 0 ? c : theme_before;
                 break;
             }
-            case 7: {
+            case 7: gfx_set_autorotate(!gfx_autorotate()); break;
+            case 8: {
                 char text[512];
                 snprintf(text, sizeof(text),
                          "%s\n\n%d events in %d rooms over %d days.\n\nVersion: %s\n\nFrom %s\nKept in %s\n\n"

@@ -6,7 +6,8 @@
 // in cells of 18 x 24 pixels: 720 x 600, with a bar above (page number, WiFi) and the four coloured fastext keys below.
 //
 // Keys: digits choose a page, left/right the previous/next page, up/down the subpages, Tab the next link and Enter
-// follows it, the four symbol keys are the fastext keys, R loads the page again, Esc goes back to the launcher.
+// follows it, the four symbol keys are the fastext keys, R loads the page again, S the settings (rotate with the
+// badge), Esc goes back to the launcher.
 //
 // A background task keeps every page in a cache (PSRAM, about 460 pages and subpages, 8 KB each): first the pages
 // around the one on screen, then the rest, over one kept-alive HTTPS connection. The page on screen is refreshed
@@ -812,6 +813,10 @@ void app_main(void) {
             } else {
                 draw_page();
             }
+        } else if (k.type == UK_CHAR && (k.ascii == 's' || k.ascii == 'S')) {
+            ui_settings_screen();
+            draw_page();
+            continue;
         } else if (k.type == UK_CHAR && (k.ascii == 'r' || k.ascii == 'R')) {
             enqueue(page->id, true, true);  // fetch it again now; the loop above shows it when it arrives
             continue;

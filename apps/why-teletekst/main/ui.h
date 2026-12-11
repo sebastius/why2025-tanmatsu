@@ -53,6 +53,7 @@ int  ui_list(const char* title, const ui_item_t* items, int count, int* selected
 extern void (*ui_list_on_move)(int selected);
 bool ui_input(const char* title, const char* prompt, char* buf, int len, bool masked);
 void ui_message(const char* title, const char* text);
+void ui_settings_screen(void);  // this app's settings: rotate with the badge
 bool ui_confirm(const char* title, const char* text);
 void ui_busy(const char* title, const char* text);
 // Wrapped text inside a box; returns the y after it.

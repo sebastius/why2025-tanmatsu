@@ -16,7 +16,7 @@ Start the app: it connects to a WiFi network saved in the launcher and downloads
 - A download goes to `<path>.part` first and gets its name when it is complete. Missing folders are made.
 - When the connection breaks, the app tries again (up to 10 times) and goes on from the `.part` file, also in a
   later run.
-- Esc or the cross stops.
+- Esc or the cross stops. When all files are done, the diamond key opens the settings (rotate with the badge).
 
 To serve files from a computer on the same network: `tools/serve_files.py <folder>` (with Range requests, so a
 broken download goes on where it stopped). It prints a `fetch.txt` for every file in the folder.

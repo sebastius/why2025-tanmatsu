@@ -762,7 +762,7 @@ static void comic_session(const server_t& srv, int index) {
             int  si   = fn ? -1 : ui_symbol_index(&k);
             v.dirty   = true;
             if (si == 1) {  // menu
-                enum { M_BACK, M_JOIN, M_PART, M_VIEW, M_LOOK, M_NICK, M_CHAR, M_BG, M_PEOPLE, M_QUIT, M_EXIT };
+                enum { M_BACK, M_JOIN, M_PART, M_VIEW, M_LOOK, M_NICK, M_CHAR, M_BG, M_PEOPLE, M_ROTATE, M_QUIT, M_EXIT };
                 static int msel = 0;
                 ui_item_t  items[] = {
                     {"Back", NULL},
@@ -774,11 +774,12 @@ static void comic_session(const server_t& srv, int index) {
                     {"My character", settings.character >= 0 && settings.character < ART_NCHARS ? ART_CHARS[settings.character].name : "automatic"},
                     {"Backdrop", settings.background < ART_NBGS ? ART_BGS[settings.background].name : NULL},
                     {"People in this channel", NULL},
+                    {"Rotate with the badge", gfx_autorotate() ? "on" : "off"},
                     {"Disconnect", "back to the server list"},
                     {"Quit to launcher", NULL},
                 };
                 const char* hints[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
-                if (ui_list("Comic Chat", items, 11, &msel, hints, "Select", NULL) == 'E') {
+                if (ui_list("Comic Chat", items, 12, &msel, hints, "Select", NULL) == 'E') {
                     if (msel == M_JOIN) join_prompt();
                     else if (msel == M_PART) {
                         LOCK();
@@ -807,6 +808,8 @@ static void comic_session(const server_t& srv, int index) {
                         set_background(v, pick_background(settings.background));
                     } else if (msel == M_PEOPLE) {
                         show_people();
+                    } else if (msel == M_ROTATE) {
+                        gfx_set_autorotate(!gfx_autorotate());
                     } else if (msel == M_QUIT) {
                         if (ui_confirm("Disconnect", "Disconnect from the server?")) goto leave;
                     } else if (msel == M_EXIT) {

@@ -929,12 +929,14 @@ static void settings_screen(void) {
     for (;;) {
         ui_item_t items[] = {{"Video mode", quality_names[cfg.quality]},
                              {"Subtitles by default", sub_langs[cfg.sub_lang]},
-                             {"Display refresh (after restart)", refresh_names[cfg.refresh]}};
-        int       r       = ui_list("Settings", items, 3, &sel, NULL, "change", NULL);
+                             {"Display refresh (after restart)", refresh_names[cfg.refresh]},
+                             {"Rotate with the badge", gfx_autorotate() ? "on" : "off"}};
+        int       r       = ui_list("Settings", items, 4, &sel, NULL, "change", NULL);
         if (r != 'E') return;
         if (sel == 0) cfg.quality = (cfg.quality + 1) % 3;
         if (sel == 1) cfg.sub_lang = (cfg.sub_lang + 1) % 4;
         if (sel == 2) cfg.refresh = !cfg.refresh;
+        if (sel == 3) gfx_set_autorotate(!gfx_autorotate());
         cfg_save();
     }
 }

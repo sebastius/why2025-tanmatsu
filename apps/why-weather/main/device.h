@@ -11,3 +11,6 @@
 #define GFX_W       720
 #define GFX_H       720
 #endif
+
+// This app's key for its own automatic rotation switch (NVS, at most 15 characters)
+#define GFX_APP_ID "weather"

@@ -14,6 +14,7 @@ the feed sends as U+F020 to U+F07F).
 | Enter | Follow the highlighted link |
 | The symbol keys, left to right | The four fastext keys: red, green, yellow, blue |
 | R | Fetch the page again now |
+| S | Settings: rotate with the badge (this app; Fn + R for all apps) |
 | Backspace | Remove a typed digit |
 | Esc | Back to the launcher |
 

@@ -11,6 +11,7 @@
 #include "esp_lcd_mipi_dsi.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "nvs.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
@@ -55,6 +56,49 @@ const uint8_t* font_glyph(const font_t* font, uint32_t cp) {
     return font->bitmaps + (size_t)i * font->h * font->bytes_per_row;
 }
 
+// Automatic rotation: the picture follows how the badge is held, unless the user switched that off for this app
+// (gfx_set_autorotate, kept in NVS under GFX_APP_ID) or for all apps (the launcher's setting, Fn + R). The canvas
+// stays upright; only the PPA's rotation onto the panel changes.
+#define AUTOROTATE_NVS "autorotate"
+static bool autorotate = true;
+
+bool gfx_autorotate(void) { return autorotate; }
+
+void gfx_set_autorotate(bool on) {
+    autorotate = on;
+    nvs_handle_t h;
+    if (nvs_open(AUTOROTATE_NVS, NVS_READWRITE, &h) == ESP_OK) {
+        nvs_set_u8(h, GFX_APP_ID, on ? 1 : 0);
+        nvs_commit(h);
+        nvs_close(h);
+    }
+    bsp_display_set_auto_rotation(on);
+}
+
+static void load_autorotate(void) {
+    nvs_handle_t h;
+    uint8_t      v;
+    if (nvs_open(AUTOROTATE_NVS, NVS_READONLY, &h) == ESP_OK) {
+        if (nvs_get_u8(h, GFX_APP_ID, &v) == ESP_OK) autorotate = v != 0;
+        nvs_close(h);
+    }
+    bsp_display_set_auto_rotation(autorotate);
+}
+
+// The PPA rotation for bsp_display_get_rotation(); true when it changed
+static bool update_rotation(void) {
+    ppa_srm_rotation_angle_t r;
+    switch (bsp_display_get_rotation()) {
+        case BSP_DISPLAY_ROTATION_90: r = PPA_SRM_ROTATION_ANGLE_90; break;
+        case BSP_DISPLAY_ROTATION_180: r = PPA_SRM_ROTATION_ANGLE_180; break;
+        case BSP_DISPLAY_ROTATION_270: r = PPA_SRM_ROTATION_ANGLE_270; break;
+        default: r = PPA_SRM_ROTATION_ANGLE_0; break;
+    }
+    bool changed = r != rotation;
+    rotation     = r;
+    return changed;
+}
+
 bool gfx_init(int refresh_hz) {
     if (!fonts_unpack()) return false;
     bsp_configuration_t cfg = {
@@ -81,22 +125,21 @@ bool gfx_init(int refresh_hz) {
         ESP_LOGE(TAG, "no canvas/PPA");
         return false;
     }
-    switch (bsp_display_get_default_rotation()) {
-        case BSP_DISPLAY_ROTATION_90: rotation = PPA_SRM_ROTATION_ANGLE_90; break;
-        case BSP_DISPLAY_ROTATION_180: rotation = PPA_SRM_ROTATION_ANGLE_180; break;
-        case BSP_DISPLAY_ROTATION_270: rotation = PPA_SRM_ROTATION_ANGLE_270; break;
-        default: rotation = PPA_SRM_ROTATION_ANGLE_0; break;
-    }
+    load_autorotate();
+    update_rotation();
     ESP_LOGI(TAG, "panel %ux%u, rotation %d", (unsigned)panel_w, (unsigned)panel_h, (int)rotation);
     return true;
 }
 
+static bool skip_blend;  // gfx_rotation_event: the canvas already has its scanlines
+
 static void present_full(void) {
+    update_rotation();
     // The panel switches buffers at the next frame: do not draw into the one just shown before that.
     int64_t since = esp_timer_get_time() - last_flip;
     if (since < 20000) vTaskDelay(pdMS_TO_TICKS((20000 - since) / 1000 + 1));
     esp_cache_msync(gfx_canvas, GFX_W * GFX_H * 2, ESP_CACHE_MSYNC_FLAG_DIR_C2M);
-    if (scanline_on && mask_ready) {  // CRT scanlines: the PPA blends black at half strength over every other line, in place
+    if (scanline_on && mask_ready && !skip_blend) {  // CRT scanlines: the PPA blends black at half strength over every other line, in place
         ppa_blend_oper_config_t b = {
             .in_bg = {.buffer = gfx_canvas, .pic_w = GFX_W, .pic_h = GFX_H, .block_w = GFX_W, .block_h = GFX_H,
                       .blend_cm = PPA_BLEND_COLOR_MODE_RGB565},
@@ -368,6 +411,7 @@ static void flip(void) {
 
 // One frame with a video rectangle: the picture (or black) in the rectangle, the canvas around it when it changed
 static void present_video(void) {
+    if (update_rotation()) ui_pending = 2;  // the canvas around the video in its new place
     int64_t since = esp_timer_get_time() - last_flip;
     if (since < 20000) vTaskDelay(pdMS_TO_TICKS((20000 - since) / 1000 + 1));
     if (v_buf) {
@@ -408,6 +452,18 @@ void gfx_present(void) {
         present_video();
     } else {
         present_full();
+    }
+    xSemaphoreGive(gfx_mx);
+}
+
+void gfx_rotation_event(void) {
+    xSemaphoreTake(gfx_mx, portMAX_DELAY);
+    if (vr_w) {
+        present_video();
+    } else {
+        skip_blend = true;
+        present_full();
+        skip_blend = false;
     }
     xSemaphoreGive(gfx_mx);
 }

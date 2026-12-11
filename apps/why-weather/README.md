@@ -10,6 +10,7 @@ with graphs.
 - **Calibrate** (diamond key): the badge warms the sensor, so it reads too high. Set an offset against a
   thermometer; humidity is corrected with it.
 - **Theme** (cloud key): the same themes as the other apps.
+- **Rotate** (circle key, on the dashboard): turn with the badge, or not (this app; Fn + R for all apps).
 
 One measurement every 5 s; the history (5 s samples for an hour, minute averages for 24 hours) lives in PSRAM
 while the app runs. The air quality is the usual hobby estimate: 75% gas resistance against a baseline taken

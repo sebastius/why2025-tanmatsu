@@ -116,6 +116,9 @@ bool ui_get_key(ukey_t* k, uint32_t timeout_ms) {
                 next_repeat   = 0;
                 return true;
             }
+            case INPUT_EVENT_TYPE_ACTION:
+                if (e.args_action.type == BSP_INPUT_ACTION_TYPE_ROTATION) gfx_rotation_event();  // the badge was turned
+                break;
             default: break;
         }
     }

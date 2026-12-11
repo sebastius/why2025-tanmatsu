@@ -122,6 +122,9 @@ bool ui_get_key(ukey_t* k, uint32_t timeout_ms) {
                 next_repeat   = 0;
                 return true;
             }
+            case INPUT_EVENT_TYPE_ACTION:
+                if (e.args_action.type == BSP_INPUT_ACTION_TYPE_ROTATION) gfx_rotation_event();  // the badge was turned
+                break;
             default: break;
         }
     }
@@ -420,4 +423,15 @@ void ui_busy(const char* title, const char* text) {
     ui_frame(title, NULL, NULL);
     ui_wrap_text(24, UI_HEADER_H + 30, GFX_W - 48, ui_font(), text, RGB(ui_theme()->fg));
     gfx_present();
+}
+
+// This app's settings screen: whether the picture turns with the badge (Fn + R switches it for all apps)
+void ui_settings_screen(void) {
+    int sel = 0;
+    for (;;) {
+        ui_item_t   items[]  = {{"Rotate with the badge", gfx_autorotate() ? "on" : "off"}};
+        const char* hints[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
+        if (ui_list("Settings", items, 1, &sel, hints, "Change", NULL) != 'E') return;
+        gfx_set_autorotate(!gfx_autorotate());
+    }
 }
