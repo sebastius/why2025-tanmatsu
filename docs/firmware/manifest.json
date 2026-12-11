@@ -1,7 +1,7 @@
 {
   "date": "2026-12-11",
   "launcher": "d18c124",
-  "repo": "658699b",
+  "repo": "16f8bd9",
   "parts": {
     "p4": [
       {
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "f2ae1141ed93542a1c7b64d519251534"
+        "md5": "0cc53089877ca19df1a41ac730d9064a"
       }
     ],
     "c6": [
@@ -332,6 +332,26 @@
       "file": "apps/com.annejan.openxcom.bin",
       "size": 3132336,
       "md5": "55da1019bfa5cb47da6c16cda93fc127"
+    },
+    {
+      "slug": "com.annejan.keen",
+      "title": "Commander Keen",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Commander Keen 1 to 5 on Commander Genius with sound and music. Bring your own data - the game files of each episode in /keen/games/keen1 to keen5 on the SD card. Arrows walk - Ctrl jumps - Alt pogos - Space fires.",
+      "file": "apps/com.annejan.keen.bin",
+      "size": 2321312,
+      "md5": "781e5162387f884162b5f5c4992954f4"
+    },
+    {
+      "slug": "com.annejan.dethrace",
+      "title": "Carmageddon",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Carmageddon (1997) on dethrace with sound and CD music. Bring your own data - the DATA and MUSIC folders of the Carmageddon Max Pack (Steam or GOG) in /carma on the SD card.",
+      "file": "apps/com.annejan.dethrace.bin",
+      "size": 1768912,
+      "md5": "e08a4339fa53aee6fb5e56b1c2aefeb0"
     }
   ],
   "ota": {

@@ -43,6 +43,8 @@ APPS = {
     "com.annejan.devilutionx": ("apps/tanmatsu-devilutionx", "build/why2025-release/application.bin", []),
     "com.annejan.fallout-ce": ("apps/tanmatsu-fallout", "build/why2025-release/application.bin", []),
     "com.annejan.openxcom": ("apps/tanmatsu-xcom", "build/why2025-release/application.bin", []),
+    "com.annejan.keen": ("apps/tanmatsu-keen", "build/why2025-release/application.bin", []),
+    "com.annejan.dethrace": ("apps/tanmatsu-dethrace", "build/why2025-release/application.bin", []),
 }
 
 

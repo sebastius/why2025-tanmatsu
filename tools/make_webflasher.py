@@ -65,6 +65,8 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.annejan.devilutionx", "Diablo (DevilutionX)", "apps/tanmatsu-devilutionx/build/why2025-release/application.bin", "apps/tanmatsu-devilutionx/metadata"),
     ("com.annejan.fallout-ce", "Fallout", "apps/tanmatsu-fallout/build/why2025-release/application.bin", "apps/tanmatsu-fallout/metadata"),
     ("com.annejan.openxcom", "X-COM (OpenXcom)", "apps/tanmatsu-xcom/build/why2025-release/application.bin", "apps/tanmatsu-xcom/metadata"),
+    ("com.annejan.keen", "Commander Keen", "apps/tanmatsu-keen/build/why2025-release/application.bin", "apps/tanmatsu-keen/metadata"),
+    ("com.annejan.dethrace", "Carmageddon", "apps/tanmatsu-dethrace/build/why2025-release/application.bin", "apps/tanmatsu-dethrace/metadata"),
 ]
 
 # (group, name in docs/firmware/<group>/, source, flash address)
