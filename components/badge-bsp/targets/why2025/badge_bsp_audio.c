@@ -19,12 +19,14 @@
 
 #include <math.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 #include "bsp/audio.h"
 #include "driver/gpio.h"
 #include "driver/i2s_std.h"
 #include "esp_check.h"
 #include "esp_err.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -184,7 +186,15 @@ esp_err_t __wrap_i2s_channel_write(i2s_chan_handle_t handle, const void* src, si
 // A short tone at the new volume when the master volume changes and nothing else is playing.
 static void beep_task_entry(void* arg) {
     (void)arg;
-    static int16_t tone[2 * 2205];  // up to 50 ms at 44.1 kHz
+    // up to 50 ms at 44.1 kHz, in PSRAM: as a static array it took 8.6 KB of every app's internal RAM, and SSH
+    // Terminal then had no room left for its main task stack
+    enum { TONE_SAMPLES = 2 * 2205 };
+    int16_t* tone = heap_caps_malloc(TONE_SAMPLES * sizeof(int16_t), MALLOC_CAP_SPIRAM);
+    if (tone == NULL) tone = malloc(TONE_SAMPLES * sizeof(int16_t));
+    if (tone == NULL) {
+        vTaskDelete(NULL);
+        return;
+    }
     for (;;) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         if (esp_timer_get_time() - last_write < BEEP_IDLE_US || data_width != I2S_DATA_BIT_WIDTH_16BIT ||
@@ -192,7 +202,7 @@ static void beep_task_entry(void* arg) {
             continue;
         }
         size_t frames = sample_rate / 20;
-        if (frames > sizeof(tone) / 4) frames = sizeof(tone) / 4;
+        if (frames > TONE_SAMPLES / 2) frames = TONE_SAMPLES / 2;
         for (size_t i = 0; i < frames; i++) {
             float   fade = i < frames / 8 ? (float)i / (frames / 8) : (i > frames * 7 / 8 ? (float)(frames - i) / (frames / 8) : 1.0f);
             int16_t v    = (int16_t)(sinf(2.0f * (float)M_PI * 880.0f * i / sample_rate) * 12000.0f * fade);
@@ -214,6 +224,11 @@ static void beep_task_entry(void* arg) {
             esp_timer_start_once(amp_timer, BEEP_IDLE_US);
         }
     }
+}
+
+// A beep at the master volume (Fn + R: automatic rotation switched)
+void bsp_audio_why2025_beep(void) {
+    if (beep_task) xTaskNotifyGive(beep_task);
 }
 
 void bsp_audio_why2025_volume_step(int direction) {
