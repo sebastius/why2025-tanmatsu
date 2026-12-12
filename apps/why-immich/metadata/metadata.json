@@ -1,0 +1,28 @@
+{
+  "name": "Immich",
+  "description": "Your own Immich photo server on the badge: the timeline, albums, people, favourites, on this day and smart search. Full-screen photos with their details, and a slide show.",
+  "categories": [
+    "media"
+  ],
+  "version": "0.1.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Sebastian",
+  "license_type": "MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0",
+  "application": [
+    {
+      "targets": [
+        "why2025"
+      ],
+      "revision": 1,
+      "bsp_version": 2,
+      "type": "appfs",
+      "executable": "immich-why2025.bin"
+    }
+  ],
+  "repository_url": "https://github.com/sebastius/why2025-tanmatsu",
+  "license_file": "LICENSE"
+}

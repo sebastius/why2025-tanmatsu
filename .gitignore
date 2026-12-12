@@ -38,6 +38,8 @@ __pycache__/
 /apps/why-modplayer/sdkconfig_*
 !/apps/why-mediaccc/
 /apps/why-mediaccc/sdkconfig_*
+!/apps/why-immich/
+/apps/why-immich/sdkconfig_*
 !/apps/why-pc/
 /apps/why-pc/sdkconfig_*
 !/apps/tanmatsu-port-kit
