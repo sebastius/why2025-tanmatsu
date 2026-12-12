@@ -508,7 +508,8 @@ typedef enum { GRID_BACK, GRID_OPEN } grid_result_t;
 // on an album or a person it returns GRID_OPEN with *sel.
 static grid_result_t grid(const char* title, list_t* L, bool labels, int* sel_io) {
     const int gap   = 4;
-    const int cols  = labels ? (GFX_W >= 720 ? 4 : 5) : (GFX_W >= 720 ? 5 : 6);
+    // the badge (720 x 720): 5 x 4 photos, 4 x 3 albums or people; the Tanmatsu (800 x 480): 6 x 3 and 6 x 2
+    const int cols  = GFX_H < 600 ? 6 : labels ? 4 : 5;
     const int cw    = (GFX_W - gap * (cols + 1)) / cols;
     const int ch    = labels ? cw : cw;
     const int lab_h = labels ? 40 : 0;

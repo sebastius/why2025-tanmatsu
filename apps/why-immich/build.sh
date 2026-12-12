@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")"
 DEVICE=why2025
-case "$1" in why2025) DEVICE=$1; shift ;; esac
+case "$1" in why2025|tanmatsu) DEVICE=$1; shift ;; esac
 # ESP-IDF v6.0.x: $IDF_PATH, or esp-idf/ in the root of the why2025-tanmatsu repository
 export IDF_TOOLS_PATH=${IDF_TOOLS_PATH:-$HOME/.espressif}
 source "${IDF_PATH:-$(pwd)/../../esp-idf}/export.sh" > /dev/null

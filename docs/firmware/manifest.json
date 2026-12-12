@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "launcher": "d18c124",
-  "repo": "16f8bd9",
+  "repo": "cbc9f7a",
   "parts": {
     "p4": [
       {
@@ -182,6 +182,16 @@
       "file": "apps/com.github.sebastius.mediaccc.bin",
       "size": 2406496,
       "md5": "f89a6812b965d68cd1ee21eb9e381a47"
+    },
+    {
+      "slug": "com.github.sebastius.immich",
+      "title": "Immich",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Your own Immich photo server on the badge: the timeline, albums, people, favourites, on this day and smart search. Full-screen photos with their details, and a slide show.",
+      "file": "apps/com.github.sebastius.immich.bin",
+      "size": 1226208,
+      "md5": "66c1f45b7b6437bd3b06ae9105ac34c6"
     },
     {
       "slug": "com.annejan.supaplex",
