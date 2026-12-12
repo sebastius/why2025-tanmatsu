@@ -188,7 +188,7 @@
       "title": "Immich",
       "version": "0.1.0",
       "revision": 1,
-      "description": "Your own Immich photo server on the badge: the timeline, albums, people, favourites, on this day and smart search. Full-screen photos with their details, and a slide show.",
+      "description": "Your own Immich photo server on the badge. Browse the timeline and albums and people and favourites and memories or use smart search. Full-screen photos with their details and a slide show.",
       "file": "apps/com.github.sebastius.immich.bin",
       "size": 1226208,
       "md5": "66c1f45b7b6437bd3b06ae9105ac34c6"
