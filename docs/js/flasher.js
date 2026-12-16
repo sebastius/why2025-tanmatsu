@@ -67,8 +67,26 @@ const blank = (address, size) => ({ address, data: new Uint8Array(size).fill(0xf
 // a single session keep it simple): about 1.5 minutes for 1 MB compressed.
 const debugLevel = () => Number(new URLSearchParams(location.search).get("debug") || 0);
 
+// The bridge (tools/c6-uart-bridge) restarts the P4 into its ROM download mode when it reads this.
+const BRIDGE_EXIT = new TextEncoder().encode("WHY2025-C6-BRIDGE-EXIT-TO-P4-ROM");
+
+class BridgeStillRunning extends Error {
+  constructor() { super("the helper program on the P4 keeps running: restart the badge and run step 3 again"); }
+}
+
+async function exitBridge(transport) {
+  await transport.write(BRIDGE_EXIT);
+  await sleep(500);
+}
+
 async function checkChip(loader, chip) {
   const name = loader.chip.CHIP_NAME;
+  if (name === "ESP32-C6" && chip === "ESP32-P4") {
+    // A P4 reset that did not reach the P4's loader: the bridge still runs and passes us on to the C6.
+    log("Found the C6 through the helper program: asking it to restart the P4 into its loader.");
+    await exitBridge(loader.transport);
+    throw new BridgeStillRunning();
+  }
   if (name !== chip) throw new Error(`Expected an ${chip} on this port, found ${name}`);
 }
 
@@ -108,10 +126,11 @@ async function flashSession(step, { chip, before, after, parts }) {
     });
     log(`Written in ${Math.round((Date.now() - t0) / 1000)} s.`);
     if (after === "hard_reset") await restart(transport);
+    else if (after === "exit_bridge") await exitBridge(transport);  // the C6 is done: the P4 to its loader
     else await loader.after(after);
     step.done();
   } catch (e) {
-    step.fail("failed");
+    step.fail(e instanceof BridgeStillRunning ? "helper still running" : "failed");
     throw e;
   } finally {
     try { await transport.disconnect(); } catch (_) { /* already closed */ }
@@ -159,7 +178,7 @@ const steps = {
   bridge: () => ({ title: "ESP32-P4: helper program (UART bridge to the C6)", chip: "ESP32-P4",
     before: "default_reset", after: "hard_reset", parts: manifest.parts.bridge }),
   c6: () => ({ title: "ESP32-C6: WiFi firmware (ESP-Hosted), 115200 baud", chip: "ESP32-C6",
-    before: "no_reset", after: "no_reset", parts: manifest.parts.c6 }),
+    before: "no_reset", after: "exit_bridge", parts: manifest.parts.c6 }),
   launcherFull: () => ({ title: "ESP32-P4: launcher and empty storage", chip: "ESP32-P4",
     before: "default_reset", after: "hard_reset", parts: launcherParts({ storage: true, apps: true }) }),
   update: () => ({ title: "ESP32-P4: launcher", chip: "ESP32-P4", before: "default_reset",
@@ -180,7 +199,12 @@ async function run(list, finalMessage) {
         await sleep(3000);
       }
       log(`\n=== ${list[i].title} ===`);
-      await flashSession(rows[i], list[i]);
+      try {
+        await flashSession(rows[i], list[i]);
+      } catch (e) {
+        if (!(e instanceof BridgeStillRunning)) throw e;
+        await flashSession(rows[i], list[i]);  // once more, now that the P4 waits in its loader
+      }
     }
     log("\n" + finalMessage);
   } catch (e) {

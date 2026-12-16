@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-16",
   "launcher": "60fc4af",
-  "repo": "d4bb4e1",
+  "repo": "6e029e0",
   "parts": {
     "p4": [
       {
@@ -72,7 +72,7 @@
         "file": "bridge/bootloader.bin",
         "address": 8192,
         "size": 15632,
-        "md5": "085f94925a6e97cbdc70af3f34858ecf"
+        "md5": "1727985ee94a9616fee37e52e4edc038"
       },
       {
         "file": "bridge/partition-table.bin",
@@ -83,8 +83,8 @@
       {
         "file": "bridge/c6_uart_bridge.bin",
         "address": 65536,
-        "size": 189776,
-        "md5": "d9e0adec40d0b42410d90eba4b733b99"
+        "size": 190624,
+        "md5": "805f9108097f51cec44ed65324aa11c4"
       }
     ]
   },
