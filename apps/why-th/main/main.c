@@ -18,6 +18,7 @@
 #include "lua.h"
 #include "nvs_flash.h"
 #include "platform.h"
+#include "thsdl_platform.h"
 #ifdef TH_PROFILE
 #include "luaprof.h"
 #endif
@@ -110,6 +111,7 @@ void app_main(void) {
     if (bsp_storage_mount(BSP_STORAGE_TYPE_SDCARD, "/sd") != ESP_OK || stat("/sd", &st) != 0) fail("no SD card");
     if (stat(SCRIPTS, &st) != 0) fail("no " SCRIPTS ": put CorsixTH's files in " ROOT "/CorsixTH");
     if (stat(GAME, &st) != 0) fail("no " GAME ": put Theme Hospital's files there");
+    if (!thsdl_music_load_bank(GAME "/SOUND/SAMPLE.AD")) ESP_LOGW(TAG, "no " GAME "/SOUND/SAMPLE.AD: no music");
     make_config();
     setenv("HOME", ROOT, 1);
     setenv("XDG_CONFIG_HOME", CONFIG, 1);

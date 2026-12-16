@@ -1,0 +1,113 @@
+# The OPL3 runs in the audio task 24858 times a second (opl_chip.cpp): its code (ymfm's YMF262: every function of
+# opl_registers_base<4>, about 10 KB) and the chip wrapper go to IRAM, out of reach of flash cache misses.
+# SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
+# SPDX-License-Identifier: MIT
+[sections:opl3_text]
+# Exact section names (ldgen takes no wildcards inside a name): every YMF262 function of ymfm at
+# 7c14828 but its state saving and logging. After a ymfm update, list them again from the object file.
+entries:
+    .text._ZN4ymfmL23opl_clock_noise_and_lfoERmRtS1_Rhmm
+    .text._ZNK4ymfm11fm_operatorINS_18opl_registers_baseILi4EEEE14compute_volumeEmm.part.0
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE23engine_check_interruptsEv
+    .text._ZNK4ymfm10fm_channelINS_18opl_registers_baseILi4EEEE13add_to_outputEmRNS_11ymfm_outputILi4EEEl.isra.0
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEED2Ev
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEED0Ev
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE20engine_timer_expiredEm
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE17engine_mode_writeEh
+    .text._ZN4ymfm18opl_registers_baseILi4EEC2Ev
+    .text._ZN4ymfm18opl_registers_baseILi4EE5resetEv
+    .text._ZN4ymfm18opl_registers_baseILi4EE14channel_offsetEm
+    .text._ZN4ymfm18opl_registers_baseILi4EE15operator_offsetEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE12operator_mapERNS1_16operator_mappingE
+    .text._ZNK4ymfm18opl_registers_baseILi4EE4readEt
+    .text._ZN4ymfm18opl_registers_baseILi4EE5writeEthRmS2_
+    .text._ZN4ymfm18opl_registers_baseILi4EE19clock_noise_and_lfoEv
+    .text._ZN4ymfm18opl_registers_baseILi4EE9reset_lfoEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13lfo_am_offsetEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11noise_stateEv
+    .text._ZN4ymfm18opl_registers_baseILi4EE19cache_operator_dataEmmRNS_12opdata_cacheE
+    .text._ZN4ymfm18opl_registers_baseILi4EE18compute_phase_stepEmmRKNS_12opdata_cacheEl
+    .text._ZNK4ymfm18opl_registers_baseILi4EE4testEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE15waveform_enableEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13timer_a_valueEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13timer_b_valueEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11status_maskEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE9irq_resetEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13reset_timer_bEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13reset_timer_aEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE14enable_timer_bEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE14enable_timer_aEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE12load_timer_bEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE12load_timer_aEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE3csmEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11note_selectEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE12lfo_am_depthEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE12lfo_pm_depthEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13rhythm_enableEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE12rhythm_keyonEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE7newflagEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE8new2flagEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13fourop_enableEv
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13ch_block_freqEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11ch_feedbackEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE12ch_algorithmEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13ch_output_anyEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11ch_output_0Em
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11ch_output_1Em
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11ch_output_2Em
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11ch_output_3Em
+    .text._ZNK4ymfm18opl_registers_baseILi4EE16op_lfo_am_enableEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE16op_lfo_pm_enableEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13op_eg_sustainEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE6op_ksrEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11op_multipleEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE6op_kslEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE14op_total_levelEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE14op_attack_rateEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE13op_decay_rateEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE16op_sustain_levelEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE15op_release_rateEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE11op_waveformEm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE4byteEmmmm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE4wordEmmmmmmm
+    .text._ZNK4ymfm18opl_registers_baseILi4EE9is_rhythmEm
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE5resetEv
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE5writeEth
+    .text._ZNK4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE6statusEv
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE16set_reset_statusEhh
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE12set_irq_maskEh
+    .text._ZNK4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE14clock_prescaleEv
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE18set_clock_prescaleEm
+    .text._ZNK4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE11sample_rateEm
+    .text._ZNK4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE4intfEv
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE4regsEv
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE17invalidate_cachesEv
+    .text._ZNK4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE13debug_channelEm
+    .text._ZNK4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE14debug_operatorEm
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE16assign_operatorsEv
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEEC2ERNS_14ymfm_interfaceE
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE12update_timerEmml
+    .text._ZN4ymfm10fm_channelINS_18opl_registers_baseILi4EEEE7prepareEv
+    .text._ZN4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE5clockEm
+    .text._ZNK4ymfm10fm_channelINS_18opl_registers_baseILi4EEEE10output_4opERNS_11ymfm_outputILi4EEEml
+    .text._ZNK4ymfm10fm_channelINS_18opl_registers_baseILi4EEEE10output_2opERNS_11ymfm_outputILi4EEEml
+    .text._ZNK4ymfm14fm_engine_baseINS_18opl_registers_baseILi4EEEE6outputERNS_11ymfm_outputILi4EEEmlm
+    .text._ZN4ymfm6ymf2628generateEPNS_11ymfm_outputILi4EEEm
+
+# ymfm's sine, power and envelope tables: read for every operator of every sample.
+[sections:opl3_tables]
+entries:
+    .rodata._ZZN4ymfm21attenuation_incrementEmmE17s_increment_table
+    .rodata._ZZN4ymfm19abs_sin_attenuationEmE11s_sin_table
+    .rodata._ZZN4ymfm21attenuation_to_volumeEmE13s_power_table
+
+[scheme:opl3_iram]
+entries:
+    opl3_text -> iram0_text
+    opl3_tables -> dram0_data
+
+[mapping:opl]
+archive: libopl.a
+entries:
+    opl_chip (noflash)
+    ymfm_opl (opl3_iram)

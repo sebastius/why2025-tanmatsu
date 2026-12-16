@@ -32,6 +32,8 @@ void thsdl_push_mouse_wheel(int x, int y);
 void thsdl_mix(int16_t *stereo, int frames);
 // Called from the event loop: reports finished channels to the game (thsdl_mixer.c).
 void thsdl_mixer_poll(void);
+// The AdLib instrument bank for the music (the game's SOUND/SAMPLE.AD). False: no music.
+bool thsdl_music_load_bank(const char *path);
 // Around the event queue: the platform may push events from its own task.
 void thsdl_platform_event_lock(void);
 void thsdl_platform_event_unlock(void);

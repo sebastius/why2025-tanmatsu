@@ -7,7 +7,8 @@ software renderer (RGB565, no SDL renderer or OpenGL), sounds read from the card
 memory, and a cursor the platform draws. The rest of SDL 2 and SDL_mixer comes from `components/thsdl`.
 
 Status: prototype. Graphics, sound effects, speech, keyboard and USB mouse work; about 12 frames per second in a
-running hospital (9 with a dialog open), 11 in the main menu. No music yet. Speed and memory plans:
+running hospital (9 with a dialog open), 11 in the main menu. Music: the game's MIDI songs on an emulated OPL3
+(`components/opl`). Speed and memory plans:
 [docs/performance-research.md](docs/performance-research.md).
 
 ## Game data
@@ -17,7 +18,7 @@ is in this repository or in the web flasher.
 
 | On the card | What |
 |---|---|
-| `/sd/th/hospital/` | The original game: `DATA`, `DATAM`, `LEVELS`, `QDATA`, `QDATAM`, `SOUND/DATA/SOUND-0.DAT`, `SOUND/MIDI` (`ANIMS` and `INTRO` are the films: not used) |
+| `/sd/th/hospital/` | The original game: `DATA`, `DATAM`, `LEVELS`, `QDATA`, `QDATAM`, `SOUND/DATA/SOUND-0.DAT`, `SOUND/MIDI`, `SOUND/SAMPLE.AD` (the instruments for the music) (`ANIMS` and `INTRO` are the films: not used) |
 | `/sd/th/CorsixTH/` | CorsixTH's own files from the fork: `CorsixTH.lua`, `Lua`, `Bitmap`, `Campaigns`, `Levels`, `Graphics` |
 | `/sd/th/config/CorsixTH/` | Written by the game: `config.txt` (made on the first start for 640x480), `Saves/` |
 
@@ -50,3 +51,19 @@ TH_PROFILE=1 TH_AUTOTEST=1 ./build.sh   # also profiles 30 s of it (local only: 
 
 `host/` builds the same code as a PC program (`cmake -S host -B host/build -DCORSIXTH_DIR=$PWD/corsixth`), which
 writes frames as PPM files and the sound as a WAV file, driven by a script of clicks: for tests without the badge.
+
+## Music
+
+`components/opl` plays the game's songs. CorsixTH turns each XMI file into a MIDI file, as before, and
+`Mix_PlayMusic` gives it to this component. The component reads the instrument bank `SOUND/SAMPLE.AD` (Miles
+AIL format: two-operator OPL instruments, bank 127 for drums) and plays the notes on an emulated YMF262 (OPL3):
+[ymfm](https://github.com/aaronsgiles/ymfm) (BSD-3-Clause, a submodule, unchanged). The songs use up to 18 voices,
+so an OPL2 (9 voices) is too small.
+
+At the chip's own rate (49716 Hz), ymfm takes 62% of a core on the ESP32-P4. With its code in IRAM, the cost is the
+same. So the emulated chip runs at half its clock (24858 Hz), and `opl_chip.cpp` changes the register writes for
+this: it doubles each frequency number and makes the attack, decay and release rates one step faster. The pitch is
+the same as at the full rate. The loudness envelope also follows the full rate closely (correlation 0.973 on a
+20 ms grid). Only the tremolo and vibrato are slower. On the Tanmatsu the music takes 37-38% of core 1.
+
+`tools/opl-test/opl_render.cpp` renders a song to a WAV file on a PC, for listening and for timing.

@@ -1,6 +1,7 @@
 // SDL_mixer stand-in for CorsixTH: sound effect channels, mixed into 16 bit stereo for the platform's
 // audio output. Chunks keep the format of their WAV (8 or 16 bit, mono or stereo, any rate) and are
-// resampled while mixing, so they take no more memory than the WAV itself. Music (MIDI): not yet.
+// resampled while mixing, so they take no more memory than the WAV itself. Music: MIDI files (CorsixTH turns
+// the game's XMI into MIDI) on an emulated OPL3 with the game's own AdLib instrument bank (components/opl).
 //
 // SPDX-License-Identifier: MIT
 #include <stdatomic.h>
@@ -8,6 +9,7 @@
 #include <string.h>
 
 #include "SDL_mixer.h"
+#include "opl_midi.h"
 #include "thsdl_platform.h"
 
 typedef struct {
@@ -35,6 +37,20 @@ static bool        opened;
 static void      (*finished_cb)(int channel);
 static atomic_uint_least64_t finished_mask;  // channels that ended, reported from the event loop
 static const char *mix_error = "";
+
+// The music (further down)
+struct _Mix_Music {
+    Uint8       *data;
+    midi_file_t *file;
+};
+
+static Mix_Music  *music_now;  // playing (under the audio lock)
+static int         music_loops;  // plays left after this one; -1: for ever
+static bool        music_paused;
+static int         music_volume = MIX_MAX_VOLUME;
+static void      (*music_finished_cb)(void);
+static atomic_bool music_ended;  // reported from the event loop
+
 
 const char *Mix_GetError(void) { return mix_error; }
 
@@ -253,6 +269,7 @@ int Mix_UnregisterAllEffects(int channel) {
 }
 
 void thsdl_mixer_poll(void) {
+    if (atomic_exchange(&music_ended, false) && music_finished_cb) music_finished_cb();
     uint64_t done = atomic_exchange(&finished_mask, 0);
     for (int i = 0; done && i < MAX_CHANNELS; i++) {
         if (done & ((uint64_t)1 << i)) {
@@ -276,6 +293,8 @@ void       thsdl_mixer_stats(int *plays, int *peak) {
     *peak       = peak_since;
     plays_since = peak_since = 0;
 }
+
+static void music_mix(int32_t *acc, int frames);
 
 void thsdl_mix(int16_t *out, int frames) {
     static int32_t acc[2 * 512];
@@ -306,6 +325,7 @@ void thsdl_mix(int16_t *out, int frames) {
                 ch->pos += ch->step;
             }
         }
+        music_mix(acc, n);
         for (int f = 0; f < 2 * n; f++) {
             int32_t v = acc[f];
             out[f]    = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
@@ -317,7 +337,16 @@ void thsdl_mix(int16_t *out, int frames) {
     }
 }
 
-// ---- music: not yet (MIDI needs a synthesiser)
+// ---- music: Standard MIDI files on the OPL3 (components/opl)
+
+bool thsdl_music_load_bank(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return false;
+    static Uint8 bank[8192];
+    size_t       n  = fread(bank, 1, sizeof(bank), f);
+    fclose(f);
+    return opl_midi_load_bank(bank, n);
+}
 
 int Mix_SetSoundFonts(const char *paths) {
     (void)paths;
@@ -325,23 +354,93 @@ int Mix_SetSoundFonts(const char *paths) {
 }
 
 Mix_Music *Mix_LoadMUS_RW(SDL_RWops *src, int freesrc) {
+    Mix_Music *m    = NULL;
+    Sint64     size = SDL_RWsize(src);
+    Uint8     *data = size > 14 ? malloc((size_t)size) : NULL;
+    if (!opl_midi_has_bank()) {
+        mix_error = "No AdLib instrument bank (SOUND/SAMPLE.AD)";
+    } else if (!data || SDL_RWread(src, data, 1, (size_t)size) != (size_t)size) {
+        mix_error = "Could not read the music";
+    } else if (!(m = calloc(1, sizeof(*m)))) {
+        mix_error = "Out of memory";
+    } else if (!(m->file = midi_file_open(data, (size_t)size))) {
+        mix_error = "Not a MIDI file";
+        free(m);
+        m = NULL;
+    } else {
+        m->data = data;
+        data    = NULL;
+    }
+    free(data);
     if (freesrc) SDL_RWclose(src);
-    mix_error = "Music is not supported yet";
-    return NULL;
+    return m;
 }
 
-void Mix_FreeMusic(Mix_Music *music) { (void)music; }
-int  Mix_PlayMusic(Mix_Music *music, int loops) {
-    (void)music;
-    (void)loops;
-    return -1;
+void Mix_FreeMusic(Mix_Music *music) {
+    if (!music) return;
+    thsdl_platform_audio_lock();
+    if (music_now == music) {
+        music_now = NULL;
+        opl_midi_all_off();
+    }
+    thsdl_platform_audio_unlock();
+    midi_file_close(music->file);
+    free(music->data);
+    free(music);
 }
-int  Mix_VolumeMusic(int volume) {
-    (void)volume;
-    return MIX_MAX_VOLUME;
+
+int Mix_PlayMusic(Mix_Music *music, int loops) {
+    if (!music || !opened) {
+        mix_error = "No music";
+        return -1;
+    }
+    thsdl_platform_audio_lock();
+    opl_midi_reset(out_rate);
+    midi_file_rewind(music->file);
+    music_now    = music;
+    music_loops  = loops < 0 ? -1 : loops > 1 ? loops - 1 : 0;
+    music_paused = false;
+    thsdl_platform_audio_unlock();
+    return 0;
 }
-void Mix_PauseMusic(void) {}
-void Mix_ResumeMusic(void) {}
-int  Mix_PausedMusic(void) { return 0; }
-int  Mix_HaltMusic(void) { return 0; }
-void Mix_HookMusicFinished(void (*music_finished)(void)) { (void)music_finished; }
+
+int Mix_VolumeMusic(int volume) {
+    int old = music_volume;
+    if (volume >= 0) music_volume = volume > MIX_MAX_VOLUME ? MIX_MAX_VOLUME : volume;
+    return old;
+}
+
+void Mix_PauseMusic(void) {
+    thsdl_platform_audio_lock();
+    music_paused = true;
+    opl_midi_all_off();
+    thsdl_platform_audio_unlock();
+}
+
+void Mix_ResumeMusic(void) { music_paused = false; }
+int  Mix_PausedMusic(void) { return music_paused; }
+
+int Mix_HaltMusic(void) {
+    thsdl_platform_audio_lock();
+    if (music_now) opl_midi_all_off();
+    music_now = NULL;
+    thsdl_platform_audio_unlock();
+    return 0;
+}
+
+void Mix_HookMusicFinished(void (*music_finished)(void)) { music_finished_cb = music_finished; }
+
+// In the audio task, with the audio lock held.
+static void music_mix(int32_t *acc, int frames) {
+    if (!music_now || music_paused || music_volume == 0) return;
+    if (!midi_file_render(music_now->file, acc, frames, out_rate, music_volume)) {
+        if (music_loops != 0) {
+            if (music_loops > 0) music_loops--;
+            opl_midi_all_off();
+            midi_file_rewind(music_now->file);
+        } else {
+            music_now = NULL;
+            atomic_store(&music_ended, true);
+        }
+    }
+}

@@ -775,7 +775,7 @@ static void audio_init(void) {
     }
     bsp_audio_set_volume(100);  // Fn + -/= set the badge's master volume
     bsp_audio_set_amplifier(true);
-    xTaskCreatePinnedToCore(audio_main, "audio", 6144, NULL, 10, NULL, 1);
+    xTaskCreatePinnedToCore(audio_main, "audio", 8192, NULL, 10, NULL, 1);  // 8 KB: the OPL3 (ymfm)
 }
 
 bool platform_init(void) {

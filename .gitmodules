@@ -49,3 +49,6 @@
 	path = apps/why-th/corsixth
 	url = https://github.com/sebastius/CorsixTH.git
 	branch = why2025
+[submodule "apps/why-th/components/opl/ymfm"]
+	path = apps/why-th/components/opl/ymfm
+	url = https://github.com/aaronsgiles/ymfm.git
