@@ -1,7 +1,7 @@
 {
   "date": "2026-12-16",
   "launcher": "4091c1b",
-  "repo": "59450ab",
+  "repo": "77405fd",
   "parts": {
     "p4": [
       {
@@ -96,12 +96,12 @@
     {
       "slug": "com.github.sebastius.sshterm",
       "title": "SSH Terminal",
-      "version": "1.0.4",
-      "revision": 5,
-      "description": "SSH client with Ed25519 keys made on the badge, an address book, xterm-256color terminal with themes and fonts, and Tailscale.",
+      "version": "1.1.0",
+      "revision": 6,
+      "description": "SSH client with an address book, keys made on the badge or imported, xterm-256color terminal with themes and fonts, Tailscale and WireGuard, jump hosts, several sessions, SFTP file browser, snippets, Wake-on-LAN and a serial terminal.",
       "file": "sd/com.github.sebastius.sshterm/sshterm-why2025.bin",
-      "size": 1667776,
-      "md5": "efa2f537c2cfd09661020b4c08e40f31",
+      "size": 1767920,
+      "md5": "ad175689b86d76c6463db7920e2979c7",
       "category": "Internet",
       "sd": {
         "files": [
