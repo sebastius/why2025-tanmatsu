@@ -232,7 +232,7 @@ void __wrap_usb_dwc_hal_core_soft_reset(void* hal) {
 }
 
 bool why2025_usb_audio_owns_port(void) {
-    return started;
+    return host_owner;  // the BSP's USB host (keyboard, headphones) keeps the port
 }
 
 // ---- The UAC device ----
@@ -339,13 +339,13 @@ static void event_task_entry(void* arg) {
     }
 }
 
-esp_err_t why2025_usb_audio_start(void) {
-    if (started) return ESP_OK;
-    events   = xQueueCreate(8, sizeof(usb_audio_event_t));
-    dev_lock = xSemaphoreCreateMutex();
-    out_buf  = heap_caps_malloc(MAX_OUT_FRAMES * 2 * sizeof(int16_t), MALLOC_CAP_SPIRAM);
-    if (!events || !dev_lock || !out_buf) return ESP_ERR_NO_MEM;
+// The USB host on the bottom USB-C port, owned by the BSP for the app's lifetime: for the USB keyboard
+// (badge_bsp_usb_keyboard.c) and the headphones. Apps with USB input share it (see the top of this file).
+static bool host_started;
 
+esp_err_t why2025_usb_host_start(void) {
+    if (host_started) return ESP_OK;
+    host_started = true;
     bsp_power_set_usb_host_boost_enabled(true);  // bottom USB-C port -> the P4's USB
     // Full speed only: audio devices, mice and keyboards are full or low speed, and behind a high-speed (USB 2.0)
     // hub they would need its transaction translator, which ESP-IDF's host does not support ("TT is not
@@ -355,16 +355,33 @@ esp_err_t why2025_usb_audio_start(void) {
     const usb_host_config_t host = {
         .skip_phy_setup = false, .root_port_unpowered = true, .intr_flags = ESP_INTR_FLAG_LOWMED};
     esp_err_t res = __real_usb_host_install(&host);
-    if (res == ESP_OK) {
-        set_fsls_only();
-        usb_host_lib_set_root_port_power(true);
-        host_owner = true;
-        xTaskCreate(lib_task_entry, "bsp-usblib", 3072, NULL, USB_PRIORITY, &lib_task);
-        xTaskCreate(replug_task_entry, "bsp-usbreplug", 3072, NULL, 5, &replug_task);
-    } else if (res != ESP_ERR_INVALID_STATE) {  // INVALID_STATE: the app installed it already
+    if (res == ESP_ERR_INVALID_STATE) return ESP_OK;  // the app installed it already: the BSP adds its clients
+    if (res != ESP_OK) {
         ESP_LOGE(TAG, "USB host: %s", esp_err_to_name(res));
         return res;
     }
+    set_fsls_only();
+    usb_host_lib_set_root_port_power(true);
+    host_owner = true;
+    xTaskCreate(lib_task_entry, "bsp-usblib", 3072, NULL, USB_PRIORITY, &lib_task);
+    xTaskCreate(replug_task_entry, "bsp-usbreplug", 3072, NULL, 5, &replug_task);
+    return ESP_OK;
+}
+
+// While the BSP registers its own USB clients, the app's replug (above) is not triggered.
+void why2025_usb_bsp_registering(bool on) {
+    bsp_registering = on;
+}
+
+esp_err_t why2025_usb_audio_start(void) {
+    if (started) return ESP_OK;
+    events   = xQueueCreate(8, sizeof(usb_audio_event_t));
+    dev_lock = xSemaphoreCreateMutex();
+    out_buf  = heap_caps_malloc(MAX_OUT_FRAMES * 2 * sizeof(int16_t), MALLOC_CAP_SPIRAM);
+    if (!events || !dev_lock || !out_buf) return ESP_ERR_NO_MEM;
+
+    esp_err_t res = why2025_usb_host_start();
+    if (res != ESP_OK) return res;
     const uac_host_driver_config_t uac = {.create_background_task = true,
                                           .task_priority          = USB_PRIORITY,
                                           .stack_size             = 3072,

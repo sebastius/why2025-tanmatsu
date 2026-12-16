@@ -11,11 +11,13 @@
 #include "esp_err.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
+#include "freertos/semphr.h"
 #include "tca8418.h"
 #include "why2025_hardware.h"
 
 void bsp_audio_why2025_volume_step(int direction);  // badge_bsp_audio.c
 void bsp_display_why2025_toggle_auto_rotation(void);  // badge_bsp_rotation.c
+esp_err_t why2025_usb_keyboard_start(void);              // badge_bsp_usb_keyboard.c
 
 static char const* TAG = "BSP INPUT";
 
@@ -244,6 +246,388 @@ static uint32_t why2025_extra_scancode(WHY2025_keys_t key) {
     }
 }
 
+// One key of the badge's matrix (WHY2025_keys_t), pressed or released. The USB keyboard
+// (badge_bsp_usb_keyboard.c) comes in here too, so both behave the same.
+static void handle_key(uint8_t code, bool pressed) {
+    // The space bar sits on three switches: 65 left, 66 middle, 67 right (key matrix columns 4, 5, 6 on the
+    // carrier). Each switch is reported on its own as the Tanmatsu's split space bar (SPACE_L / _M / _R
+    // navigation keys: games use the ends as mouse buttons). As text and as the space scancode the bar is one
+    // key: down when the first switch goes down, up when the last goes up.
+    if (code >= 65 && code <= 67) {
+        static const bsp_input_navigation_key_t part[3] = {
+            BSP_INPUT_NAVIGATION_KEY_SPACE_L, BSP_INPUT_NAVIGATION_KEY_SPACE_M, BSP_INPUT_NAVIGATION_KEY_SPACE_R};
+        send_navigation_event(part[code - 65], pressed, active_modifiers);
+        static uint8_t space_switches = 0;
+        bool           was_down       = space_switches != 0;
+        uint8_t        bit            = (uint8_t)(1u << (code - 65));
+        space_switches = pressed ? (space_switches | bit) : (space_switches & ~bit);
+        bool now_down  = space_switches != 0;
+        if (now_down == was_down) {
+            return;
+        }
+        code    = WHY2025_KEY_SPACE;
+        pressed = now_down;
+    }
+    WHY2025_keys_t key = (WHY2025_keys_t)code;
+
+    // Fn + '-' / Fn + '=': the system volume, in every app (badge_bsp_audio.c). The app does not see
+    // these keys, also not their release.
+    if (key == WHY2025_KEY_NUM_MINUS || key == WHY2025_KEY_EQUAL) {
+        static bool volume_key_down[2];
+        int         up = key == WHY2025_KEY_EQUAL;
+        if (pressed && (active_modifiers & BSP_INPUT_MODIFIER_FUNCTION)) {
+            volume_key_down[up] = true;
+            bsp_audio_why2025_volume_step(up ? 1 : -1);
+            return;
+        }
+        if (!pressed && volume_key_down[up]) {
+            volume_key_down[up] = false;
+            return;
+        }
+    }
+
+    // Fn + R: automatic rotation on/off for every app (badge_bsp_rotation.c). The app does not see the key.
+    if (key == WHY2025_KEY_R) {
+        static bool rotation_key_down;
+        if (pressed && (active_modifiers & BSP_INPUT_MODIFIER_FUNCTION)) {
+            rotation_key_down = true;
+            bsp_display_why2025_toggle_auto_rotation();
+            return;
+        }
+        if (!pressed && rotation_key_down) {
+            rotation_key_down = false;
+            return;
+        }
+    }
+
+    text_entry_key_pressed = pressed;
+
+    if (key != WHY2025_KEY_SUPER) {
+        super_used = true;
+    }
+
+    switch (key) {
+        case WHY2025_KEY_ESC:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_ESC, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_F1:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F1, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_NUM_9:
+            send_scancode_event(BSP_INPUT_SCANCODE_9, pressed);
+            handle_keyboard_text_entry('9', '(', "9", "(", "‘", "̆", active_modifiers);
+            break;
+        case WHY2025_KEY_NUM_8:
+            send_scancode_event(BSP_INPUT_SCANCODE_8, pressed);
+            handle_keyboard_text_entry('8', '*', "8", "*", "¾", "̨", active_modifiers);
+            break;
+        case WHY2025_KEY_NUM_7:
+            send_scancode_event(BSP_INPUT_SCANCODE_7, pressed);
+            handle_keyboard_text_entry('7', '&', "7", "&", "½", "̛", active_modifiers);
+            break;
+        case WHY2025_KEY_F2:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F2, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_F3:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F3, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_F4:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F4, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_F5:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F5, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_F6:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F6, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_Q:
+            send_scancode_event(BSP_INPUT_SCANCODE_Q, pressed);
+            handle_keyboard_text_entry('q', 'Q', "q", "Q", "ä", "Ä", active_modifiers);
+            break;
+        case WHY2025_KEY_W:
+            send_scancode_event(BSP_INPUT_SCANCODE_W, pressed);
+            handle_keyboard_text_entry('w', 'W', "w", "W", "å", "Å", active_modifiers);
+            break;
+        case WHY2025_KEY_E:
+            send_scancode_event(BSP_INPUT_SCANCODE_E, pressed);
+            handle_keyboard_text_entry('e', 'E', "e", "E", "é", "É", active_modifiers);
+            break;
+        case WHY2025_KEY_R:
+            send_scancode_event(BSP_INPUT_SCANCODE_R, pressed);
+            handle_keyboard_text_entry('r', 'R', "r", "R", "®", "™", active_modifiers);
+            break;
+        case WHY2025_KEY_T:
+            send_scancode_event(BSP_INPUT_SCANCODE_T, pressed);
+            handle_keyboard_text_entry('t', 'T', "t", "T", "þ", "Þ", active_modifiers);
+            break;
+        case WHY2025_KEY_Y:
+            send_scancode_event(BSP_INPUT_SCANCODE_Y, pressed);
+            handle_keyboard_text_entry('y', 'Y', "y", "Y", "ü", "Ü", active_modifiers);
+            break;
+        case WHY2025_KEY_U:
+            send_scancode_event(BSP_INPUT_SCANCODE_U, pressed);
+            handle_keyboard_text_entry('u', 'U', "u", "U", "ú", "Ú", active_modifiers);
+            break;
+        case WHY2025_KEY_I:
+            send_scancode_event(BSP_INPUT_SCANCODE_I, pressed);
+            handle_keyboard_text_entry('i', 'I', "i", "I", "í", "Í", active_modifiers);
+            break;
+        case WHY2025_KEY_O:
+            send_scancode_event(BSP_INPUT_SCANCODE_O, pressed);
+            handle_keyboard_text_entry('o', 'O', "o", "O", "ó", "Ó", active_modifiers);
+            break;
+        case WHY2025_KEY_TAB:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_TAB, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_A:
+            send_scancode_event(BSP_INPUT_SCANCODE_A, pressed);
+            handle_keyboard_text_entry('a', 'A', "a", "A", "á", "Á", active_modifiers);
+            break;
+        case WHY2025_KEY_S:
+            send_scancode_event(BSP_INPUT_SCANCODE_S, pressed);
+            handle_keyboard_text_entry('s', 'S', "s", "S", "ß", "§", active_modifiers);
+            break;
+        case WHY2025_KEY_D:
+            send_scancode_event(BSP_INPUT_SCANCODE_D, pressed);
+            handle_keyboard_text_entry('d', 'D', "d", "D", "ð", "Ð", active_modifiers);
+            break;
+        case WHY2025_KEY_F:
+            send_scancode_event(BSP_INPUT_SCANCODE_F, pressed);
+            handle_keyboard_text_entry('f', 'F', "f", "F", "ë", "Ë", active_modifiers);
+            break;
+        case WHY2025_KEY_G:
+            send_scancode_event(BSP_INPUT_SCANCODE_G, pressed);
+            handle_keyboard_text_entry('g', 'G', "g", "G", "g", "G", active_modifiers);
+            break;
+        case WHY2025_KEY_H:
+            send_scancode_event(BSP_INPUT_SCANCODE_H, pressed);
+            handle_keyboard_text_entry('h', 'H', "h", "H", "h", "H", active_modifiers);
+            break;
+        case WHY2025_KEY_J:
+            send_scancode_event(BSP_INPUT_SCANCODE_J, pressed);
+            handle_keyboard_text_entry('j', 'J', "j", "J", "ï", "Ï", active_modifiers);
+            break;
+        case WHY2025_KEY_K:
+            send_scancode_event(BSP_INPUT_SCANCODE_K, pressed);
+            handle_keyboard_text_entry('k', 'K', "k", "K", "œ", "Œ", active_modifiers);
+            break;
+        case WHY2025_KEY_L:
+            send_scancode_event(BSP_INPUT_SCANCODE_L, pressed);
+            handle_keyboard_text_entry('l', 'L', "l", "L", "ø", "L", active_modifiers);
+            break;
+        case WHY2025_KEY_LEFT_SHIFT:
+            if (pressed) {
+                active_modifiers |= BSP_INPUT_MODIFIER_SHIFT_L;
+            } else {
+                active_modifiers &= ~(BSP_INPUT_MODIFIER_SHIFT_L);
+            }
+            break;
+        case WHY2025_KEY_Z:
+            send_scancode_event(BSP_INPUT_SCANCODE_Z, pressed);
+            handle_keyboard_text_entry('z', 'Z', "z", "Z", "æ", "Æ", active_modifiers);
+            break;
+        case WHY2025_KEY_X:
+            send_scancode_event(BSP_INPUT_SCANCODE_X, pressed);
+            handle_keyboard_text_entry('x', 'X', "x", "X", "·", " ̵", active_modifiers);
+            break;
+        case WHY2025_KEY_C:
+            send_scancode_event(BSP_INPUT_SCANCODE_C, pressed);
+            handle_keyboard_text_entry('c', 'C', "c", "C", "©", "¢", active_modifiers);
+            break;
+        case WHY2025_KEY_V:
+            send_scancode_event(BSP_INPUT_SCANCODE_V, pressed);
+            handle_keyboard_text_entry('v', 'V', "v", "V", "v", "V", active_modifiers);
+            break;
+        case WHY2025_KEY_B:
+            send_scancode_event(BSP_INPUT_SCANCODE_B, pressed);
+            handle_keyboard_text_entry('b', 'B', "b", "B", "b", "B", active_modifiers);
+            break;
+        case WHY2025_KEY_N:
+            send_scancode_event(BSP_INPUT_SCANCODE_N, pressed);
+            handle_keyboard_text_entry('n', 'N', "n", "N", "ñ", "Ñ", active_modifiers);
+            break;
+        case WHY2025_KEY_M:
+            send_scancode_event(BSP_INPUT_SCANCODE_M, pressed);
+            handle_keyboard_text_entry('m', 'M', "m", "M", "µ", "±", active_modifiers);
+            break;
+        case WHY2025_KEY_COMMA:
+            send_scancode_event(BSP_INPUT_SCANCODE_COMMA, pressed);
+            handle_keyboard_text_entry(',', '<', ",", "<", "̧", "̌", active_modifiers);
+            break;
+        case WHY2025_KEY_DOT:
+            send_scancode_event(BSP_INPUT_SCANCODE_DOT, pressed);
+            handle_keyboard_text_entry('.', '>', ".", ">", "̇", "̌", active_modifiers);
+            break;
+        case WHY2025_KEY_CTRL:
+            if (pressed) {
+                active_modifiers |= BSP_INPUT_MODIFIER_CTRL_L;
+            } else {
+                active_modifiers &= ~(BSP_INPUT_MODIFIER_CTRL_L);
+            }
+            break;
+        case WHY2025_KEY_SUPER:
+            if (pressed) {
+                active_modifiers |= BSP_INPUT_MODIFIER_SUPER_L;
+                super_used        = false;
+            } else {
+                active_modifiers &= ~(BSP_INPUT_MODIFIER_SUPER_L);
+                if (!super_used) {
+                    send_navigation_event(BSP_INPUT_NAVIGATION_KEY_SUPER, true, active_modifiers);
+                    send_navigation_event(BSP_INPUT_NAVIGATION_KEY_SUPER, false, active_modifiers);
+                }
+            }
+            break;
+        case WHY2025_KEY_LEFT_ALT:
+            if (pressed) {
+                active_modifiers |= BSP_INPUT_MODIFIER_ALT_L;
+            } else {
+                active_modifiers &= ~(BSP_INPUT_MODIFIER_ALT_L);
+            }
+            break;
+        case WHY2025_KEY_BACKSLASH:
+            send_scancode_event(BSP_INPUT_SCANCODE_BACKSLASH, pressed);
+            handle_keyboard_text_entry('\\', '|', "\\", "|", "̇", "̌", active_modifiers);
+            break;
+        case WHY2025_KEY_SPACE:  // the whole bar (see above); its parts went out as SPACE_L / _M / _R
+            handle_keyboard_text_entry(' ', ' ', " ", " ", " ", " ", active_modifiers);
+            break;
+        case WHY2025_KEY_RIGHT:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_RIGHT, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_DOWN:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_DOWN, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_LEFT:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_LEFT, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_RIGHT_ALT:
+            if (pressed) {
+                active_modifiers |= BSP_INPUT_MODIFIER_ALT_R;
+            } else {
+                active_modifiers &= ~(BSP_INPUT_MODIFIER_ALT_R);
+            }
+            break;
+        case WHY2025_KEY_NUM_MINUS:
+            send_scancode_event(BSP_INPUT_SCANCODE_MINUS, pressed);
+            handle_keyboard_text_entry('-', '_', "-", "_", "¥", "̣", active_modifiers);
+            break;
+        case WHY2025_KEY_GRAVE:
+            send_scancode_event(BSP_INPUT_SCANCODE_GRAVE, pressed);
+            handle_keyboard_text_entry('`', '~', "`", "~", "", "", active_modifiers);
+            break;
+        case WHY2025_KEY_FN:
+            if (pressed) {
+                active_modifiers |= BSP_INPUT_MODIFIER_FUNCTION;
+            } else {
+                active_modifiers &= ~(BSP_INPUT_MODIFIER_FUNCTION);
+            }
+            send_scancode_event(BSP_INPUT_SCANCODE_FN, pressed);
+            break;
+        case WHY2025_KEY_NUM_6:
+            send_scancode_event(BSP_INPUT_SCANCODE_6, pressed);
+            handle_keyboard_text_entry('6', '^', "6", "^", "¼", "̂", active_modifiers);
+            break;
+        case WHY2025_KEY_NUM_5:
+            send_scancode_event(BSP_INPUT_SCANCODE_5, pressed);
+            handle_keyboard_text_entry('5', '%', "5", "%", "€", "¸", active_modifiers);
+            break;
+        case WHY2025_KEY_NUM_4:
+            send_scancode_event(BSP_INPUT_SCANCODE_4, pressed);
+            handle_keyboard_text_entry('4', '$', "4", "$", "¤", "£", active_modifiers);
+            break;
+        case WHY2025_KEY_RIGHT_BRACKET:
+            send_scancode_event(BSP_INPUT_SCANCODE_RIGHTBRACE, pressed);
+            handle_keyboard_text_entry(']', '}', "]", "}", "»", "”", active_modifiers);
+            break;
+        case WHY2025_KEY_LEFT_BRACKET:
+            send_scancode_event(BSP_INPUT_SCANCODE_LEFTBRACE, pressed);
+            handle_keyboard_text_entry('[', '{', "[", "{", "«", "“", active_modifiers);
+            break;
+        case WHY2025_KEY_P:
+            send_scancode_event(BSP_INPUT_SCANCODE_P, pressed);
+            handle_keyboard_text_entry('p', 'P', "p", "P", "ö", "Ö", active_modifiers);
+            break;
+        case WHY2025_KEY_NUM_3:
+            send_scancode_event(BSP_INPUT_SCANCODE_3, pressed);
+            handle_keyboard_text_entry('3', '#', "3", "#", "³", "̄", active_modifiers);
+            break;
+        case WHY2025_KEY_NUM_2:
+            send_scancode_event(BSP_INPUT_SCANCODE_2, pressed);
+            handle_keyboard_text_entry('2', '@', "2", "@", "²", "̋", active_modifiers);
+            break;
+        case WHY2025_KEY_NUM_1:
+            send_scancode_event(BSP_INPUT_SCANCODE_1, pressed);
+            handle_keyboard_text_entry('1', '!', "1", "!", "¡", "¹", active_modifiers);
+            break;
+        case WHY2025_KEY_ENTER:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_RETURN, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_EQUAL:
+            send_scancode_event(BSP_INPUT_SCANCODE_EQUAL, pressed);
+            handle_keyboard_text_entry('=', '+', "=", "+", "", "", active_modifiers);
+            break;
+        case WHY2025_KEY_APOSTROPHE:
+            send_scancode_event(BSP_INPUT_SCANCODE_APOSTROPHE, pressed);
+            handle_keyboard_text_entry('\'', '"', "'", "\"", "́", "̈", active_modifiers);
+            break;
+        case WHY2025_KEY_SEMICOLON:
+            send_scancode_event(BSP_INPUT_SCANCODE_SEMICOLON, pressed);
+            handle_keyboard_text_entry(';', ':', ";", ":", "̨", "̈", active_modifiers);
+            break;
+        case WHY2025_KEY_SLASH:
+            send_scancode_event(BSP_INPUT_SCANCODE_SLASH, pressed);
+            handle_keyboard_text_entry('/', '?', "/", "?", "¿", "¿", active_modifiers);
+            break;
+        case WHY2025_KEY_NUM_0:
+            send_scancode_event(BSP_INPUT_SCANCODE_0, pressed);
+            handle_keyboard_text_entry('0', ')', "0", ")", "’", "̊", active_modifiers);
+            break;
+        case WHY2025_KEY_RIGHT_SHIFT:
+            if (pressed) {
+                active_modifiers |= BSP_INPUT_MODIFIER_SHIFT_R;
+            } else {
+                active_modifiers &= ~(BSP_INPUT_MODIFIER_SHIFT_R);
+            }
+            break;
+        case WHY2025_KEY_UP:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_UP, pressed, active_modifiers);
+            break;
+        case WHY2025_KEY_BACKSPACE:
+            send_navigation_event(BSP_INPUT_NAVIGATION_KEY_BACKSPACE, pressed, active_modifiers);
+            break;
+        default:
+            ESP_LOGW(TAG, "Unmapped key pressed: %u", code);
+    }
+    uint32_t extra = why2025_extra_scancode(key);
+    if (extra != 0) {
+        send_scancode_event((bsp_input_scancode_t)extra, pressed);
+    }
+}
+
+static SemaphoreHandle_t key_lock;
+
+void why2025_input_key(uint8_t code, bool pressed) {
+    if (key_lock) xSemaphoreTake(key_lock, portMAX_DELAY);
+    handle_key(code, pressed);
+    if (key_lock) xSemaphoreGive(key_lock);
+}
+
+// A key that the badge does not have (F7, Home, ...): its scancode, and a navigation event if there is one.
+void why2025_input_extra_key(uint32_t scancode, int navigation_key, bool pressed) {
+    if (key_lock) xSemaphoreTake(key_lock, portMAX_DELAY);
+    send_scancode_event((bsp_input_scancode_t)scancode, pressed);
+    if (navigation_key) send_navigation_event((bsp_input_navigation_key_t)navigation_key, pressed, active_modifiers);
+    if (key_lock) xSemaphoreGive(key_lock);
+}
+
+// Text that the badge's keys do not make (the keypad's * and +): typed on press.
+void why2025_input_text(char ascii) {
+    char utf8[2] = {ascii, 0};
+    if (key_lock) xSemaphoreTake(key_lock, portMAX_DELAY);
+    send_keyboard_event(ascii, utf8, active_modifiers);
+    if (key_lock) xSemaphoreGive(key_lock);
+}
+
 static void tca8418_key_callback(tca8418_handle_t* handle) {
     // Drain the key event FIFO (up to 10 entries deep)
     for (int i = 0; i < 10; i++) {
@@ -253,359 +637,7 @@ static void tca8418_key_callback(tca8418_handle_t* handle) {
             break;
         }
         ESP_LOGI(TAG, "key event %d (%s)", code, pressed ? "down" : "up");
-        // The space bar sits on three switches: 65 left, 66 middle, 67 right (key matrix columns 4, 5, 6 on the
-        // carrier). Each switch is reported on its own as the Tanmatsu's split space bar (SPACE_L / _M / _R
-        // navigation keys: games use the ends as mouse buttons). As text and as the space scancode the bar is one
-        // key: down when the first switch goes down, up when the last goes up.
-        if (code >= 65 && code <= 67) {
-            static const bsp_input_navigation_key_t part[3] = {
-                BSP_INPUT_NAVIGATION_KEY_SPACE_L, BSP_INPUT_NAVIGATION_KEY_SPACE_M, BSP_INPUT_NAVIGATION_KEY_SPACE_R};
-            send_navigation_event(part[code - 65], pressed, active_modifiers);
-            static uint8_t space_switches = 0;
-            bool           was_down       = space_switches != 0;
-            uint8_t        bit            = (uint8_t)(1u << (code - 65));
-            space_switches = pressed ? (space_switches | bit) : (space_switches & ~bit);
-            bool now_down  = space_switches != 0;
-            if (now_down == was_down) {
-                continue;
-            }
-            code    = WHY2025_KEY_SPACE;
-            pressed = now_down;
-        }
-        WHY2025_keys_t key = (WHY2025_keys_t)code;
-
-        // Fn + '-' / Fn + '=': the system volume, in every app (badge_bsp_audio.c). The app does not see
-        // these keys, also not their release.
-        if (key == WHY2025_KEY_NUM_MINUS || key == WHY2025_KEY_EQUAL) {
-            static bool volume_key_down[2];
-            int         up = key == WHY2025_KEY_EQUAL;
-            if (pressed && (active_modifiers & BSP_INPUT_MODIFIER_FUNCTION)) {
-                volume_key_down[up] = true;
-                bsp_audio_why2025_volume_step(up ? 1 : -1);
-                continue;
-            }
-            if (!pressed && volume_key_down[up]) {
-                volume_key_down[up] = false;
-                continue;
-            }
-        }
-
-        // Fn + R: automatic rotation on/off for every app (badge_bsp_rotation.c). The app does not see the key.
-        if (key == WHY2025_KEY_R) {
-            static bool rotation_key_down;
-            if (pressed && (active_modifiers & BSP_INPUT_MODIFIER_FUNCTION)) {
-                rotation_key_down = true;
-                bsp_display_why2025_toggle_auto_rotation();
-                continue;
-            }
-            if (!pressed && rotation_key_down) {
-                rotation_key_down = false;
-                continue;
-            }
-        }
-
-        text_entry_key_pressed = pressed;
-
-        if (key != WHY2025_KEY_SUPER) {
-            super_used = true;
-        }
-
-        switch (key) {
-            case WHY2025_KEY_ESC:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_ESC, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_F1:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F1, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_NUM_9:
-                send_scancode_event(BSP_INPUT_SCANCODE_9, pressed);
-                handle_keyboard_text_entry('9', '(', "9", "(", "‘", "̆", active_modifiers);
-                break;
-            case WHY2025_KEY_NUM_8:
-                send_scancode_event(BSP_INPUT_SCANCODE_8, pressed);
-                handle_keyboard_text_entry('8', '*', "8", "*", "¾", "̨", active_modifiers);
-                break;
-            case WHY2025_KEY_NUM_7:
-                send_scancode_event(BSP_INPUT_SCANCODE_7, pressed);
-                handle_keyboard_text_entry('7', '&', "7", "&", "½", "̛", active_modifiers);
-                break;
-            case WHY2025_KEY_F2:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F2, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_F3:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F3, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_F4:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F4, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_F5:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F5, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_F6:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_F6, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_Q:
-                send_scancode_event(BSP_INPUT_SCANCODE_Q, pressed);
-                handle_keyboard_text_entry('q', 'Q', "q", "Q", "ä", "Ä", active_modifiers);
-                break;
-            case WHY2025_KEY_W:
-                send_scancode_event(BSP_INPUT_SCANCODE_W, pressed);
-                handle_keyboard_text_entry('w', 'W', "w", "W", "å", "Å", active_modifiers);
-                break;
-            case WHY2025_KEY_E:
-                send_scancode_event(BSP_INPUT_SCANCODE_E, pressed);
-                handle_keyboard_text_entry('e', 'E', "e", "E", "é", "É", active_modifiers);
-                break;
-            case WHY2025_KEY_R:
-                send_scancode_event(BSP_INPUT_SCANCODE_R, pressed);
-                handle_keyboard_text_entry('r', 'R', "r", "R", "®", "™", active_modifiers);
-                break;
-            case WHY2025_KEY_T:
-                send_scancode_event(BSP_INPUT_SCANCODE_T, pressed);
-                handle_keyboard_text_entry('t', 'T', "t", "T", "þ", "Þ", active_modifiers);
-                break;
-            case WHY2025_KEY_Y:
-                send_scancode_event(BSP_INPUT_SCANCODE_Y, pressed);
-                handle_keyboard_text_entry('y', 'Y', "y", "Y", "ü", "Ü", active_modifiers);
-                break;
-            case WHY2025_KEY_U:
-                send_scancode_event(BSP_INPUT_SCANCODE_U, pressed);
-                handle_keyboard_text_entry('u', 'U', "u", "U", "ú", "Ú", active_modifiers);
-                break;
-            case WHY2025_KEY_I:
-                send_scancode_event(BSP_INPUT_SCANCODE_I, pressed);
-                handle_keyboard_text_entry('i', 'I', "i", "I", "í", "Í", active_modifiers);
-                break;
-            case WHY2025_KEY_O:
-                send_scancode_event(BSP_INPUT_SCANCODE_O, pressed);
-                handle_keyboard_text_entry('o', 'O', "o", "O", "ó", "Ó", active_modifiers);
-                break;
-            case WHY2025_KEY_TAB:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_TAB, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_A:
-                send_scancode_event(BSP_INPUT_SCANCODE_A, pressed);
-                handle_keyboard_text_entry('a', 'A', "a", "A", "á", "Á", active_modifiers);
-                break;
-            case WHY2025_KEY_S:
-                send_scancode_event(BSP_INPUT_SCANCODE_S, pressed);
-                handle_keyboard_text_entry('s', 'S', "s", "S", "ß", "§", active_modifiers);
-                break;
-            case WHY2025_KEY_D:
-                send_scancode_event(BSP_INPUT_SCANCODE_D, pressed);
-                handle_keyboard_text_entry('d', 'D', "d", "D", "ð", "Ð", active_modifiers);
-                break;
-            case WHY2025_KEY_F:
-                send_scancode_event(BSP_INPUT_SCANCODE_F, pressed);
-                handle_keyboard_text_entry('f', 'F', "f", "F", "ë", "Ë", active_modifiers);
-                break;
-            case WHY2025_KEY_G:
-                send_scancode_event(BSP_INPUT_SCANCODE_G, pressed);
-                handle_keyboard_text_entry('g', 'G', "g", "G", "g", "G", active_modifiers);
-                break;
-            case WHY2025_KEY_H:
-                send_scancode_event(BSP_INPUT_SCANCODE_H, pressed);
-                handle_keyboard_text_entry('h', 'H', "h", "H", "h", "H", active_modifiers);
-                break;
-            case WHY2025_KEY_J:
-                send_scancode_event(BSP_INPUT_SCANCODE_J, pressed);
-                handle_keyboard_text_entry('j', 'J', "j", "J", "ï", "Ï", active_modifiers);
-                break;
-            case WHY2025_KEY_K:
-                send_scancode_event(BSP_INPUT_SCANCODE_K, pressed);
-                handle_keyboard_text_entry('k', 'K', "k", "K", "œ", "Œ", active_modifiers);
-                break;
-            case WHY2025_KEY_L:
-                send_scancode_event(BSP_INPUT_SCANCODE_L, pressed);
-                handle_keyboard_text_entry('l', 'L', "l", "L", "ø", "L", active_modifiers);
-                break;
-            case WHY2025_KEY_LEFT_SHIFT:
-                if (pressed) {
-                    active_modifiers |= BSP_INPUT_MODIFIER_SHIFT_L;
-                } else {
-                    active_modifiers &= ~(BSP_INPUT_MODIFIER_SHIFT_L);
-                }
-                break;
-            case WHY2025_KEY_Z:
-                send_scancode_event(BSP_INPUT_SCANCODE_Z, pressed);
-                handle_keyboard_text_entry('z', 'Z', "z", "Z", "æ", "Æ", active_modifiers);
-                break;
-            case WHY2025_KEY_X:
-                send_scancode_event(BSP_INPUT_SCANCODE_X, pressed);
-                handle_keyboard_text_entry('x', 'X', "x", "X", "·", " ̵", active_modifiers);
-                break;
-            case WHY2025_KEY_C:
-                send_scancode_event(BSP_INPUT_SCANCODE_C, pressed);
-                handle_keyboard_text_entry('c', 'C', "c", "C", "©", "¢", active_modifiers);
-                break;
-            case WHY2025_KEY_V:
-                send_scancode_event(BSP_INPUT_SCANCODE_V, pressed);
-                handle_keyboard_text_entry('v', 'V', "v", "V", "v", "V", active_modifiers);
-                break;
-            case WHY2025_KEY_B:
-                send_scancode_event(BSP_INPUT_SCANCODE_B, pressed);
-                handle_keyboard_text_entry('b', 'B', "b", "B", "b", "B", active_modifiers);
-                break;
-            case WHY2025_KEY_N:
-                send_scancode_event(BSP_INPUT_SCANCODE_N, pressed);
-                handle_keyboard_text_entry('n', 'N', "n", "N", "ñ", "Ñ", active_modifiers);
-                break;
-            case WHY2025_KEY_M:
-                send_scancode_event(BSP_INPUT_SCANCODE_M, pressed);
-                handle_keyboard_text_entry('m', 'M', "m", "M", "µ", "±", active_modifiers);
-                break;
-            case WHY2025_KEY_COMMA:
-                send_scancode_event(BSP_INPUT_SCANCODE_COMMA, pressed);
-                handle_keyboard_text_entry(',', '<', ",", "<", "̧", "̌", active_modifiers);
-                break;
-            case WHY2025_KEY_DOT:
-                send_scancode_event(BSP_INPUT_SCANCODE_DOT, pressed);
-                handle_keyboard_text_entry('.', '>', ".", ">", "̇", "̌", active_modifiers);
-                break;
-            case WHY2025_KEY_CTRL:
-                if (pressed) {
-                    active_modifiers |= BSP_INPUT_MODIFIER_CTRL_L;
-                } else {
-                    active_modifiers &= ~(BSP_INPUT_MODIFIER_CTRL_L);
-                }
-                break;
-            case WHY2025_KEY_SUPER:
-                if (pressed) {
-                    active_modifiers |= BSP_INPUT_MODIFIER_SUPER_L;
-                    super_used        = false;
-                } else {
-                    active_modifiers &= ~(BSP_INPUT_MODIFIER_SUPER_L);
-                    if (!super_used) {
-                        send_navigation_event(BSP_INPUT_NAVIGATION_KEY_SUPER, true, active_modifiers);
-                        send_navigation_event(BSP_INPUT_NAVIGATION_KEY_SUPER, false, active_modifiers);
-                    }
-                }
-                break;
-            case WHY2025_KEY_LEFT_ALT:
-                if (pressed) {
-                    active_modifiers |= BSP_INPUT_MODIFIER_ALT_L;
-                } else {
-                    active_modifiers &= ~(BSP_INPUT_MODIFIER_ALT_L);
-                }
-                break;
-            case WHY2025_KEY_BACKSLASH:
-                send_scancode_event(BSP_INPUT_SCANCODE_BACKSLASH, pressed);
-                handle_keyboard_text_entry('\\', '|', "\\", "|", "̇", "̌", active_modifiers);
-                break;
-            case WHY2025_KEY_SPACE:  // the whole bar (see above); its parts went out as SPACE_L / _M / _R
-                handle_keyboard_text_entry(' ', ' ', " ", " ", " ", " ", active_modifiers);
-                break;
-            case WHY2025_KEY_RIGHT:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_RIGHT, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_DOWN:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_DOWN, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_LEFT:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_LEFT, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_RIGHT_ALT:
-                if (pressed) {
-                    active_modifiers |= BSP_INPUT_MODIFIER_ALT_R;
-                } else {
-                    active_modifiers &= ~(BSP_INPUT_MODIFIER_ALT_R);
-                }
-                break;
-            case WHY2025_KEY_NUM_MINUS:
-                send_scancode_event(BSP_INPUT_SCANCODE_MINUS, pressed);
-                handle_keyboard_text_entry('-', '_', "-", "_", "¥", "̣", active_modifiers);
-                break;
-            case WHY2025_KEY_GRAVE:
-                send_scancode_event(BSP_INPUT_SCANCODE_GRAVE, pressed);
-                handle_keyboard_text_entry('`', '~', "`", "~", "", "", active_modifiers);
-                break;
-            case WHY2025_KEY_FN:
-                if (pressed) {
-                    active_modifiers |= BSP_INPUT_MODIFIER_FUNCTION;
-                } else {
-                    active_modifiers &= ~(BSP_INPUT_MODIFIER_FUNCTION);
-                }
-                send_scancode_event(BSP_INPUT_SCANCODE_FN, pressed);
-                break;
-            case WHY2025_KEY_NUM_6:
-                send_scancode_event(BSP_INPUT_SCANCODE_6, pressed);
-                handle_keyboard_text_entry('6', '^', "6", "^", "¼", "̂", active_modifiers);
-                break;
-            case WHY2025_KEY_NUM_5:
-                send_scancode_event(BSP_INPUT_SCANCODE_5, pressed);
-                handle_keyboard_text_entry('5', '%', "5", "%", "€", "¸", active_modifiers);
-                break;
-            case WHY2025_KEY_NUM_4:
-                send_scancode_event(BSP_INPUT_SCANCODE_4, pressed);
-                handle_keyboard_text_entry('4', '$', "4", "$", "¤", "£", active_modifiers);
-                break;
-            case WHY2025_KEY_RIGHT_BRACKET:
-                send_scancode_event(BSP_INPUT_SCANCODE_RIGHTBRACE, pressed);
-                handle_keyboard_text_entry(']', '}', "]", "}", "»", "”", active_modifiers);
-                break;
-            case WHY2025_KEY_LEFT_BRACKET:
-                send_scancode_event(BSP_INPUT_SCANCODE_LEFTBRACE, pressed);
-                handle_keyboard_text_entry('[', '{', "[", "{", "«", "“", active_modifiers);
-                break;
-            case WHY2025_KEY_P:
-                send_scancode_event(BSP_INPUT_SCANCODE_P, pressed);
-                handle_keyboard_text_entry('p', 'P', "p", "P", "ö", "Ö", active_modifiers);
-                break;
-            case WHY2025_KEY_NUM_3:
-                send_scancode_event(BSP_INPUT_SCANCODE_3, pressed);
-                handle_keyboard_text_entry('3', '#', "3", "#", "³", "̄", active_modifiers);
-                break;
-            case WHY2025_KEY_NUM_2:
-                send_scancode_event(BSP_INPUT_SCANCODE_2, pressed);
-                handle_keyboard_text_entry('2', '@', "2", "@", "²", "̋", active_modifiers);
-                break;
-            case WHY2025_KEY_NUM_1:
-                send_scancode_event(BSP_INPUT_SCANCODE_1, pressed);
-                handle_keyboard_text_entry('1', '!', "1", "!", "¡", "¹", active_modifiers);
-                break;
-            case WHY2025_KEY_ENTER:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_RETURN, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_EQUAL:
-                send_scancode_event(BSP_INPUT_SCANCODE_EQUAL, pressed);
-                handle_keyboard_text_entry('=', '+', "=", "+", "", "", active_modifiers);
-                break;
-            case WHY2025_KEY_APOSTROPHE:
-                send_scancode_event(BSP_INPUT_SCANCODE_APOSTROPHE, pressed);
-                handle_keyboard_text_entry('\'', '"', "'", "\"", "́", "̈", active_modifiers);
-                break;
-            case WHY2025_KEY_SEMICOLON:
-                send_scancode_event(BSP_INPUT_SCANCODE_SEMICOLON, pressed);
-                handle_keyboard_text_entry(';', ':', ";", ":", "̨", "̈", active_modifiers);
-                break;
-            case WHY2025_KEY_SLASH:
-                send_scancode_event(BSP_INPUT_SCANCODE_SLASH, pressed);
-                handle_keyboard_text_entry('/', '?', "/", "?", "¿", "¿", active_modifiers);
-                break;
-            case WHY2025_KEY_NUM_0:
-                send_scancode_event(BSP_INPUT_SCANCODE_0, pressed);
-                handle_keyboard_text_entry('0', ')', "0", ")", "’", "̊", active_modifiers);
-                break;
-            case WHY2025_KEY_RIGHT_SHIFT:
-                if (pressed) {
-                    active_modifiers |= BSP_INPUT_MODIFIER_SHIFT_R;
-                } else {
-                    active_modifiers &= ~(BSP_INPUT_MODIFIER_SHIFT_R);
-                }
-                break;
-            case WHY2025_KEY_UP:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_UP, pressed, active_modifiers);
-                break;
-            case WHY2025_KEY_BACKSPACE:
-                send_navigation_event(BSP_INPUT_NAVIGATION_KEY_BACKSPACE, pressed, active_modifiers);
-                break;
-            default:
-                ESP_LOGW(TAG, "Unmapped key pressed: %u", code);
-        }
-        uint32_t extra = why2025_extra_scancode(key);
-        if (extra != 0) {
-            send_scancode_event((bsp_input_scancode_t)extra, pressed);
-        }
+        why2025_input_key(code, pressed);
     }
 }
 
@@ -684,9 +716,17 @@ esp_err_t bsp_input_initialize(void) {
         event_queue = xQueueCreate(32, sizeof(bsp_input_event_t));
         ESP_RETURN_ON_FALSE(event_queue, ESP_ERR_NO_MEM, TAG, "Failed to create input event queue");
     }
+    if (key_lock == NULL) {
+        key_lock = xSemaphoreCreateMutex();
+        ESP_RETURN_ON_FALSE(key_lock, ESP_ERR_NO_MEM, TAG, "Failed to create key lock");
+    }
 
     bsp_i2c_primary_bus_get_handle(&i2c_handle);
-    return why_keyboard_reset_and_init();
+    ESP_RETURN_ON_ERROR(why_keyboard_reset_and_init(), TAG, "keyboard");
+    // A USB keyboard on the bottom USB-C port types like the badge's own keys. Not fatal without it.
+    esp_err_t res = why2025_usb_keyboard_start();
+    if (res != ESP_OK) ESP_LOGW(TAG, "USB keyboard: %s", esp_err_to_name(res));
+    return ESP_OK;
 }
 
 esp_err_t bsp_input_get_queue(QueueHandle_t* out_queue) {
