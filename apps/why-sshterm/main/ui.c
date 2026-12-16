@@ -45,6 +45,8 @@ static bool repeat_armed(void) {
     return d > -40000 && d < 40000;
 }
 
+void (*ui_idle)(void);
+
 bool ui_get_key(ukey_t* k, uint32_t timeout_ms) {
     int64_t deadline = esp_timer_get_time() + (int64_t)timeout_ms * 1000;
     for (;;) {
@@ -65,6 +67,10 @@ bool ui_get_key(ukey_t* k, uint32_t timeout_ms) {
             if (repeat_armed() && next_repeat - now < wait) wait = next_repeat - now;
             if (wait < 0) wait = 0;
             TickType_t ticks = wait > 0 ? pdMS_TO_TICKS(wait / 1000) + 1 : 0;
+            if (ui_idle) {  // background work (open sessions) at least every 50 ms while waiting
+                ui_idle();
+                if (ticks > pdMS_TO_TICKS(50)) ticks = pdMS_TO_TICKS(50);
+            }
             if (!queue || xQueueReceive(queue, &e, ticks) != pdTRUE) {
                 if (esp_timer_get_time() >= deadline && !(repeat_armed() && esp_timer_get_time() >= next_repeat))
                     return false;

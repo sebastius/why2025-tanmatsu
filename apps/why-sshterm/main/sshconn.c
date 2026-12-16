@@ -1,12 +1,19 @@
 // SSH connections with libssh: host key check, authentication, terminal session, key management.
 #include "sshconn.h"
+#include <arpa/inet.h>
 #include <libssh/libssh.h>
+#include <libssh/server.h>  // ssh_send_keepalive (works for clients too: keepalive@openssh.com)
+#include <netdb.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <sys/select.h>
+#include <sys/socket.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include "esp_log.h"
-static const char* TAG = "ssh";
+static const char* TAG __attribute__((unused)) = "ssh";
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -15,6 +22,9 @@ static const char* TAG = "ssh";
 #include "net.h"
 #include "term.h"
 #include "tsnet.h"
+#include "wgnet.h"
+#include "session.h"
+#include "wol.h"
 #include "ui.h"
 
 void ssh_global_init(void) { ssh_init(); }
@@ -23,6 +33,24 @@ static void wipe(void* p, size_t n) {
     volatile uint8_t* v = p;
     while (n--) *v++ = 0;
 }
+
+// What was asked when connecting (per hop: 0 = the host, 1 = its jump host...), kept for reconnects of a session.
+#define MAX_JUMPS 3
+typedef struct {
+    ssh_key key[MAX_JUMPS + 1];
+    char    pass[MAX_JUMPS + 1][128];
+    char    user[MAX_JUMPS + 1][NAME_LEN];
+} creds_t;
+
+static void creds_wipe(creds_t* c) {
+    for (int i = 0; i <= MAX_JUMPS; i++) {
+        if (c->key[i]) ssh_key_free(c->key[i]);
+        c->key[i] = NULL;
+    }
+    wipe(c->pass, sizeof(c->pass));
+}
+
+static char route_text[48];  // how the last connection went: "Tailscale", "WireGuard", "via <jump host>", ""
 
 static void host_label(const host_t* h, char* out, size_t len) {
     if (h->port != 22) snprintf(out, len, "%s@%s:%d", h->user, h->host, h->port);
@@ -79,7 +107,12 @@ static bool verify_host(ssh_session s, const host_t* h) {
     return ok;
 }
 
-static bool auth_with_key(ssh_session s, const host_t* h, bool* tried) {
+static bool auth_with_key(ssh_session s, const host_t* h, bool* tried, creds_t* c, int depth) {
+    if (c && c->key[depth]) {
+        *tried = true;
+        ui_busy("Connecting", "Authenticating with key...");
+        if (ssh_userauth_publickey(s, NULL, c->key[depth]) == SSH_AUTH_SUCCESS) return true;
+    }
     if (!h->key[0] || !key_exists(h->key)) return false;
     char path[128];
     key_path(h->key, path, sizeof(path), false);
@@ -104,13 +137,19 @@ static bool auth_with_key(ssh_session s, const host_t* h, bool* tried) {
     *tried = true;
     ui_busy("Connecting", "Authenticating with key...");
     int rc = ssh_userauth_publickey(s, NULL, priv);
-    ssh_key_free(priv);
+    if (rc == SSH_AUTH_SUCCESS && c && !c->key[depth]) c->key[depth] = priv;  // for reconnects
+    else ssh_key_free(priv);
     return rc == SSH_AUTH_SUCCESS;
 }
 
-static bool auth_with_password(ssh_session s, const host_t* h, int methods) {
+static bool auth_with_password(ssh_session s, const host_t* h, int methods, creds_t* c, int depth) {
     char label[128];
     host_label(h, label, sizeof(label));
+    if ((methods & SSH_AUTH_METHOD_PASSWORD) && c && c->pass[depth][0]) {
+        ui_busy("Connecting", "Authenticating...");
+        if (ssh_userauth_password(s, NULL, c->pass[depth]) == SSH_AUTH_SUCCESS) return true;
+        wipe(c->pass[depth], sizeof(c->pass[depth]));
+    }
     if (methods & SSH_AUTH_METHOD_PASSWORD) {
         for (int attempt = 0; attempt < 3; attempt++) {
             char pass[128] = "";
@@ -119,6 +158,7 @@ static bool auth_with_password(ssh_session s, const host_t* h, int methods) {
             if (!ui_input("Password", prompt, pass, sizeof(pass), true)) return false;
             ui_busy("Connecting", "Authenticating...");
             int rc = ssh_userauth_password(s, NULL, pass);
+            if (rc == SSH_AUTH_SUCCESS && c) strlcpy(c->pass[depth], pass, sizeof(c->pass[depth]));
             wipe(pass, sizeof(pass));
             if (rc == SSH_AUTH_SUCCESS) return true;
             if (rc == SSH_AUTH_ERROR) return false;
@@ -152,11 +192,22 @@ static bool auth_with_password(ssh_session s, const host_t* h, int methods) {
 }
 
 // Connect, check the host key and log in. NULL (after telling the user) on failure.
+static int jump_connect(const host_t* h, const char* label, int depth, char* err, size_t err_len, creds_t* c);
+
+static ssh_session open_session_at(const host_t* hin, bool prefer_password, int depth, creds_t* c);
 static ssh_session open_session(const host_t* hin, bool prefer_password) {
+    return open_session_at(hin, prefer_password, 0, NULL);
+}
+
+// depth: how many jump hosts lie before this one (a chain of jump hosts is followed up to MAX_JUMPS).
+static ssh_session open_session_at(const host_t* hin, bool prefer_password, int depth, creds_t* c) {
     host_t h = *hin;
+    if (!h.user[0] && c && c->user[depth][0]) strlcpy(h.user, c->user[depth], sizeof(h.user));
     if (!h.user[0]) {
         if (!ui_input("User name", "Log in as:", h.user, sizeof(h.user), false) || !h.user[0]) return NULL;
+        if (c) strlcpy(c->user[depth], h.user, sizeof(c->user[depth]));
     }
+    if (depth == 0) route_text[0] = 0;
     char label[160];
     host_label(&h, label, sizeof(label));
     if (!net_is_connected()) {
@@ -166,49 +217,110 @@ static ssh_session open_session(const host_t* hin, bool prefer_password) {
             return NULL;
         }
     }
-    char text[256];
-    // Route: over the tailnet when the host is on it (or the host says so), else directly.
-    uint32_t ts_ip = 0;
-    if (h.via != HOST_VIA_DIRECT && settings.tailscale) {
-        if (tsnet_state() != TS_CONNECTED) {
-            ui_busy("Connecting", "Waiting for Tailscale...");
-            for (int i = 0; i < 300 && tsnet_state() != TS_CONNECTED; i++) {
-                if (tsnet_state() == TS_NEEDS_LOGIN || tsnet_state() == TS_ERROR) break;
-                if (h.via == HOST_VIA_AUTO && i >= 100) break;  // 10 s, then try directly
-                vTaskDelay(pdMS_TO_TICKS(100));
-            }
-        }
-        ts_ip = tsnet_lookup(h.host);
-        // Peers arrive a moment after connecting: give a host that must go over the tailnet a few seconds.
-        for (int i = 0; !ts_ip && h.via == HOST_VIA_TAILSCALE && tsnet_state() == TS_CONNECTED && i < 50; i++) {
-            vTaskDelay(pdMS_TO_TICKS(100));
-            ts_ip = tsnet_lookup(h.host);
-        }
-    }
-    if (h.via == HOST_VIA_TAILSCALE && !ts_ip) {
-        if (!settings.tailscale)
-            snprintf(text, sizeof(text), "%s is set to go over Tailscale, but Tailscale is off (Settings).", label);
-        else if (tsnet_state() != TS_CONNECTED)
-            snprintf(text, sizeof(text), "Tailscale is not connected: %s.", tsnet_state_text());
-        else
-            snprintf(text, sizeof(text), "'%s' is not a device on your tailnet.", h.host);
-        ui_message("Tailscale", text);
-        return NULL;
-    }
+    char text[256] = "";
     int fd = -1;
-    if (ts_ip) {
-        char ip[16];
-        tsnet_ip_str(ts_ip, ip);
-        snprintf(text, sizeof(text), "Connecting to %s over Tailscale (%s)...", label, ip);
-        ui_busy("Connecting", text);
-        fd = tsnet_connect(ts_ip, h.port, 15000, text, sizeof(text));
+    if (h.jump[0]) {
+        // Through the jump host: it opens the TCP connection to the host (and resolves its name).
+        fd = jump_connect(&h, label, depth, text, sizeof(text), c);
+        if (fd >= 0 && depth == 0) snprintf(route_text, sizeof(route_text), "via %s", h.jump);
         if (fd < 0) {
-            ui_message("Connection failed", text);
+            if (text[0]) ui_message("Jump host", text);
             return NULL;
         }
     } else {
-        snprintf(text, sizeof(text), "Connecting to %s...", label);
-        ui_busy("Connecting", text);
+        // Route: over the tailnet when the host is on it (or the host says so), else directly.
+        uint32_t ts_ip = 0;
+        if ((h.via == HOST_VIA_AUTO || h.via == HOST_VIA_TAILSCALE) && settings.tailscale) {
+            if (tsnet_state() != TS_CONNECTED) {
+                ui_busy("Connecting", "Waiting for Tailscale...");
+                for (int i = 0; i < 300 && tsnet_state() != TS_CONNECTED; i++) {
+                    if (tsnet_state() == TS_NEEDS_LOGIN || tsnet_state() == TS_ERROR) break;
+                    if (h.via == HOST_VIA_AUTO && i >= 100) break;  // 10 s, then try directly
+                    vTaskDelay(pdMS_TO_TICKS(100));
+                }
+            }
+            ts_ip = tsnet_lookup(h.host);
+            // Peers arrive a moment after connecting: give a host that must go over the tailnet a few seconds.
+            for (int i = 0; !ts_ip && h.via == HOST_VIA_TAILSCALE && tsnet_state() == TS_CONNECTED && i < 50; i++) {
+                vTaskDelay(pdMS_TO_TICKS(100));
+                ts_ip = tsnet_lookup(h.host);
+            }
+        }
+        if (h.via == HOST_VIA_TAILSCALE && !ts_ip) {
+            if (!settings.tailscale)
+                snprintf(text, sizeof(text), "%s is set to go over Tailscale, but Tailscale is off (Settings).", label);
+            else if (tsnet_state() != TS_CONNECTED)
+                snprintf(text, sizeof(text), "Tailscale is not connected: %s.", tsnet_state_text());
+            else
+                snprintf(text, sizeof(text), "'%s' is not a device on your tailnet.", h.host);
+            ui_message("Tailscale", text);
+            return NULL;
+        }
+        // WireGuard: when the host's address lies in the tunnel's AllowedIPs (auto: not counting 0.0.0.0/0), or always.
+        uint32_t wg_ip = 0;
+        if (!ts_ip && (h.via == HOST_VIA_AUTO || h.via == HOST_VIA_WIREGUARD) && settings.wireguard) {
+            uint32_t       ip = 0;
+            struct in_addr a;
+            if (inet_aton(h.host, &a)) {
+                ip = ntohl(a.s_addr);
+            } else {
+                struct addrinfo hints = {.ai_family = AF_INET, .ai_socktype = SOCK_STREAM}, *res = NULL;
+                if (getaddrinfo(h.host, NULL, &hints, &res) == 0 && res) {
+                    ip = ntohl(((struct sockaddr_in*)res->ai_addr)->sin_addr.s_addr);
+                    freeaddrinfo(res);
+                }
+            }
+            if (ip && wgnet_routes(ip, h.via == HOST_VIA_WIREGUARD)) wg_ip = ip;
+            if (h.via == HOST_VIA_WIREGUARD && !wg_ip) {
+                snprintf(text, sizeof(text),
+                         ip ? "%s is set to go over WireGuard, but its address is not in the tunnel's AllowedIPs."
+                            : "%s is set to go over WireGuard, but its address was not found.",
+                         label);
+                ui_message("WireGuard", text);
+                return NULL;
+            }
+            if (wg_ip && wgnet_state() != WG_CONNECTED) {
+                ui_busy("Connecting", "Waiting for the WireGuard handshake...");
+                for (int i = 0; i < 100 && wgnet_state() != WG_CONNECTED; i++) {
+                    if (wgnet_state() == WG_ERROR || wgnet_state() == WG_UNSET || wgnet_state() == WG_OFF) break;
+                    vTaskDelay(pdMS_TO_TICKS(100));
+                }
+            }
+        }
+        if (h.via == HOST_VIA_WIREGUARD && !settings.wireguard) {
+            snprintf(text, sizeof(text), "%s is set to go over WireGuard, but WireGuard is off (Settings).", label);
+            ui_message("WireGuard", text);
+            return NULL;
+        }
+        if (wg_ip) {
+            struct in_addr a = {.s_addr = htonl(wg_ip)};
+            char           ip[16];
+            inet_ntoa_r(a, ip, sizeof(ip));
+            snprintf(text, sizeof(text), "Connecting to %s over WireGuard (%s)...", label, ip);
+            ui_busy("Connecting", text);
+            if (depth == 0) strlcpy(route_text, "WireGuard", sizeof(route_text));
+            fd = wgnet_connect(wg_ip, h.port, 15000, text, sizeof(text));
+            if (fd < 0) {
+                ui_message("Connection failed", text);
+                return NULL;
+            }
+        } else if (ts_ip) {
+            char ip[16];
+            tsnet_ip_str(ts_ip, ip);
+            snprintf(text, sizeof(text), "Connecting to %s over Tailscale (%s)...", label, ip);
+            ui_busy("Connecting", text);
+            if (depth == 0) strlcpy(route_text, "Tailscale", sizeof(route_text));
+            fd = tsnet_connect(ts_ip, h.port, 15000, text, sizeof(text));
+            if (fd < 0) {
+                ui_message("Connection failed", text);
+                return NULL;
+            }
+        } else {
+            if (h.mac[0] && h.wol_wait > 0) wol_wake(&h);  // asleep? wake it and wait until it answers
+            snprintf(text, sizeof(text), "Connecting to %s...", label);
+            ui_busy("Connecting", text);
+        }
+
     }
 
     ssh_session s = ssh_new();
@@ -235,6 +347,15 @@ static ssh_session open_session(const host_t* hin, bool prefer_password) {
         ui_message("Connection failed", text);
         return NULL;
     }
+    // TCP keepalives notice a connection that died silently (the SSH keepalives keep NAT mappings open).
+    int sfd = ssh_get_fd(s);
+    if (sfd >= 0 && settings.keepalive > 0) {
+        int on = 1, idle = settings.keepalive * 2, intvl = 10, cnt = 3;
+        setsockopt(sfd, SOL_SOCKET, SO_KEEPALIVE, &on, sizeof(on));
+        setsockopt(sfd, IPPROTO_TCP, TCP_KEEPIDLE, &idle, sizeof(idle));
+        setsockopt(sfd, IPPROTO_TCP, TCP_KEEPINTVL, &intvl, sizeof(intvl));
+        setsockopt(sfd, IPPROTO_TCP, TCP_KEEPCNT, &cnt, sizeof(cnt));
+    }
     if (!verify_host(s, &h)) {
         ssh_disconnect(s);
         ssh_free(s);
@@ -246,12 +367,12 @@ static ssh_session open_session(const host_t* hin, bool prefer_password) {
     int  methods = ssh_userauth_list(s, NULL);
     bool tried   = false;
     bool ok      = false;
-    if (!prefer_password && (methods & SSH_AUTH_METHOD_PUBLICKEY)) ok = auth_with_key(s, &h, &tried);
+    if (!prefer_password && (methods & SSH_AUTH_METHOD_PUBLICKEY)) ok = auth_with_key(s, &h, &tried, c, depth);
     if (!ok && (methods & (SSH_AUTH_METHOD_PASSWORD | SSH_AUTH_METHOD_INTERACTIVE))) {
         if (tried) ui_message("Key not accepted", "The server did not accept the key. Trying password login.");
-        ok = auth_with_password(s, &h, methods);
+        ok = auth_with_password(s, &h, methods, c, depth);
     }
-    if (!ok && prefer_password && (methods & SSH_AUTH_METHOD_PUBLICKEY)) ok = auth_with_key(s, &h, &tried);
+    if (!ok && prefer_password && (methods & SSH_AUTH_METHOD_PUBLICKEY)) ok = auth_with_key(s, &h, &tried, c, depth);
     if (!ok) {
         snprintf(text, sizeof(text), "Login to %s failed.%s", label,
                  !(methods & (SSH_AUTH_METHOD_PASSWORD | SSH_AUTH_METHOD_INTERACTIVE | SSH_AUTH_METHOD_PUBLICKEY))
@@ -265,152 +386,146 @@ static ssh_session open_session(const host_t* hin, bool prefer_password) {
     return s;
 }
 
-// ---- Terminal session ----
+// ---- Jump host ----
 
 typedef struct {
+    ssh_session s;   // the jump host
+    ssh_channel ch;  // direct-tcpip channel to the target
+    int         fd;  // our end of the local socket pair; the target's session has the other end
+} jump_t;
+
+// Two connected TCP sockets over the loopback interface (there is no socketpair() here).
+static bool loop_pair(int sv[2]) {
+    int l = socket(AF_INET, SOCK_STREAM, 0);
+    if (l < 0) return false;
+    struct sockaddr_in a   = {.sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+    socklen_t          len = sizeof(a);
+    sv[0] = sv[1] = -1;
+    if (bind(l, (struct sockaddr*)&a, sizeof(a)) == 0 && listen(l, 1) == 0 &&
+        getsockname(l, (struct sockaddr*)&a, &len) == 0) {
+        sv[0] = socket(AF_INET, SOCK_STREAM, 0);
+        if (sv[0] >= 0 && connect(sv[0], (struct sockaddr*)&a, sizeof(a)) == 0) sv[1] = accept(l, NULL, NULL);
+    }
+    close(l);
+    if (sv[1] < 0) {
+        if (sv[0] >= 0) close(sv[0]);
+        return false;
+    }
+    int one = 1;
+    setsockopt(sv[0], IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+    setsockopt(sv[1], IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+    return true;
+}
+
+// Copies between the local socket and the channel until either side closes, then closes the jump session.
+static void jump_task(void* arg) {
+    jump_t* j    = arg;
+    int     sfd  = ssh_get_fd(j->s);
+    char*   buf  = malloc(4096);
+    bool    done = !buf;
+    while (!done) {
+        fd_set r;
+        FD_ZERO(&r);
+        FD_SET(j->fd, &r);
+        FD_SET(sfd, &r);
+        struct timeval tv = {1, 0};
+        select((j->fd > sfd ? j->fd : sfd) + 1, &r, NULL, NULL, &tv);
+        // From the jump host (also data libssh has buffered already): to the target's session.
+        for (;;) {
+            int n = ssh_channel_read_nonblocking(j->ch, buf, 4096, 0);
+            if (n < 0) {
+                done = true;
+                break;
+            }
+            if (n == 0) break;
+            for (int off = 0; off < n;) {
+                int w = send(j->fd, buf + off, n - off, 0);
+                if (w <= 0) {
+                    done = true;
+                    break;
+                }
+                off += w;
+            }
+        }
+        if (ssh_channel_is_eof(j->ch) || ssh_channel_is_closed(j->ch)) done = true;
+        // From the target's session: to the jump host.
+        if (!done && FD_ISSET(j->fd, &r)) {
+            int n = recv(j->fd, buf, 4096, 0);
+            if (n <= 0 || ssh_channel_write(j->ch, buf, n) != n) done = true;
+        }
+    }
+    free(buf);
+    close(j->fd);  // the target's session sees the end of its connection
+    if (!ssh_channel_is_closed(j->ch)) {
+        ssh_channel_send_eof(j->ch);
+        ssh_channel_close(j->ch);
+    }
+    ssh_channel_free(j->ch);
+    ssh_disconnect(j->s);
+    ssh_free(j->s);
+    free(j);
+    vTaskDelete(NULL);
+}
+
+// Log in to h's jump host and open a TCP connection from there to h; returns our end of it, or -1 (err set,
+// or "" when the user was already told).
+static int jump_connect(const host_t* h, const char* label, int depth, char* err, size_t err_len, creds_t* c) {
+    err[0]           = 0;
+    const host_t* jh = host_find(h->jump);
+    if (!jh) {
+        snprintf(err, err_len, "The jump host '%s' of %s is not in the address book.", h->jump, label);
+        return -1;
+    }
+    if (depth >= MAX_JUMPS || !strcmp(jh->name, h->name)) {
+        snprintf(err, err_len, "Too many jump hosts in a row (or a loop) before %s.", label);
+        return -1;
+    }
+    ssh_session js = open_session_at(jh, false, depth + 1, c);
+    if (!js) return -1;
+    char text[256];
+    snprintf(text, sizeof(text), "Connecting to %s via %s...", label, jh->name);
+    ui_busy("Connecting", text);
+    ssh_channel ch = ssh_channel_new(js);
+    if (!ch || ssh_channel_open_forward(ch, h->host, h->port, "127.0.0.1", 22) != SSH_OK) {
+        snprintf(err, err_len, "%s could not connect to %s:%d:\n%s", jh->name, h->host, h->port, ssh_get_error(js));
+        if (ch) ssh_channel_free(ch);
+        ssh_disconnect(js);
+        ssh_free(js);
+        return -1;
+    }
+    int     sv[2];
+    jump_t* j = malloc(sizeof(jump_t));
+    if (!j || !loop_pair(sv)) {
+        snprintf(err, err_len, "No local connection for the jump host (out of sockets or memory).");
+        free(j);
+        ssh_channel_free(ch);
+        ssh_disconnect(js);
+        ssh_free(js);
+        return -1;
+    }
+    *j = (jump_t){js, ch, sv[1]};
+    if (xTaskCreatePinnedToCore(jump_task, "sshjump", 16384, j, 5, NULL, tskNO_AFFINITY) != pdPASS) {
+        snprintf(err, err_len, "Out of memory for the jump host connection.");
+        close(sv[0]);
+        close(sv[1]);
+        ssh_channel_free(ch);
+        ssh_disconnect(js);
+        ssh_free(js);
+        free(j);
+        return -1;
+    }
+    return sv[0];
+}
+
+// ---- SSH sessions (session.h) ----
+
+typedef struct {
+    ssh_session s;
     ssh_channel ch;
-    char        buf[2048];
-    size_t      len;
-} out_ctx_t;
-
-static void out_flush(out_ctx_t* o) {
-    if (o->len && o->ch) {
-        int w = ssh_channel_write(o->ch, o->buf, o->len);
-        if (w < 0) ESP_LOGW(TAG, "write failed: %d", w);
-    }
-    o->len = 0;
-}
-
-static void term_out(const char* d, size_t n, void* u) {
-    out_ctx_t* o = u;
-    while (n) {
-        size_t c = sizeof(o->buf) - o->len;
-        if (c > n) c = n;
-        memcpy(o->buf + o->len, d, c);
-        o->len += c;
-        d += c;
-        n -= c;
-        if (o->len == sizeof(o->buf)) out_flush(o);
-    }
-}
-
-#define STATUS_H 18
-
-static void geometry(const font_t* f, int* cols, int* rows, int* x0, int* y0) {
-    int h = GFX_H - (settings.status_bar ? STATUS_H : 0);
-    *cols = GFX_W / f->w;
-    *rows = h / f->h;
-    *x0   = (GFX_W - *cols * f->w) / 2;
-    *y0   = (h - *rows * f->h) / 2;
-}
-
-static const char* const session_hints[6] = {"Menu", "Theme", "Font", "Scroll", "Keys", "Quit"};
-
-static void draw_status(const host_t* h, term_t* t, int scroll) {
-    const theme_t* th = ui_theme();
-    const font_t*  f  = ui_small();
-    int            y  = GFX_H - STATUS_H;
-    gfx_fill(0, y, GFX_W, STATUS_H, RGB(th->bar_bg));
-    char left[128];
-    if (scroll > 0) snprintf(left, sizeof(left), "SCROLLBACK -%d  (arrows, Esc)", scroll);
-    else if (term_title(t)[0]) snprintf(left, sizeof(left), "%s", term_title(t));
-    else snprintf(left, sizeof(left), "%s@%s", h->user, h->host);
-    // hints from the right
-    int x = GFX_W - 4;
-    for (int o = 5; o >= 0; o--) {
-        int i = ui_symbol_order[o];
-        int w = gfx_text_width(f, session_hints[i]);
-        x -= w;
-        gfx_text(x, y + 1, f, session_hints[i], RGB(th->bar_fg), -1, 0);
-        x -= 15;
-        gfx_symbol(i, x + 6, y + STATUS_H / 2, 12);
-        x -= 8;
-    }
-    gfx_text(6, y + 1, f, left, RGB(scroll > 0 ? th->accent : th->dim), -1, x - 12);
-}
-
-static void send_text(out_ctx_t* o, const char* s) {
-    term_out(s, strlen(s), o);
-    out_flush(o);
-}
-
-// The ☁ menu: keys the WHY2025 keyboard does not have.
-static void special_keys_menu(term_t* t, out_ctx_t* o) {
-    static const struct {
-        const char* label;
-        const char* seq;
-    } keys[] = {
-        {"Ctrl+C  (interrupt)", "\x03"}, {"Ctrl+D  (end of input)", "\x04"}, {"Ctrl+Z  (suspend)", "\x1a"},
-        {"Ctrl+\\  (quit)", "\x1c"},     {"Ctrl+L  (redraw)", "\x0c"},       {"Ctrl+A  (tmux/screen)", "\x01"},
-        {"Ctrl+B  (tmux)", "\x02"},      {"Esc", "\x1b"},                    {"Page Up", "\x1b[5~"},
-        {"Page Down", "\x1b[6~"},        {"Home", "\x1b[H"},                 {"End", "\x1b[F"},
-        {"Insert", "\x1b[2~"},           {"Delete", "\x1b[3~"},              {"F1", "\x1bOP"},
-        {"F2", "\x1bOQ"},                {"F3", "\x1bOR"},                   {"F4", "\x1bOS"},
-        {"F5", "\x1b[15~"},              {"F6", "\x1b[17~"},                 {"F7", "\x1b[18~"},
-        {"F8", "\x1b[19~"},              {"F9", "\x1b[20~"},                 {"F10", "\x1b[21~"},
-        {"F11", "\x1b[23~"},             {"F12", "\x1b[24~"},
-    };
-    const int  n = sizeof(keys) / sizeof(keys[0]);
-    ui_item_t  items[sizeof(keys) / sizeof(keys[0])];
-    static int sel = 0;
-    for (int i = 0; i < n; i++) items[i] = (ui_item_t){keys[i].label, NULL};
-    const char* hints[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
-    if (ui_list("Send key", items, n, &sel, hints, "Send", NULL) == 'E') send_text(o, keys[sel].seq);
-    (void)t;
-}
-
-static void apply_font(term_t* t, ssh_channel ch, int* x0, int* y0) {
-    int cols, rows;
-    geometry(fonts[settings.font], &cols, &rows, x0, y0);
-    term_resize(t, cols, rows);
-    ssh_channel_change_pty_size(ch, cols, rows);
-}
-
-// ✕ menu inside a session. Returns true to disconnect.
-static bool session_menu(const host_t* h, term_t* t, ssh_channel ch, out_ctx_t* o, int* x0, int* y0) {
-    static int sel = 0;
-    char       theme_l[64], font_l[64], bar_l[64];
-    for (;;) {
-        snprintf(theme_l, sizeof(theme_l), "%s", themes[settings.theme].name);
-        snprintf(font_l, sizeof(font_l), "%s", fonts[settings.font]->name);
-        snprintf(bar_l, sizeof(bar_l), "%s", settings.status_bar ? "on" : "off");
-        ui_item_t items[] = {
-            {"Back to terminal", NULL},    {"Theme", theme_l},
-            {"Terminal font", font_l},     {"Status bar", bar_l},
-            {"Type public key", h->key[0] ? h->key : "(no key)"},
-            {"Send special key...", NULL}, {"Disconnect", NULL},
-        };
-        const char* hints[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
-        int         r        = ui_list("Session", items, 7, &sel, hints, "Select", NULL);
-        if (r != 'E' || sel == 0) break;
-        if (sel == 1) pick_theme();
-        if (sel == 2) {
-            int before = settings.font;
-            pick_font();
-            if (settings.font != before) apply_font(t, ch, x0, y0);
-        }
-        if (sel == 3) {
-            settings.status_bar = !settings.status_bar;
-            apply_font(t, ch, x0, y0);
-        }
-        if (sel == 4) {
-            char pub[256];
-            if (h->key[0] && key_read_pub(h->key, pub, sizeof(pub))) term_paste(t, pub), out_flush(o);
-            break;
-        }
-        if (sel == 5) {
-            special_keys_menu(t, o);
-            break;
-        }
-        if (sel == 6) {
-            settings_save();
-            return true;
-        }
-        settings_save();
-    }
-    settings_save();
-    return false;
-}
+    creds_t     creds;
+    int64_t     last_keepalive;
+    char        route[48];
+} sshc_t;
 
 // Sane terminal modes for the remote pty. Without these libssh copies the
 // badge's own (UART console) termios, which has ECHO, ICANON, OPOST etc. off:
@@ -437,160 +552,138 @@ static size_t pty_modes(unsigned char* b) {
     return n;
 }
 
-void ssh_run_session(const host_t* h) {
-    ssh_session s = open_session(h, false);
-    if (!s) return;
-    ssh_channel ch = ssh_channel_new(s);
-    int         cols, rows, x0, y0;
-    geometry(fonts[settings.font], &cols, &rows, &x0, &y0);
+static void sshc_drop(sshc_t* c) {
+    if (c->ch) {
+        ssh_channel_close(c->ch);
+        ssh_channel_free(c->ch);
+    }
+    if (c->s) {
+        ssh_disconnect(c->s);
+        ssh_free(c->s);
+    }
+    c->ch = NULL;
+    c->s  = NULL;
+}
+
+// Log in and start the shell (or the startup command) in a pty of the session's size.
+static bool sshc_connect(session_t* se, sshc_t* c) {
+    c->s = open_session_at(&se->h, false, 0, &c->creds);
+    if (!c->s) return false;
+    strlcpy(c->route, route_text, sizeof(c->route));
+    c->ch = ssh_channel_new(c->s);
     unsigned char modes[160];
     size_t        modes_len = pty_modes(modes);
-    if (!ch || ssh_channel_open_session(ch) != SSH_OK ||
-        ssh_channel_request_pty_size_modes(ch, "xterm-256color", cols, rows, modes, modes_len) != SSH_OK ||
-        ssh_channel_request_shell(ch) != SSH_OK) {
+    const host_t* h         = &se->h;
+    bool          exec      = h->command[0] && h->command_exec;
+    if (!c->ch || ssh_channel_open_session(c->ch) != SSH_OK ||
+        ssh_channel_request_pty_size_modes(c->ch, "xterm-256color", se->cols, se->rows, modes, modes_len) != SSH_OK ||
+        (exec ? ssh_channel_request_exec(c->ch, h->command) : ssh_channel_request_shell(c->ch)) != SSH_OK) {
         char text[256];
-        snprintf(text, sizeof(text), "Could not open a shell:\n%s", ssh_get_error(s));
+        snprintf(text, sizeof(text), "Could not open a %s:\n%s", exec ? "session for the command" : "shell",
+                 ssh_get_error(c->s));
         ui_message("Session failed", text);
-        if (ch) ssh_channel_free(ch);
-        ssh_disconnect(s);
-        ssh_free(s);
-        return;
+        sshc_drop(c);
+        return false;
     }
-    out_ctx_t* o = calloc(1, sizeof(out_ctx_t));
-    o->ch        = ch;
-    term_t* t    = term_create(cols, rows, settings.scrollback, term_out, o);
-    char*   buf  = malloc(4096);
-    int     scroll     = 0;
-    int64_t last_frame = 0;
-    bool    force      = true;
-    bool    quit       = false;
-    const char* end_reason = "Connection closed.";
-
-    while (!quit) {
-        // network -> terminal
-        int got = 0;
-        for (int i = 0; i < 16; i++) {
-            int n = ssh_channel_read_nonblocking(ch, buf, 4096, 0);
-            if (n <= 0) n = ssh_channel_read_nonblocking(ch, buf, 4096, 1);  // stderr
-            if (n == SSH_ERROR) {
-                end_reason = ssh_get_error(s);
-                quit       = true;
-                break;
-            }
-            if (n <= 0) break;
-            term_feed(t, buf, n);
-            got += n;
-            if (scroll) scroll = 0, force = true;  // jump back to live output
-        }
-        out_flush(o);  // terminal replies (cursor position etc.)
-        if (quit) break;
-        if (ssh_channel_is_eof(ch) || ssh_channel_is_closed(ch) || !ssh_is_connected(s)) break;
-
-        // keyboard
-        ukey_t k;
-        int    wait = got ? 0 : 15;
-        while (ui_get_key(&k, wait)) {
-            wait   = 0;
-            int si = (k.mods & BSP_INPUT_MODIFIER_FUNCTION) ? -1 : ui_symbol_index(&k);
-            if (scroll > 0 && si < 0) {
-                if (k.type == UK_NAV && (k.nav == BSP_INPUT_NAVIGATION_KEY_UP || k.nav == BSP_INPUT_NAVIGATION_KEY_DOWN ||
-                                         k.nav == BSP_INPUT_NAVIGATION_KEY_LEFT || k.nav == BSP_INPUT_NAVIGATION_KEY_RIGHT)) {
-                    int page = rows - 1;
-                    if (k.nav == BSP_INPUT_NAVIGATION_KEY_UP) scroll++;
-                    if (k.nav == BSP_INPUT_NAVIGATION_KEY_DOWN) scroll--;
-                    if (k.nav == BSP_INPUT_NAVIGATION_KEY_LEFT) scroll += page;
-                    if (k.nav == BSP_INPUT_NAVIGATION_KEY_RIGHT) scroll -= page;
-                    int max = term_scrollback_lines(t);
-                    if (scroll > max) scroll = max;
-                    if (scroll < 0) scroll = 0;
-                    force = true;
-                    continue;
-                }
-                scroll = 0;
-                force  = true;
-                if (k.type == UK_NAV && k.nav == BSP_INPUT_NAVIGATION_KEY_ESC) continue;
-            }
-            switch (si) {
-                case 0:
-                    if (session_menu(h, t, ch, o, &x0, &y0)) {
-                        quit       = true;
-                        end_reason = NULL;
-                    }
-                    term_size(t, &cols, &rows);
-                    force = true;
-                    break;
-                case 1:
-                    settings.theme = (settings.theme + 1) % themes_count;
-                    settings_save();
-                    force = true;
-                    break;
-                case 2:
-                    settings.font = (settings.font + 1) % fonts_count;
-                    settings_save();
-                    apply_font(t, ch, &x0, &y0);
-                    term_size(t, &cols, &rows);
-                    force = true;
-                    break;
-                case 3:
-                    if (term_scrollback_lines(t) > 0) {
-                        scroll = rows / 2 < term_scrollback_lines(t) ? rows / 2 : term_scrollback_lines(t);
-                        force  = true;
-                    }
-                    break;
-                case 4:
-                    special_keys_menu(t, o);
-                    force = true;
-                    break;
-                case 5:
-                    if (ui_confirm("Disconnect", "Close this SSH session?")) {
-                        quit       = true;
-                        end_reason = NULL;
-                    }
-                    force = true;
-                    break;
-                default:
-                    term_key(t, &k);
-                    break;
-            }
-            if (quit) break;
-        }
-        out_flush(o);
-
-        // screen, at most ~40 frames a second
-        int64_t now = esp_timer_get_time();
-        if (now - last_frame > 25000 && (term_take_dirty(t) || force)) {
-            const theme_t* th = ui_theme();
-            if (force) gfx_fill(0, 0, GFX_W, GFX_H, RGB(th->bg));
-            term_render(t, x0, y0, fonts[settings.font], th, scroll);
-            if (settings.status_bar) draw_status(h, t, scroll);
-            gfx_present();
-            last_frame = now;
-            force      = false;
-        }
+    if (h->command[0] && !exec) {  // typed into the shell, as if by hand
+        char   buf[192];
+        int    n = snippet_decode(h->command, buf, sizeof(buf) - 1);
+        if (n && buf[n - 1] != '\r') buf[n++] = '\r';
+        ssh_channel_write(c->ch, buf, n);
     }
-    uint32_t exit_code   = 0;
-    int      exit_status = -1;
-    // Only when the server ended the session: then the exit status is (nearly) there. When you quit
-    // yourself it never comes, and libssh would wait the whole connection timeout for it.
-    if (end_reason) {
-        long short_wait = 2;
-        ssh_options_set(s, SSH_OPTIONS_TIMEOUT, &short_wait);
-        if (ssh_channel_get_exit_state(ch, &exit_code, NULL, NULL) == SSH_OK) exit_status = (int)exit_code;
+    c->last_keepalive = esp_timer_get_time();
+    return true;
+}
+
+static int sshc_read(session_t* se, char* buf, int len) {
+    sshc_t* c = se->conn;
+    int     n = ssh_channel_read_nonblocking(c->ch, buf, len, 0);
+    if (n == 0) n = ssh_channel_read_nonblocking(c->ch, buf, len, 1);  // stderr
+    if (n > 0) return n;
+    if (n == SSH_ERROR || !ssh_is_connected(c->s)) {
+        snprintf(se->reason, sizeof(se->reason), "Connection lost: %s", ssh_get_error(c->s));
+        se->lost = true;
+        return -1;
     }
-    ssh_channel_close(ch);
-    ssh_channel_free(ch);
-    ssh_disconnect(s);
-    ssh_free(s);
-    term_destroy(t);
-    free(o);
-    free(buf);
-    if (end_reason) {
-        char text[256];
-        if (exit_status >= 0) snprintf(text, sizeof(text), "%s\nExit status: %d", end_reason, exit_status);
-        else snprintf(text, sizeof(text), "%s", end_reason);
-        ui_message("Session ended", text);
+    if (ssh_channel_is_eof(c->ch) || ssh_channel_is_closed(c->ch)) {
+        // the exit status is (nearly) there when the server ended the session
+        long     short_wait = 2;
+        uint32_t code       = 0;
+        ssh_options_set(c->s, SSH_OPTIONS_TIMEOUT, &short_wait);
+        if (ssh_channel_get_exit_state(c->ch, &code, NULL, NULL) == SSH_OK)
+            snprintf(se->reason, sizeof(se->reason), "Session ended, exit status %u", (unsigned)code);
+        else snprintf(se->reason, sizeof(se->reason), "Session ended");
+        se->lost = false;
+        return -1;
+    }
+    return 0;
+}
+
+static bool sshc_write(session_t* se, const char* d, int n) {
+    sshc_t* c = se->conn;
+    return ssh_channel_write(c->ch, d, n) == n;
+}
+
+static void sshc_resize(session_t* se, int cols, int rows) {
+    sshc_t* c = se->conn;
+    ssh_channel_change_pty_size(c->ch, cols, rows);
+}
+
+static void sshc_tick(session_t* se) {
+    sshc_t* c   = se->conn;
+    int64_t now = esp_timer_get_time();
+    if (settings.keepalive > 0 && now - c->last_keepalive > settings.keepalive * 1000000LL) {
+        c->last_keepalive = now;
+        ssh_send_keepalive(c->s);
     }
 }
+
+static bool sshc_reconnect(session_t* se) {
+    sshc_t* c = se->conn;
+    sshc_drop(c);
+    return sshc_connect(se, c);
+}
+
+static void sshc_close(session_t* se) {
+    sshc_t* c = se->conn;
+    sshc_drop(c);
+    creds_wipe(&c->creds);
+    wipe(c, sizeof(*c));
+    free(c);
+}
+
+static const char* sshc_status(session_t* se) {
+    sshc_t* c = se->conn;
+    return c->route[0] ? c->route : NULL;
+}
+
+static const conn_ops_t ssh_ops = {
+    .read      = sshc_read,
+    .write     = sshc_write,
+    .resize    = sshc_resize,
+    .tick      = sshc_tick,
+    .reconnect = sshc_reconnect,
+    .close     = sshc_close,
+    .status    = sshc_status,
+};
+
+bool ssh_conn_open(session_t* se) {
+    sshc_t* c = calloc(1, sizeof(sshc_t));
+    if (!c) return false;
+    if (!sshc_connect(se, c)) {
+        creds_wipe(&c->creds);
+        free(c);
+        return false;
+    }
+    se->conn = c;
+    se->ops  = &ssh_ops;
+    return true;
+}
+
+void* ssh_conn_handle(session_t* se) { return se->h.type == HOST_SSH && se->conn ? ((sshc_t*)se->conn)->s : NULL; }
+
+// A logged-in SSH session for other uses (SFTP), or NULL after telling the user.
+void* ssh_open_plain(const host_t* h) { return open_session(h, false); }
 
 // ---- Keys ----
 
@@ -628,6 +721,59 @@ bool ssh_generate_key(const char* name, const char* comment, const char* passphr
         return false;
     }
     return true;
+}
+
+bool ssh_import_key(const char* path, const char* name, char* err, int err_len) {
+    ssh_key key = NULL;
+    char    pass[128] = "";
+    bool    asked     = false;
+    if (ssh_pki_import_privkey_file(path, NULL, NULL, NULL, &key) != SSH_OK) {
+        // encrypted (or not a key): ask for the passphrase
+        for (int attempt = 0; attempt < 3 && !key; attempt++) {
+            char prompt[160];
+            snprintf(prompt, sizeof(prompt), "Passphrase of the key file%s", attempt ? " (wrong, try again)" : "");
+            if (!ui_input("Import key", prompt, pass, sizeof(pass), true)) {
+                snprintf(err, err_len, "Not imported.");
+                return false;
+            }
+            asked = true;
+            ui_busy("Import key", "Reading the key...");
+            if (ssh_pki_import_privkey_file(path, pass, NULL, NULL, &key) != SSH_OK) key = NULL;
+        }
+        if (!key) {
+            wipe(pass, sizeof(pass));
+            snprintf(err, err_len, "Not a private key that can be read (OpenSSH or PEM; Ed25519, ECDSA or RSA), or "
+                                   "the passphrase is wrong.");
+            return false;
+        }
+    }
+    (void)asked;
+    // Stored in OpenSSH format, with the same passphrase as the file (none stays none).
+    char dst[128];
+    key_path(name, dst, sizeof(dst), false);
+    bool ok = ssh_pki_export_privkey_file_format(key, pass[0] ? pass : NULL, NULL, NULL, dst, SSH_FILE_FORMAT_OPENSSH) ==
+              SSH_OK;
+    wipe(pass, sizeof(pass));
+    char* b64 = NULL;
+    if (ok && ssh_pki_export_pubkey_base64(key, &b64) == SSH_OK) {
+        key_path(name, dst, sizeof(dst), true);
+        FILE* f = fopen(dst, "w");
+        if (f) {
+            fprintf(f, "%s %s %s@why2025-badge\n", ssh_key_type_to_char(ssh_key_type(key)), b64, name);
+            ok = fclose(f) == 0;
+        } else {
+            ok = false;
+        }
+        ssh_string_free_char(b64);
+    } else {
+        ok = false;
+    }
+    ssh_key_free(key);
+    if (!ok) {
+        key_delete(name);
+        snprintf(err, err_len, "Could not save the key in the internal storage.");
+    }
+    return ok;
 }
 
 bool ssh_key_fingerprint(const char* name, char* out, int len) {

@@ -15,6 +15,9 @@ typedef struct {
     uint32_t                   mods;  // BSP_INPUT_MODIFIER_*
 } ukey_t;
 
+// Called while ui_get_key waits (at least every 50 ms); it must not use the UI itself.
+extern void (*ui_idle)(void);
+
 // Wait up to timeout_ms for a key (with auto-repeat for held keys).
 bool ui_get_key(ukey_t* k, uint32_t timeout_ms);
 void ui_input_init(void);

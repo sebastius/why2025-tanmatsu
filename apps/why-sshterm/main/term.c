@@ -35,6 +35,8 @@ struct term {
     VTermPos       cursor;
     bool           cursor_visible;
     char           title[96];
+    void (*bell)(void*);
+    void*          bell_user;
     sb_line_t*     sb;
     int            sb_max, sb_count, sb_head;  // ring: oldest at sb_head
 };
@@ -83,7 +85,11 @@ static int cb_settermprop(VTermProp prop, VTermValue* val, void* u) {
     t->dirty = true;
     return 1;
 }
-static int cb_bell(void* u) { return 1; }
+static int cb_bell(void* u) {
+    term_t* t = u;
+    if (t->bell) t->bell(t->bell_user);
+    return 1;
+}
 
 static int cb_sb_pushline(int cols, const VTermScreenCell* cells, void* u) {
     term_t* t = u;
@@ -189,6 +195,11 @@ term_t* term_create(int cols, int rows, int scrollback, term_output_fn out, void
     vterm_screen_reset(t->screen, 1);
     t->dirty = true;
     return t;
+}
+
+void term_set_bell(term_t* t, void (*fn)(void*), void* user) {
+    t->bell      = fn;
+    t->bell_user = user;
 }
 
 void term_destroy(term_t* t) {

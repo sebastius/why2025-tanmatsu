@@ -6,3 +6,8 @@ dependencies:
   nicolaielectronics/tanmatsu-wifi: "=1.3.1"
   nicolaielectronics/wifi-manager: "=0.3.0"
   espressif/sock_utils: "*"
+  # serial adapters on the USB host (bottom USB-C port)
+  espressif/usb_host_cdc_acm: "^2.1.0"
+  espressif/usb_host_ch34x_vcp: "*"
+  espressif/usb_host_cp210x_vcp: "*"
+  espressif/usb_host_ftdi_vcp: "*"

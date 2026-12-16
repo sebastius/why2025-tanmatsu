@@ -87,6 +87,14 @@ ${libssh_SRCS}
     chachapoly.c
 )
 
+# SFTP client (the SSH terminal's file browser)
+set(libssh_SRCS
+${libssh_SRCS}
+    sftp.c
+    sftp_aio.c
+    sftp_common.c
+)
+
 set(libssh_SRCS
 ${libssh_SRCS}
     server.c

@@ -54,6 +54,9 @@ struct wireguardif_init_data {
 	u16_t listen_port;
 	// Optional: restrict send/receive of encapsulated WireGuard traffic to this network interface only (NULL to use routing table)
 	struct netif *bind_netif;
+	// Optional: bind an own UDP socket even after wireguardif_disable_socket_bind() (a plain WireGuard
+	// interface next to MicroLink's magicsock one)
+	bool own_socket;
 };
 
 struct wireguardif_peer {

@@ -1488,7 +1488,7 @@ err_t wireguardif_init(struct netif *netif) {
 				&& (private_key_len == WIREGUARD_PRIVATE_KEY_LEN)) {
 
 			// In magicsock mode, skip creating UDP socket - packets come via wireguardif_network_rx
-			if (g_disable_socket_bind) {
+			if (g_disable_socket_bind && !init_data->own_socket) {
 				WG_DEBUG("[WG] Socket binding disabled - using magicsock mode");
 				device = (struct wireguard_device *)mem_calloc(1, sizeof(struct wireguard_device));
 				if (device) {

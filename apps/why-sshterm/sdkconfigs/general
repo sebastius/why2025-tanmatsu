@@ -20,3 +20,6 @@ CONFIG_BOOTLOADER_REGION_PROTECTION_ENABLE=n
 
 # Smaller app: the common CA certificates (about 99% of websites) instead of the full list
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y
+
+# Big static buffers (address book, QR codes) in PSRAM via EXT_RAM_BSS_ATTR: internal RAM is needed for the main task
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
