@@ -1,7 +1,7 @@
 {
   "date": "2026-12-16",
-  "launcher": "60fc4af",
-  "repo": "e7418d9",
+  "launcher": "4091c1b",
+  "repo": "59450ab",
   "parts": {
     "p4": [
       {
@@ -26,7 +26,7 @@
         "file": "p4/launcher.bin",
         "address": 131072,
         "size": 1912576,
-        "md5": "d30deb67a73c998e98bf5d3c52720101"
+        "md5": "b1ea6f83b2f6fc190c06bd8783e26acf"
       },
       {
         "file": "p4/appfs.bin",
@@ -972,6 +972,6 @@
   ],
   "ota": {
     "file": "ota/why2025-stable.bin",
-    "version": "v0.3.1-70-g60fc4af"
+    "version": "v0.3.1-71-g4091c1b"
   }
 }
