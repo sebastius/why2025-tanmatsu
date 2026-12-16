@@ -1,7 +1,7 @@
 {
   "date": "2026-12-16",
   "launcher": "60fc4af",
-  "repo": "6e029e0",
+  "repo": "e7418d9",
   "parts": {
     "p4": [
       {
@@ -25,8 +25,8 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1909392,
-        "md5": "e2a4ce1f0516b743c7fce861473c09a7"
+        "size": 1912576,
+        "md5": "d30deb67a73c998e98bf5d3c52720101"
       },
       {
         "file": "p4/appfs.bin",
@@ -100,8 +100,8 @@
       "revision": 5,
       "description": "SSH client with Ed25519 keys made on the badge, an address book, xterm-256color terminal with themes and fonts, and Tailscale.",
       "file": "sd/com.github.sebastius.sshterm/sshterm-why2025.bin",
-      "size": 1664656,
-      "md5": "36150f61746cf013e38c1d96e2b78241",
+      "size": 1667776,
+      "md5": "efa2f537c2cfd09661020b4c08e40f31",
       "category": "Internet",
       "sd": {
         "files": [
@@ -121,8 +121,8 @@
       "revision": 17,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "sd/com.github.sebastius.comicchat/comicchat-why2025.bin",
-      "size": 1645488,
-      "md5": "4523fe8d8f23905872657ef5908cd17f",
+      "size": 1648624,
+      "md5": "70dc650950e7bee3e008833a0d0b8d8a",
       "category": "Internet",
       "sd": {
         "files": [
@@ -143,8 +143,8 @@
       "revision": 6,
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "sd/com.github.sebastius.fahrplan/fahrplan-why2025.bin",
-      "size": 1209264,
-      "md5": "f195b04459d497596a91d9ac1bbcab3a",
+      "size": 1212400,
+      "md5": "52c0138fab7e0e021ebace3450adba89",
       "category": "Events",
       "sd": {
         "files": [
@@ -164,8 +164,8 @@
       "revision": 5,
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "sd/com.github.sebastius.weather/weather-why2025.bin",
-      "size": 494384,
-      "md5": "cc210c5ad68502f2dd4386dfc0440a94",
+      "size": 497536,
+      "md5": "20c99f745815c8b1be1636af542443b1",
       "category": "Tools",
       "sd": {
         "files": [
@@ -185,8 +185,8 @@
       "revision": 7,
       "description": "Flash another WHY2025 badge from this one, like the web flasher: launcher updates, apps, or a full install from BadgeVMS. A USB-C cable from the bottom port here to the side port of the other badge. The firmware comes over WiFi and is kept on the SD card.",
       "file": "sd/com.github.sebastius.badgeflasher/badgeflasher-why2025.bin",
-      "size": 1339440,
-      "md5": "15f4334049def27f544ebebab513ba8b",
+      "size": 1342576,
+      "md5": "37fa847c23617700f7c8b5114ddf1984",
       "category": "Tools",
       "sd": {
         "files": [
@@ -206,8 +206,8 @@
       "revision": 4,
       "description": "Downloads files over WiFi to the SD card, from a list in /sd/fetch/fetch.txt: one \"<URL> <path on the SD card>\" per line. For game data that is too big for BadgeLink. Never overwrites a file.",
       "file": "sd/com.github.sebastius.fetch/fetch-why2025.bin",
-      "size": 1174240,
-      "md5": "8a3c64bb84e02cc57a6444125a94f1d2",
+      "size": 1177504,
+      "md5": "d1b267b280d9ce26a36dbc290d25f45a",
       "category": "Tools",
       "sd": {
         "files": [
@@ -227,8 +227,8 @@
       "revision": 3,
       "description": "NOS Teletekst over WiFi: type a page number, browse with the arrow keys, follow links with Tab and Enter, and use the four coloured fastext keys.",
       "file": "sd/com.github.sebastius.teletekst/teletekst-why2025.bin",
-      "size": 1184656,
-      "md5": "028582c6183aa0307202c072e824336e",
+      "size": 1187808,
+      "md5": "c86f61f31916f11b9ac2e95d6b756efe",
       "category": "Internet",
       "sd": {
         "files": [
@@ -248,8 +248,8 @@
       "revision": 3,
       "description": "Tracker music (MOD, S3M, XM, IT) from /sd/mods, with a pattern view, spectrum, scope, sample names and matrix rain in six themes. Playlist, shuffle, repeat, pause and skip.",
       "file": "sd/com.github.sebastius.modplayer/modplayer-why2025.bin",
-      "size": 693856,
-      "md5": "0f237c4d5be20c4f6451d9c24fa9230e",
+      "size": 698192,
+      "md5": "22e4548d67fca2ee337c36b947c3f384",
       "category": "Media",
       "sd": {
         "files": [
@@ -269,8 +269,8 @@
       "revision": 2,
       "description": "Talks from media.ccc.de. Browse recent and popular talks or conferences and search. Skip in small and large steps. Choose subtitles and audio tracks. Download talks to the SD card to watch without WiFi.",
       "file": "sd/com.github.sebastius.mediaccc/mediaccc-why2025.bin",
-      "size": 2523216,
-      "md5": "a470cf9d3ffbf8d20c7879c5e7b859cf",
+      "size": 2526688,
+      "md5": "fd5b93f51b8d64a868d880b96d7700d3",
       "category": "Media",
       "sd": {
         "files": [
@@ -290,8 +290,8 @@
       "revision": 1,
       "description": "Your own Immich photo server on the badge. Browse the timeline and albums and people and favourites and memories or use smart search. Full-screen photos with their details and a slide show.",
       "file": "sd/com.github.sebastius.immich/immich-why2025.bin",
-      "size": 1331152,
-      "md5": "317cf7e3d6a65c18f254f059c3ea1076",
+      "size": 1334288,
+      "md5": "5a61871e7703f7be19ad7f25a181f291",
       "category": "Media",
       "sd": {
         "files": [
@@ -311,8 +311,8 @@
       "revision": 1,
       "description": "A modern BASIC with graphics and sound and a full screen editor. MMBasic for Linux on the badge with the screen as its console as on the PicoCalc. Programs live in /sd/mmbasic.",
       "file": "sd/com.github.sebastius.mmbasic/mmbasic-why2025.bin",
-      "size": 1135584,
-      "md5": "61e6796cfeeef795f11bf6a0e824674c",
+      "size": 1139008,
+      "md5": "9a593fa4cf9ded1b8744d205e026c595",
       "category": "Programming",
       "sd": {
         "files": [
@@ -332,8 +332,8 @@
       "revision": 1,
       "description": "A 386 PC emulator (tiny386, via tab5-pc) that boots FreeDOS from disk images on the SD card. Big disk images: copy them over WiFi with SD Fetch.",
       "file": "sd/com.github.sebastius.pc/pc-why2025.bin",
-      "size": 1923760,
-      "md5": "ebac8e6afb5e2615beb757003013d12d",
+      "size": 1927328,
+      "md5": "aa6e2301db4a76f14aecea4d710d8a68",
       "category": "Emulators",
       "sd": {
         "files": [
@@ -378,8 +378,8 @@
       "revision": 1,
       "description": "Command & Conquer (Tiberian Dawn) on Vanilla Conquer with sound, USB mouse and LAN play over Wi-Fi. Bring your own data - the installed C&C95 MIX files in /cnc and GENERAL.MIX and MOVIES.MIX of each CD in /cnc/gdi, /cnc/nod (and /cnc/covertops) on the SD card. The freeware C&C Gold CDs work.",
       "file": "sd/com.github.sebastius.tiberiandawn/tiberiandawn.bin",
-      "size": 1519488,
-      "md5": "96848b325829d31e5415ae0183fa2358",
+      "size": 1522464,
+      "md5": "da9c36a3e34a794160f1afe20a4e2a5f",
       "category": "Games",
       "sd": {
         "files": [
@@ -399,8 +399,8 @@
       "revision": 1,
       "description": "The 1994 robot fighting game, freeware since 1999, on OpenOMF: one or two players on the keyboard, tournaments, all robots and arenas. Needs the game's data in /sd/omf/resources (the game data download, or see the repository).",
       "file": "sd/com.github.sebastius.omf/omf-why2025.bin",
-      "size": 1411072,
-      "md5": "0d3302701ce313c568e1f1ffc5464aa8",
+      "size": 1414544,
+      "md5": "7af305df3a4d5f7e4d62491b1930c50c",
       "category": "Games",
       "sd": {
         "files": [
@@ -433,8 +433,8 @@
       "revision": 1,
       "description": "Supaplex (1991) on OpenSupaplex with music and sound. The freeware game data comes along - install to the SD card. Arrows and space to play. Arrows and the left and right space bars or a USB mouse for the menus.",
       "file": "sd/com.annejan.supaplex/supaplex.bin",
-      "size": 912464,
-      "md5": "fa8145a05385a450412c29df26407596",
+      "size": 915872,
+      "md5": "04edfdc9ad01ceed3390563de33825c9",
       "category": "Games",
       "sd": {
         "files": [
@@ -467,8 +467,8 @@
       "revision": 1,
       "description": "Quake (1996) with sound and CD music. Bring your own data - id1/pak0.pak and pak1.pak (or the shareware pak0.pak) in /quake on the SD card. Music as id1/music/track02.ogg to track11.ogg. The mission packs hipnotic and rogue work too.",
       "file": "sd/com.annejan.quake/quake.bin",
-      "size": 953888,
-      "md5": "3638efcc4b51a4bd6d5939289ea228e3",
+      "size": 956800,
+      "md5": "219fc6292ffc7178d18276166d36b9e5",
       "category": "Games",
       "sd": {
         "files": [
@@ -488,8 +488,8 @@
       "revision": 1,
       "description": "Descent (1995) on DXX-Rebirth with the software renderer and sound and music. USB mouse and gamepad work. Bring your own data - descent.hog and descent.pig in /descent on the SD card. The full game (GOG or Steam) and the free shareware version work.",
       "file": "sd/com.annejan.descent/descent.bin",
-      "size": 1905232,
-      "md5": "3741ec2aa1f2fad29c77414425430237",
+      "size": 1908224,
+      "md5": "4e9861793d2e36e10e227258fdf54920",
       "category": "Games",
       "sd": {
         "files": [
@@ -522,8 +522,8 @@
       "revision": 4,
       "description": "Command & Conquer Red Alert on Vanilla Conquer with sound and USB mouse. LAN play is untested. Bring your own data - REDALERT.MIX in /redalert and the MAIN.MIX of each CD in /redalert/allied and /redalert/soviet on the SD card. The freeware CDs work.",
       "file": "sd/com.annejan.redalert/redalert.bin",
-      "size": 1890240,
-      "md5": "d451ae8315924f6269372e912fa6e078",
+      "size": 1893280,
+      "md5": "5959fcf0ffce5b3f6b287e3d24558977",
       "category": "Games",
       "sd": {
         "files": [
@@ -543,8 +543,8 @@
       "revision": 7,
       "description": "Adventures on ScummVM. LucasArts SCUMM games up to Curse of Monkey Island - Humongous - Sierra AGI and SCI - Discworld 1 and 2 - Simon the Sorcerer - Zork Nemesis and Grand Inquisitor and more. Bring your own data in /scummvm on the SD card.",
       "file": "sd/com.annejan.scummvm/scummvm.bin",
-      "size": 3011520,
-      "md5": "8b8016e3816dd0eb1703322d95e0ef35",
+      "size": 3014560,
+      "md5": "1fbc19fd901fe053adaaec008af6546d",
       "category": "Emulators",
       "sd": {
         "files": [
@@ -670,8 +670,8 @@
       "revision": 2,
       "description": "Play Infocom text adventures such as Zork I to III and Beyond Zork and Zork Zero with its pictures and other Z-machine stories with sound. Put your story files in /frotz on the SD card.",
       "file": "sd/com.annejan.frotz/frotz.bin",
-      "size": 673248,
-      "md5": "7b3f8a33f8b70aa4e1a4bb2a60eaa96c",
+      "size": 676176,
+      "md5": "392258213877116a41c17527ae7566bc",
       "category": "Emulators",
       "sd": {
         "files": [
@@ -704,8 +704,8 @@
       "revision": 3,
       "description": "Super Nintendo (SNES) emulator - snes9x from pico-snesPlus and Adafruit Retro_Metro. Bring your own ROMs - put your .sfc and .smc files in /snes on the SD card. Games go on where you left them. USB gamepads work.",
       "file": "sd/com.annejan.snes/snes.bin",
-      "size": 906160,
-      "md5": "cd7f45a1ac1fcac69b51ddb87ee8eb5e",
+      "size": 909072,
+      "md5": "dc26ea960c5c622dd66cde790e04a66a",
       "category": "Emulators",
       "sd": {
         "files": [
@@ -725,8 +725,8 @@
       "revision": 1,
       "description": "Duke Nukem 3D (1996) on Chocolate Duke3D with sound and OPL3 music. Bring your own data - DUKE3D.GRP in /duke3d on the SD card. The add-ons Duke It Out in D.C. - Nuclear Winter and Caribbean play too - put their GRP files next to it.",
       "file": "sd/com.annejan.duke3d/duke3d.bin",
-      "size": 1229936,
-      "md5": "c131a84170f7d1613796fcd6541329ed",
+      "size": 1232864,
+      "md5": "52f88b6a1a5267ba018addf7712c1af1",
       "category": "Games",
       "sd": {
         "files": [
@@ -759,8 +759,8 @@
       "revision": 1,
       "description": "Shadow Warrior (1997) on JFShadowWarrior with sound and music. Bring your own data - SW.GRP and track02.ogg to track14.ogg in /shadowwarrior on the SD card. Version 1.2 and the add-ons Wanton Destruction and Twin Dragon are tested.",
       "file": "sd/com.annejan.shadowwarrior/shadowwarrior.bin",
-      "size": 1650432,
-      "md5": "64ada841d50b66b6e7be2f3cffd812bc",
+      "size": 1653392,
+      "md5": "76d0225867a20dd8f12019a0f905c8a6",
       "category": "Games",
       "sd": {
         "files": [
@@ -780,8 +780,8 @@
       "revision": 6,
       "description": "The open source engine for the classic Tomb Raider games. Bring your own game data - copy it to /openlara on the SD card. Tomb Raider 1 plays with music and cutscene videos. II and III play in part.",
       "file": "sd/com.annejan.openlara/openlara.bin",
-      "size": 1751152,
-      "md5": "fa6433d517e5dfd0b269d3e295cf3eee",
+      "size": 1754640,
+      "md5": "f03901d4aceb3dae8618f4b1aad88d38",
       "category": "Games",
       "sd": {
         "files": [
@@ -801,8 +801,8 @@
       "revision": 2,
       "description": "System Shock (1994) on Shockolate with music and USB mouse. Bring your own data - copy DATA and SOUND of the DOS CD version (GOG Classic Edition) to /shock/res/data and /shock/res/sound on the SD card.",
       "file": "sd/com.annejan.systemshock/systemshock.bin",
-      "size": 1355840,
-      "md5": "f5713b8a22c8c6fa243807e441c83b2d",
+      "size": 1358768,
+      "md5": "abae6897736945209bab9de05a3cc7de",
       "category": "Games",
       "sd": {
         "files": [
@@ -822,8 +822,8 @@
       "revision": 8,
       "description": "Amiga 500 and 1200 and CD32 emulator (esp32ami and Musashi). Bring your own Kickstart ROMs and disks - put .rom .adf .hdf and CD32 .cue/.iso files in /amiga on the SD card. Floppies are read only. Hard disks are written at once - keep a copy.",
       "file": "sd/com.annejan.amiga/amiga500.bin",
-      "size": 2030144,
-      "md5": "4105186da9f473ec8b09778b70d5a357",
+      "size": 2033184,
+      "md5": "692118e92f35564b7269e46447ed3058",
       "category": "Emulators",
       "sd": {
         "files": [
@@ -843,8 +843,8 @@
       "revision": 1,
       "description": "Diablo (1996) and Hellfire on DevilutionX with music and sound. Bring your own data - DIABDAT.MPQ in /diablo on the SD card. The badge keys play it like a gamepad - a USB mouse works too.",
       "file": "sd/com.annejan.devilutionx/devilutionx.bin",
-      "size": 2198112,
-      "md5": "9dc4c7a6e7f739ef4f8be013cb7befb9",
+      "size": 2201168,
+      "md5": "aad7292d9d99b7068a391abf3b797247",
       "category": "Games",
       "sd": {
         "files": [
@@ -864,8 +864,8 @@
       "revision": 1,
       "description": "Fallout Community Edition for Fallout and Fallout 2. Used by the Fallout and Fallout 2 apps - start those and not this one.",
       "file": "sd/com.annejan.fallout-ce/fallout-ce.bin",
-      "size": 2463760,
-      "md5": "b8e466b94cc070b75cc9808f8a2ea094",
+      "size": 2466800,
+      "md5": "51627f242608e8f796c85aa6caef64a1",
       "category": "Games",
       "sd": {
         "files": [
@@ -885,8 +885,8 @@
       "revision": 2,
       "description": "X-COM UFO Defense and Terror from the Deep on OpenXcom with music and sound. Bring your own data - the UFO and TFTD folders in /openxcom on the SD card. Arrows move the pointer - the space keys click. A USB mouse works too.",
       "file": "sd/com.annejan.openxcom/openxcom.bin",
-      "size": 3150096,
-      "md5": "74339458ad19839fb7453b98a4562a9b",
+      "size": 3153136,
+      "md5": "bae0f71d653a6be5d998f52cc3cd24bb",
       "category": "Games",
       "sd": {
         "files": [
@@ -906,8 +906,8 @@
       "revision": 1,
       "description": "Commander Keen 1 to 5 on Commander Genius with sound and music. Bring your own data - the game files of each episode in /keen/games/keen1 to keen5 on the SD card. Arrows walk - Ctrl jumps - Alt pogos - Space fires.",
       "file": "sd/com.annejan.keen/keen.bin",
-      "size": 2386912,
-      "md5": "e631aab8d7845d77292dc6eeef77a74a",
+      "size": 2389984,
+      "md5": "fe1b033057fd4f96a1ce241576cc19b7",
       "category": "Games",
       "sd": {
         "files": [
@@ -927,8 +927,8 @@
       "revision": 1,
       "description": "Carmageddon (1997) on dethrace with sound and CD music. Bring your own data - the DATA and MUSIC folders of the Carmageddon Max Pack (Steam or GOG) in /carma on the SD card.",
       "file": "sd/com.annejan.dethrace/dethrace.bin",
-      "size": 1786320,
-      "md5": "6b880ea58848f5c7342c5974ceaaf26b",
+      "size": 1789360,
+      "md5": "1ed04fc203a051691f8213567c628028",
       "category": "Games",
       "sd": {
         "files": [
@@ -948,8 +948,8 @@
       "revision": 1,
       "description": "Fantasy computer for making, playing and sharing tiny games. Fn+arrows moves the pointer, Fn+Esc leaves.",
       "file": "sd/com.annejan.tic80/tic80.bin",
-      "size": 2430064,
-      "md5": "575daf67702664ff1e0832064b7fc7fa",
+      "size": 2433520,
+      "md5": "308591dcbcaef085fca7c50924f0bf18",
       "category": "Programming",
       "sd": {
         "files": [
