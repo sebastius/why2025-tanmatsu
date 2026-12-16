@@ -244,24 +244,57 @@ uint16_t *th_soft_frame_begin(int width, int height, int *stride) {
 // finished band into the frame in PSRAM with DMA (async memcpy on the AXI GDMA: the PPA is busy scaling frames for
 // the panel) while the game draws the next one in the other buffer. Without the
 // memory it draws straight into the frame.
+// Two drawers take bands from the same list: the game's task (drawer 0, core 0) and a task on core 1 (drawer 1,
+// below the sound in priority), each with two buffers of its own. Without memory for drawer 1, core 0 draws all.
 #define BAND_ROWS 16
-static uint16_t           *band_buf[2];
-static int                 band_width, band_next;
+typedef struct {
+    uint16_t         *buf[2];
+    int               next;
+    int               pending;  // copies started and not yet seen done
+    SemaphoreHandle_t done_sem;
+} drawer_t;
+static drawer_t              drawers[2];
+static int                   band_width;
 static async_memcpy_handle_t band_dma;
-static SemaphoreHandle_t   band_done_sem;
-static int                 band_pending;  // copies started and not yet seen done
+static TaskHandle_t          worker_task;
+static SemaphoreHandle_t     worker_done;
+static void                (*worker_fn)(void *);
+static void                 *worker_arg;
 
 static bool IRAM_ATTR band_copied(async_memcpy_handle_t mcp, async_memcpy_event_t *event, void *arg) {
-    (void)mcp, (void)event, (void)arg;
+    (void)mcp, (void)event;
     BaseType_t woken = pdFALSE;
-    xSemaphoreGiveFromISR(band_done_sem, &woken);
+    xSemaphoreGiveFromISR(((drawer_t *)arg)->done_sem, &woken);
     return woken == pdTRUE;
 }
 
-static void band_wait(int max_pending) {
-    while (band_pending > max_pending) {
-        xSemaphoreTake(band_done_sem, portMAX_DELAY);
-        band_pending--;
+static void band_wait(drawer_t *d, int max_pending) {
+    while (d->pending > max_pending) {
+        xSemaphoreTake(d->done_sem, portMAX_DELAY);
+        d->pending--;
+    }
+}
+
+static bool drawer_alloc(drawer_t *d, int width) {
+    for (int i = 0; i < 2; i++) {
+        heap_caps_free(d->buf[i]);
+        d->buf[i] = heap_caps_aligned_alloc(64, (size_t)width * BAND_ROWS * 2,
+                                            MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+    }
+    if (d->buf[0] && d->buf[1]) return true;
+    heap_caps_free(d->buf[0]);
+    heap_caps_free(d->buf[1]);
+    d->buf[0] = d->buf[1] = NULL;
+    return false;
+}
+
+static void worker_main(void *arg) {
+    (void)arg;
+    for (;;) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        worker_fn(worker_arg);
+        band_wait(&drawers[1], 0);  // its bands are in the frame
+        xSemaphoreGive(worker_done);
     }
 }
 
@@ -269,51 +302,69 @@ uint16_t *th_soft_band_buffer(int width, int *rows) {
     static bool warned;
     if (!band_dma) {
         async_memcpy_config_t c = ASYNC_MEMCPY_DEFAULT_CONFIG();
-        c.backlog               = 4;
+        c.backlog               = 8;
         c.dma_burst_size        = 64;
-        band_done_sem           = xSemaphoreCreateCounting(4, 0);
-        if (!band_done_sem || esp_async_memcpy_install_gdma_axi(&c, &band_dma) != ESP_OK) {
+        for (int i = 0; i < 2; i++) drawers[i].done_sem = xSemaphoreCreateCounting(4, 0);
+        if (!drawers[0].done_sem || !drawers[1].done_sem || esp_async_memcpy_install_gdma_axi(&c, &band_dma) != ESP_OK) {
             band_dma = NULL;
             if (!warned) ESP_LOGW(TAG, "no DMA for drawing in bands");
             warned = true;
             return NULL;
         }
     }
-    if (!band_buf[0] || band_width != width) {
-        for (int i = 0; i < 2; i++) {
-            heap_caps_free(band_buf[i]);
-            band_buf[i] = heap_caps_aligned_alloc(64, (size_t)width * BAND_ROWS * 2,
-                                                  MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
-        }
+    if (!drawers[0].buf[0] || band_width != width) {
         band_width = width;
-        if (!band_buf[0] || !band_buf[1]) {
+        if (!drawer_alloc(&drawers[0], width)) {
             if (!warned) ESP_LOGW(TAG, "no internal RAM for drawing in bands");
             warned = true;
-            heap_caps_free(band_buf[0]);
-            heap_caps_free(band_buf[1]);
-            band_buf[0] = band_buf[1] = NULL;
             return NULL;
         }
-        ESP_LOGI(TAG, "drawing in bands of %d rows", BAND_ROWS);
+        bool two = drawer_alloc(&drawers[1], width);
+        if (two && !worker_task) {
+            worker_done = xSemaphoreCreateBinary();
+            if (!worker_done || xTaskCreatePinnedToCore(worker_main, "draw", 4096, NULL, 5, &worker_task, 1) != pdPASS)
+                worker_task = NULL;
+        }
+        ESP_LOGI(TAG, "drawing in bands of %d rows, %s", BAND_ROWS,
+                 two && worker_task ? "on both cores" : "on one core");
     }
-    band_wait(0);
-    band_next = 0;
-    *rows     = BAND_ROWS;
-    return band_buf[0];
+    band_wait(&drawers[0], 0);
+    drawers[0].next = 0;
+    *rows           = BAND_ROWS;
+    return drawers[0].buf[0];
 }
 
-uint16_t *th_soft_band_done(uint16_t *band, int y0, int rows) {
+static uint16_t *band_put(drawer_t *d, uint16_t *band, int y0, int rows) {
     uint16_t *dst = pics[pic_writing] + (size_t)y0 * pic_w;
     size_t    n   = (size_t)rows * band_width * 2;
-    if (esp_async_memcpy(band_dma, dst, band, n, band_copied, NULL) == ESP_OK) {
-        band_pending++;
+    if (esp_async_memcpy(band_dma, dst, band, n, band_copied, d) == ESP_OK) {
+        d->pending++;
     } else {  // copy it ourselves
         memcpy(dst, band, n);
     }
-    band_next ^= 1;
-    band_wait(1);  // the other buffer's copy must be done before it is drawn in again
-    return band_buf[band_next];
+    d->next ^= 1;
+    band_wait(d, 1);  // the other buffer's copy must be done before it is drawn in again
+    return d->buf[d->next];
 }
+
+uint16_t *th_soft_band_done(uint16_t *band, int y0, int rows) { return band_put(&drawers[0], band, y0, rows); }
+
+bool th_soft_band_worker_start(void (*fn)(void *), void *arg) {
+    if (!worker_task || !drawers[1].buf[0]) return false;
+    worker_fn  = fn;
+    worker_arg = arg;
+    xTaskNotifyGive(worker_task);
+    return true;
+}
+
+uint16_t *th_soft_band_worker_buffer(void) {
+    drawers[1].next = 0;
+    return drawers[1].buf[0];
+}
+
+uint16_t *th_soft_band_worker_done(uint16_t *band, int y0, int rows) { return band_put(&drawers[1], band, y0, rows); }
+
+void th_soft_band_worker_wait(void) { xSemaphoreTake(worker_done, portMAX_DELAY); }
 
 int th_soft_frame_clear(void) {
     if (pic_writing < 0) return 0;
@@ -328,7 +379,7 @@ int th_soft_frame_clear(void) {
 }
 
 void th_soft_frame_end(void) {
-    band_wait(0);  // every band is in the frame
+    band_wait(&drawers[0], 0);  // every band is in the frame (drawer 1 waits for its own)
     xSemaphoreTake(pic_lock, portMAX_DELAY);
     pic_pending = pic_writing;  // a frame not shown yet is dropped: the newest wins
     pic_writing = -1;
