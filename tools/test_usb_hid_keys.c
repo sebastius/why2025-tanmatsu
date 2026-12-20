@@ -37,7 +37,11 @@ int main(void) {
     assert(!hid_keys_read(&k, (uint8_t[]){0, 0}, 0, d));
     assert(hid_keys_read(&k, (uint8_t[]){0, 0, 5, 0, 0, 0, 0, 0}, 8, d) && DOWN(d, 5) && count(d) == 1);
 
-    assert(!hid_keys_parse(mouse, sizeof(mouse), &k));
+    assert(!k.pad && !hid_keys_parse(mouse, sizeof(mouse), &k) && !k.pad);
+    // A gamepad with a keyboard in the same interface
+    uint8_t both[sizeof(plain) + 15] = {5, 1, 9, 5, 0xa1, 1, 5, 9, 0x75, 8, 0x95, 1, 0x81, 2, 0xc0};
+    memcpy(both + 15, plain, sizeof(plain));
+    assert(hid_keys_parse(both, sizeof(both), &k) && k.pad);
 
     memset(d, 0, 32);
     assert(hid_keys_parse(with_id, sizeof(with_id), &k) && k.bytes == 9);

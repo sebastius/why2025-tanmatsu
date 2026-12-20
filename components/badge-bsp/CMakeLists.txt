@@ -139,7 +139,8 @@ if(BSP_TARGET STREQUAL "why2025")
     # BSP's USB host when it installed one first.
     target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=usb_host_install" "-Wl,--wrap=usb_host_uninstall"
                           "-Wl,--wrap=usb_host_lib_handle_events" "-Wl,--wrap=usb_host_device_free_all"
-                          "-Wl,--wrap=usb_host_client_register" "-Wl,--wrap=usb_dwc_hal_core_soft_reset")
+                          "-Wl,--wrap=usb_host_client_register" "-Wl,--wrap=usb_dwc_hal_core_soft_reset"
+                          "-Wl,--wrap=hid_host_install")  # badge_bsp_usb_keyboard.c
 endif()
 
 include(package_manager)

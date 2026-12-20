@@ -16,6 +16,9 @@
 // the app's devices are connected anew once its USB clients are registered (the replug in badge_bsp_usb_audio.c),
 // so the app gets the keyboard back. A key then never arrives twice.
 //
+// The games' HID code takes every HID interface, but reads only boot keyboards. So the BSP keeps the others from it
+// (the hid_host_install() wrapper below): the game does not see them, and the BSP reads them.
+//
 // Low-speed keyboards behind a hub (also a hub inside the keyboard, as in Apple's) do not enumerate with
 // ESP-IDF 6.0.2 on the P4's USB: "CHECK_SHORT_DEV_DESC FAILED". Full-speed keyboards and wireless receivers work.
 
@@ -26,6 +29,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
 #include "freertos/task.h"
 #include "usb/usb_helpers.h"
 #include "usb/usb_host.h"
@@ -386,6 +390,95 @@ static void client_cb(const usb_host_client_event_msg_t* msg, void* arg) {
     }
 }
 
+// ---- Keyboards that the app's HID driver would take and not understand ----
+
+// From espressif/usb_host_hid 1.2.1 (usb/hid_host.h): only apps with USB input have that component, so the BSP
+// cannot include it.
+typedef struct hid_interface* hid_host_device_handle_t;
+typedef void (*hid_host_driver_event_cb_t)(hid_host_device_handle_t handle, int event, void* arg);
+typedef struct {
+    bool                       create_background_task;
+    size_t                     task_priority;
+    size_t                     stack_size;
+    BaseType_t                 core_id;
+    hid_host_driver_event_cb_t callback;
+    void*                      callback_arg;
+} hid_host_driver_config_t;
+typedef struct {
+    uint8_t addr, iface_num, sub_class, proto;
+} hid_host_dev_params_t;
+#define HID_HOST_DRIVER_EVENT_CONNECTED 0
+
+esp_err_t __real_hid_host_install(const hid_host_driver_config_t* config) __attribute__((weak));
+esp_err_t hid_host_device_get_params(hid_host_device_handle_t handle, hid_host_dev_params_t* params)
+    __attribute__((weak));
+
+typedef struct {
+    hid_host_device_handle_t handle;
+    hid_host_dev_params_t    params;
+} app_hid_t;
+
+static QueueHandle_t              app_hid_queue;  // interfaces without boot protocol, for keyboard_task to look at
+static hid_host_driver_event_cb_t app_hid_cb;
+static void*                      app_hid_arg;
+
+// The app's HID driver found an interface. Runs in that driver's task; keyboard_task reads the report descriptor.
+static void app_hid_filter(hid_host_device_handle_t handle, int event, void* arg) {
+    (void)arg;
+    app_hid_t h = {.handle = handle};
+    if (event == HID_HOST_DRIVER_EVENT_CONNECTED && hid_host_device_get_params(handle, &h.params) == ESP_OK &&
+        !(h.params.sub_class == 1 && h.params.proto != 0) && xQueueSend(app_hid_queue, &h, 0) == pdTRUE) {
+        usb_host_client_unblock(client);
+        return;
+    }
+    app_hid_cb(handle, event, app_hid_arg);
+}
+
+// Does the interface have keys (and is it no gamepad)?
+static bool is_plain_keyboard(uint8_t addr, uint8_t iface) {
+    usb_device_handle_t dev;
+    if (usb_host_device_open(client, addr, &dev) != ESP_OK) return false;
+    bool                     keyboard = false;
+    const usb_config_desc_t* cfg      = NULL;
+    int                      offset   = 0;
+    if (usb_host_get_active_config_descriptor(dev, &cfg) == ESP_OK && cfg) {
+        const usb_intf_desc_t* intf = usb_parse_interface_descriptor(cfg, iface, 0, &offset);
+        hid_keys_t*            keys = intf ? read_report_descriptor(dev, intf, cfg->wTotalLength - offset) : NULL;
+        keyboard                    = keys && !keys->pad;
+        free(keys);
+    }
+    usb_host_device_close(client, dev);
+    return keyboard;
+}
+
+// Everything that is no keyboard goes on to the app; a keyboard stays for try_claim().
+static void sort_app_hid(void) {
+    app_hid_t h;
+    while (app_hid_queue && xQueueReceive(app_hid_queue, &h, 0) == pdTRUE) {
+        if (is_plain_keyboard(h.params.addr, h.params.iface_num)) {
+            ESP_LOGI(TAG, "USB device %u, interface %u: a keyboard that the BSP reads for the app", h.params.addr,
+                     h.params.iface_num);
+            continue;
+        }
+        hid_host_dev_params_t now;  // still there?
+        if (hid_host_device_get_params(h.handle, &now) == ESP_OK) {
+            app_hid_cb(h.handle, HID_HOST_DRIVER_EVENT_CONNECTED, app_hid_arg);
+        }
+    }
+}
+
+esp_err_t __wrap_hid_host_install(const hid_host_driver_config_t* config) {
+    if (!config || !config->callback || !client) return __real_hid_host_install(config);
+    if (!app_hid_queue) app_hid_queue = xQueueCreate(8, sizeof(app_hid_t));
+    if (!app_hid_queue) return __real_hid_host_install(config);
+    hid_host_driver_config_t mine = *config;
+    app_hid_cb                    = config->callback;
+    app_hid_arg                   = config->callback_arg;
+    mine.callback                 = app_hid_filter;
+    mine.callback_arg             = NULL;
+    return __real_hid_host_install(&mine);
+}
+
 static void keyboard_task(void* arg) {
     (void)arg;
     // Devices that were there before the client: as if they were just connected.
@@ -396,6 +489,7 @@ static void keyboard_task(void* arg) {
     }
     for (;;) {
         usb_host_client_handle_events(client, pdMS_TO_TICKS(250));
+        sort_app_hid();
         // A keyboard that went: closed once its transfer is back (the stack returns it as NO_DEVICE).
         for (int i = 0; i < MAX_KEYBOARDS; i++) {
             if (keyboards[i].used && keyboards[i].gone && !keyboards[i].in_flight) close_keyboard(&keyboards[i]);

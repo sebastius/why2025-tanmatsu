@@ -564,7 +564,7 @@ void app_main(void) {
     for (int i = 0; i < track_count; i++) {
         if (strcmp(tracks[i], cfg.last) == 0) start = i;
     }
-    current = start;
+    current = track_count ? start : -1;
     make_order();
     if (track_count && !play(start)) step(1);
 
@@ -629,7 +629,7 @@ void app_main(void) {
                         else step(-1);
                         break;
                     case BSP_INPUT_NAVIGATION_KEY_UP:
-                        if (show_list) list_sel = list_sel > 0 ? list_sel - 1 : track_count - 1;
+                        if (show_list) list_sel = list_sel > 0 ? list_sel - 1 : track_count ? track_count - 1 : 0;
                         else player_seek_position(-1);
                         break;
                     case BSP_INPUT_NAVIGATION_KEY_DOWN:
@@ -638,7 +638,7 @@ void app_main(void) {
                         break;
                     case BSP_INPUT_NAVIGATION_KEY_PGUP: list_sel = list_sel > 15 ? list_sel - 15 : 0; break;
                     case BSP_INPUT_NAVIGATION_KEY_PGDN:
-                        list_sel = list_sel + 15 < track_count ? list_sel + 15 : track_count - 1;
+                        list_sel = list_sel + 15 < track_count ? list_sel + 15 : track_count ? track_count - 1 : 0;
                         break;
                     case BSP_INPUT_NAVIGATION_KEY_RETURN:
                         if (show_list && track_count) {

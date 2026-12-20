@@ -26,6 +26,7 @@ typedef struct {
 typedef struct {
     uint8_t          fields;
     uint16_t         bytes;  // the longest report with keys
+    bool             pad;    // the interface is a gamepad or joystick as well
     hid_keys_field_t field[HID_KEYS_FIELDS];
 } hid_keys_t;
 
@@ -116,6 +117,11 @@ static inline bool hid_keys_parse(const uint8_t* d, size_t len, hid_keys_t* k) {
             case 0x90:  // output
             case 0xb0:  // feature
             case 0xa0:  // collection
+                if ((item & 0xfc) == 0xa0 && u == 1 && listed &&
+                    (usages[0] == 0x10004 || usages[0] == 0x10005 || usages[0] == 0x10008)) {
+                    k->pad = true;  // application collection: joystick, gamepad, multi-axis controller
+                }
+                // fall through
             case 0xc0:  // end collection: the local items end
                 listed   = 0;
                 have_min = false;
