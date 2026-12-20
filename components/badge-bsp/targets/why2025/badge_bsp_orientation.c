@@ -58,6 +58,14 @@ esp_err_t bsp_orientation_initialize(void) {
     return ESP_OK;
 }
 
+// Set the chip up once more after it lost its configuration (badge_bsp_rotation.c)
+esp_err_t why2025_orientation_restart(void) {
+    if (bmi.read == NULL) return ESP_ERR_INVALID_STATE;
+    int8_t rslt = bmi270_init(&bmi);
+    bmi2_error_codes_print_result(rslt);
+    return rslt == BMI2_OK ? ESP_OK : ESP_FAIL;
+}
+
 esp_err_t bsp_orientation_enable_gyroscope(void) {
     int8_t rslt;
 

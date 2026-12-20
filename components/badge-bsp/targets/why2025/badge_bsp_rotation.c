@@ -30,6 +30,7 @@
 
 #define POLL_MS       100
 #define STABLE_POLLS  5      // half a second in the new orientation
+#define LOST_POLLS    10     // a second without a measurement: the sensor lost its configuration
 #define MARGIN_DEG    30.0f  // within this of the new orientation (45 would flip at the boundary)
 #define MIN_TILT      4.9f   // m/s^2 of gravity in the plane of the screen (about 30 degrees from flat)
 
@@ -48,7 +49,10 @@ static volatile bool setting       = true;
 static bool          setting_read  = false;
 static volatile int  turn          = 0;  // how the badge is held: quarter turns clockwise from upright
 static int           last_reported = -1;
+static int           no_data       = 0;  // polls in a row without a measurement
 static volatile bool measured      = false;  // the first measurement after automatic rotation went on
+
+esp_err_t why2025_orientation_restart(void);  // badge_bsp_orientation.c
 
 // Called at the BSP's start (badge_bsp_audio.c), from the app's main task: the games ask for the rotation from a task
 // with its stack in PSRAM, and reading flash from there is an assert.
@@ -96,7 +100,11 @@ static void report_if_changed(void) {
 static int measure(float margin) {
     bool  ready = false;
     float ax = 0, ay = 0;
-    if (bsp_orientation_get(NULL, &ready, NULL, NULL, NULL, &ax, &ay, NULL) != ESP_OK || !ready) return -1;
+    if (bsp_orientation_get(NULL, &ready, NULL, NULL, NULL, &ax, &ay, NULL) != ESP_OK || !ready) {
+        no_data++;
+        return -1;
+    }
+    no_data = 0;
     if (sqrtf(ax * ax + ay * ay) < MIN_TILT) return -1;
     float deg = (atan2f(ay, ax) * (180.0f / (float)M_PI) - UPRIGHT_DEG) * CLOCKWISE_DIR;
     while (deg < 0) deg += 360.0f;
@@ -138,6 +146,15 @@ static void rotation_task(void* arg) {
             report_if_changed();
         }
         int now = measure(MARGIN_DEG);
+        if (no_data >= LOST_POLLS) {
+            // Starting the radio resets the chips on the I2C bus (the keyboard controller too, see
+            // badge_bsp_input.c): the accelerometer is off again then.
+            ESP_LOGW(TAG, "No data from the accelerometer, setting it up again");
+            no_data   = 0;
+            sensor_on = false;
+            if (why2025_orientation_restart() != ESP_OK) vTaskDelay(pdMS_TO_TICKS(5000));
+            continue;
+        }
         if (now >= 0 && now != turn) {
             count     = now == candidate ? count + 1 : 1;
             candidate = now;
@@ -158,7 +175,8 @@ static void rotation_task(void* arg) {
 static void wake(void) {
     if (task == NULL) {
         last_reported = bsp_display_get_rotation();
-        xTaskCreatePinnedToCore(rotation_task, "bsp-rotation", 3072, NULL, 3, &task, 0);
+        // Above the games: theirs run on core 0 at priority 5 without a pause, and at 3 this task hardly ever ran.
+        xTaskCreatePinnedToCore(rotation_task, "bsp-rotation", 3072, NULL, 6, &task, 0);
     } else {
         xTaskNotifyGive(task);
     }

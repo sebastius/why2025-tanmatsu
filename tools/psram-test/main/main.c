@@ -26,7 +26,7 @@
 #define EYE_BYTES    (256 * 1024)
 #define DELAYS       31
 #ifndef PSRAMTEST_EXPERIMENT
-#define PSRAMTEST_EXPERIMENT 10
+#define PSRAMTEST_EXPERIMENT 11
 #endif
 
 typedef struct {
@@ -568,6 +568,78 @@ static void experiment10(void) {
     }
 }
 
+// ---- Experiment 11: is this chip good? CPU and DMA writes to all of the PSRAM, per clock, with a verdict ----
+#include "esp_chip_info.h"
+#include "esp_mac.h"
+
+static void experiment11(size_t size) {
+    esp_chip_info_t chip;
+    esp_chip_info(&chip);
+    uint8_t mac[6] = {0};
+    esp_read_mac(mac, ESP_MAC_BASE);
+    // Only the last two bytes of the MAC: enough to tell boards apart in the results.
+    printf("PSRAMTEST11 ESP32-P4 rev v%d.%d, board %02x%02x, %u MB\n", chip.revision / 100, chip.revision % 100, mac[4],
+           mac[5], (unsigned)(size >> 20));
+    uint32_t*             src  = heap_caps_aligned_alloc(128, DMA_CHUNK, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+    SemaphoreHandle_t     done = xSemaphoreCreateBinary();
+    async_memcpy_config_t cfg  = ASYNC_MEMCPY_DEFAULT_CONFIG();
+    cfg.dma_burst_size         = 64;
+    async_memcpy_handle_t h    = NULL;
+    if (!src || !done || esp_async_memcpy_install_gdma_ahb(&cfg, &h) != ESP_OK) {
+        printf("PSRAMTEST11 no DMA\n");
+        return;
+    }
+    static const speed_t sp[] = {{400, 2}, {360, 2}, {320, 2}, {300, 2}, {280, 2}, {260, 2}, {240, 2}};
+    unsigned             good = 0;
+    for (int i = 0; i < (int)(sizeof(sp) / sizeof(sp[0])); i++) {
+        unsigned mhz = sp[i].mpll_mhz / sp[i].div;
+        set_clock(&sp[i]);
+        uint32_t cpu = 0, dma = 0, bad = 0, bits[32] = {0}, col[32] = {0}, lo = 0xffffffff, hi = 0;
+        for (int pass = 0; pass < 4; pass++) {
+            for (size_t off = 0; off < size; off += 1024 * 1024)
+                cpu += test_region(PSRAM_BASE + off / 4, 1024 * 1024, 0x11 + pass * 7907 + off + i, NULL, NULL);
+        }
+        for (int pass = 0; pass < 10; pass++) {
+            for (size_t off = 0; off < size; off += DMA_CHUNK) {
+                uint32_t* dst = PSRAM_BASE + off / 4;
+                uint32_t  x   = 0x1234 + pass * 7907 + off + i;
+                for (int k = 0; k < DMA_CHUNK / 4; k++) src[k] = next(&x);
+                if (esp_async_memcpy(h, dst, src, DMA_CHUNK, dma_done, done) != ESP_OK ||
+                    xSemaphoreTake(done, pdMS_TO_TICKS(1000)) != pdTRUE) {
+                    bad++;
+                    continue;
+                }
+                esp_cache_msync(dst, DMA_CHUNK, ESP_CACHE_MSYNC_FLAG_DIR_M2C);
+                for (int k = 0; k < DMA_CHUNK / 4; k++) {
+                    uint32_t d = dst[k] ^ src[k];
+                    if (!d) continue;
+                    dma++;
+                    for (int c = 0; c < 32; c++) bits[c] += (d >> c) & 1;
+                    uint32_t a = (uint32_t)&dst[k] - (uint32_t)PSRAM_BASE;
+                    col[(a & 0x7ff) >> 6]++;
+                    if (a < lo) lo = a;
+                    if (a > hi) hi = a;
+                }
+            }
+        }
+        bool ok = !cpu && !dma && !bad;
+        printf("PSRAMTEST11 %u MHz: %s, CPU %u errors in 8x32 MB, DMA %u in 10x32 MB", mhz, ok ? "good" : "BAD", (unsigned)cpu,
+               (unsigned)dma);
+        if (bad) printf(", %u transfers failed", (unsigned)bad);
+        if (dma) {
+            printf(", at %x..%x; bits", (unsigned)lo, (unsigned)hi);
+            for (int c = 0; c < 32; c++) if (bits[c]) printf(" %d:%u", c, (unsigned)bits[c]);
+            printf("; column");
+            for (int c = 0; c < 32; c++) if (col[c]) printf(" %x:%u", c << 6, (unsigned)col[c]);
+        }
+        printf("\n");
+        if (!ok) good = 0;
+        else if (!good) good = mhz;
+    }
+    if (good) printf("PSRAMTEST11 verdict: no errors from %u MHz down\n", good);
+    else printf("PSRAMTEST11 verdict: errors even at the lowest clock\n");
+}
+
 void app_main(void) {
     vTaskDelay(pdMS_TO_TICKS(500));
     size_t size = esp_psram_get_size();
@@ -576,6 +648,11 @@ void app_main(void) {
     printf("\nPSRAMTEST start: %u MB, IDF 200 MHz tuning: phase %d, dqs delay %d, data delay %d\n",
            (unsigned)(size >> 20), phase0, dqs0, data0);
 
+#if PSRAMTEST_EXPERIMENT == 11
+    experiment11(size);
+    printf("PSRAMTEST done\n");
+    for (;;) vTaskDelay(portMAX_DELAY);
+#endif
 #if PSRAMTEST_EXPERIMENT == 10
     experiment10();
     printf("PSRAMTEST done\n");
