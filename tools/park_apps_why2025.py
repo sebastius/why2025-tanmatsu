@@ -5,13 +5,15 @@ AppFS" on (the default) it first removes the least recently used apps that also 
 /int. So AppFS works as a cache and there is room for more apps than fit in it.
 
 Usage: park_apps_why2025.py [slug ...]        (default: every app below that has a build)
-Writes only into /sd/apps/<slug>/ of the apps named, over BadgeLink. Does not touch AppFS.
+Writes only into /sd/apps/<slug>/ of the apps named, over BadgeLink, and for ScummVM the engines of the same build
+into /sd/scummvm/engines (others do not load). Does not touch AppFS. Prints the progress after every app.
 """
 import json
 import pathlib
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BL = str(ROOT / "tools/badgelink-why.sh")
@@ -56,6 +58,12 @@ APPS = {
 }
 
 
+# slug: (folder with files that belong to the build, where they go on the card)
+COMPANIONS = {
+    "com.annejan.scummvm": ("apps/tanmatsu-scummvm/build/why2025-release/plugins", "/sd/scummvm/engines"),
+}
+
+
 def badgelink(*args, tries=4):
     for _ in range(tries):
         r = subprocess.run([BL, *args], env={**__import__("os").environ, "BADGELINK_ACTIVE": "1"},
@@ -94,7 +102,15 @@ def stage(slug, folder, binary, extra, out):
 def main(slugs):
     slugs = slugs or [s for s, (f, b, _) in APPS.items() if (ROOT / f / b).exists()]
     subprocess.run([BL, "fs", "list", "/sd"], capture_output=True)  # switch the badge into BadgeLink mode
-    for slug in slugs:
+    def companions(slug):
+        folder, remote = COMPANIONS.get(slug, (None, None))
+        return [(p, f"{remote}/{p.name}") for p in sorted((ROOT / folder).glob("*.plg"))] if folder else []
+
+    # The time is nearly all in the binaries, so their sizes give the progress
+    todo = {s: (ROOT / APPS[s][0] / APPS[s][1]).stat().st_size + sum(p.stat().st_size for p, _ in companions(s))
+            for s in slugs}
+    total, done, start = sum(todo.values()), 0, time.time()
+    for count, slug in enumerate(slugs, 1):
         folder, binary, extra = APPS[slug]
         remote = f"/sd/apps/{slug}"
         with tempfile.TemporaryDirectory() as tmp:
@@ -105,7 +121,12 @@ def main(slugs):
             for name in names:
                 badgelink("fs", "upload", f"{remote}/{name}", str(pathlib.Path(tmp) / name))
             size = sum((pathlib.Path(tmp) / n).stat().st_size for n in names)
-        print(f"{slug}: {len(names)} files, {size // 1024} KB in {remote}")
+        for path, target in companions(slug):
+            badgelink("fs", "upload", target, str(path))
+        done += todo[slug]
+        left = (time.time() - start) * (total - done) / done / 60
+        print(f"{slug}: {len(names)} files, {size // 1024} KB in {remote}; "
+              f"{count} of {len(slugs)}, {100 * done // total}%, about {left:.0f} min left", flush=True)
 
 
 if __name__ == "__main__":
