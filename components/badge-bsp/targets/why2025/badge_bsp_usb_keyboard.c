@@ -65,6 +65,8 @@ typedef struct {
 static usb_host_client_handle_t client;
 static keyboard_t               keyboards[MAX_KEYBOARDS];
 static pending_t                pending[MAX_PENDING];
+static volatile int64_t         last_new_device;  // when a device was last found
+static volatile int             new_devices;      // how many were found (hubs do not count)
 
 // ---- From USB usage to the badge's keys ----
 
@@ -382,6 +384,8 @@ static void add_pending(uint8_t addr) {
 static void client_cb(const usb_host_client_event_msg_t* msg, void* arg) {
     (void)arg;
     if (msg->event == USB_HOST_CLIENT_EVENT_NEW_DEV) {
+        last_new_device = esp_timer_get_time();
+        new_devices++;
         add_pending(msg->new_dev.address);
     } else if (msg->event == USB_HOST_CLIENT_EVENT_DEV_GONE) {
         for (int i = 0; i < MAX_KEYBOARDS; i++) {
@@ -489,12 +493,14 @@ static void keyboard_task(void* arg) {
     }
     for (;;) {
         usb_host_client_handle_events(client, pdMS_TO_TICKS(250));
-        sort_app_hid();
         // A keyboard that went: closed once its transfer is back (the stack returns it as NO_DEVICE).
         for (int i = 0; i < MAX_KEYBOARDS; i++) {
             if (keyboards[i].used && keyboards[i].gone && !keyboards[i].in_flight) close_keyboard(&keyboards[i]);
         }
         int64_t now = esp_timer_get_time();
+        // Not while other devices are still being found.
+        if (now - last_new_device < CLAIM_DELAY_US) continue;
+        sort_app_hid();
         for (int i = 0; i < MAX_PENDING; i++) {
             if (pending[i].addr && now >= pending[i].due) {
                 uint8_t addr    = pending[i].addr;
@@ -503,6 +509,15 @@ static void keyboard_task(void* arg) {
             }
         }
     }
+}
+
+// For badge_bsp_usb_audio.c: the devices that enumerated completely, and when the last one did
+int why2025_usb_new_devices(void) {
+    return new_devices;
+}
+
+int64_t why2025_usb_last_new_device(void) {
+    return last_new_device;
 }
 
 esp_err_t why2025_usb_keyboard_start(void) {

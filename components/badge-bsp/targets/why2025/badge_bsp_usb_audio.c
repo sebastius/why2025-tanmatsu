@@ -196,6 +196,9 @@ static bool has_other_devices(void) {
     return other;
 }
 
+int     why2025_usb_new_devices(void);      // badge_bsp_usb_keyboard.c
+int64_t why2025_usb_last_new_device(void);  // badge_bsp_usb_keyboard.c
+
 static void replug_task_entry(void* arg) {
     (void)arg;
     for (;;) {
@@ -205,11 +208,20 @@ static void replug_task_entry(void* arg) {
         }
         if (!has_other_devices()) continue;
         ESP_LOGI(TAG, "reconnecting the USB devices so the app sees them");
-        replug_until = esp_timer_get_time() + 3 * 1000 * 1000;
-        usb_host_lib_set_root_port_power(false);
-        vTaskDelay(pdMS_TO_TICKS(200));
-        set_fsls_only();
-        usb_host_lib_set_root_port_power(true);
+        int before = why2025_usb_new_devices();  // all since the start, so what was connected
+        for (int attempt = 0; attempt < 2; attempt++) {
+            int count    = why2025_usb_new_devices();
+            replug_until = esp_timer_get_time() + 3 * 1000 * 1000;
+            usb_host_lib_set_root_port_power(false);
+            vTaskDelay(pdMS_TO_TICKS(200));
+            set_fsls_only();
+            usb_host_lib_set_root_port_power(true);
+            // A device that fails to enumerate stays away until the port is powered again.
+            for (int i = 0; i < 40 && why2025_usb_new_devices() - count < before; i++) vTaskDelay(pdMS_TO_TICKS(100));
+            count = why2025_usb_new_devices() - count;
+            if (count >= before) break;
+            ESP_LOGW(TAG, "%d of %d USB devices came back", count, before);
+        }
     }
 }
 
@@ -332,7 +344,17 @@ static void event_task_entry(void* arg) {
         usb_audio_event_t e;
         if (xQueueReceive(events, &e, portMAX_DELAY) != pdTRUE) continue;
         if (e.is_driver) {
-            if (e.event == UAC_HOST_DRIVER_EVENT_TX_CONNECTED) open_device(e.addr, e.iface);
+            if (e.event != UAC_HOST_DRIVER_EVENT_TX_CONNECTED) continue;
+            // Starting the stream while another device on the hub is still enumerating stalls that enumeration, and
+            // the device (a wireless mouse's receiver) is often lost: wait until no more devices come.
+            // Counted from now at least: this device itself may not have been counted yet.
+            int64_t start = esp_timer_get_time();
+            for (int i = 0; i < 30; i++) {
+                int64_t last = why2025_usb_last_new_device();
+                if (esp_timer_get_time() - (last > start ? last : start) >= 700 * 1000) break;
+                vTaskDelay(pdMS_TO_TICKS(100));
+            }
+            open_device(e.addr, e.iface);
         } else if (e.event == UAC_HOST_DRIVER_EVENT_DISCONNECTED) {
             close_device(e.handle);
         }
