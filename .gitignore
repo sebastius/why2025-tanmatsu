@@ -24,6 +24,7 @@ __pycache__/
 !/apps/tanmatsu-supaplex
 !/apps/tanmatsu-tic80
 !/apps/tanmatsu-tiberiandawn
+!/apps/why-xwing
 !/apps/why-comicchat/
 /apps/why-comicchat/sdkconfig_*
 !/apps/why-fahrplan/

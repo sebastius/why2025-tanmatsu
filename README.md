@@ -102,6 +102,9 @@ is Command & Conquer: Tiberian Dawn on the same Vanilla Conquer port layer as Re
 `/sd/cnc` from the freeware C&C Gold CDs; `tools/wifi_apps_why2025.py <address> --data <folder>` sends game data
 like that over WiFi with SD Fetch.
 
+`apps/why-xwing` (submodule, [sebastius/why2025-xwing](https://github.com/sebastius/why2025-xwing), GPL-3.0) is X-Wing
+(1994) on [OpenXW](https://github.com/elyosh/OpenXW). It needs your own copy of the game in `/sd/xwing/xw94`.
+
 ## Hardware notes
 
 - The bottom (main) USB-C port goes through a USB switch (FSUSB42): P4 GPIO2 = 0 connects the P4's high-speed USB

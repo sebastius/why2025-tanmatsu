@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-20",
   "launcher": "4091c1b",
   "repo": "77405fd",
   "parts": {
@@ -425,6 +425,32 @@
           "files": 60
         }
       ]
+    },
+    {
+      "slug": "com.github.sebastius.xwing",
+      "title": "X-Wing (OpenXW)",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "The 1994 space combat simulator, on the open-source engine OpenXW: intro, menus, missions, AdLib music. Arrow keys steer, Ctrl fires; no mouse yet. Bring your own game: put game.ins and game.gog of GOG's X-Wing Special Edition (1994 CD) in /sd/xwing/xw94.",
+      "file": "sd/com.github.sebastius.xwing/xwing-why2025.bin",
+      "size": 2512624,
+      "md5": "55235b6caa3072ca2c0273bf08ca8bdc",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "xwing-why2025.bin",
+        "extras": [
+          {
+            "file": "xwing/resources.zip",
+            "folder": "xwing/resources/"
+          }
+        ]
+      }
     },
     {
       "slug": "com.annejan.supaplex",

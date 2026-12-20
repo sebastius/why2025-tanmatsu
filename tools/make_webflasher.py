@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Collect the current builds into docs/firmware/ for the web flasher (GitHub Pages).
 
-Usage: tools/make_webflasher.py
+Usage: tools/make_webflasher.py                    everything below
+       tools/make_webflasher.py --only <slug> ...  only these apps; the launcher and the other apps stay as published
 
 Takes the builds from:
   tanmatsu-launcher/build/why2025        (make build DEVICE=why2025 FAT=1)
@@ -57,6 +58,8 @@ APPS = [  # (slug, title, binary, metadata folder)
      "apps/tanmatsu-tiberiandawn/metadata"),
     ("com.github.sebastius.omf", "One Must Fall 2097", "apps/why-omf/build/why2025/application.bin",
      "apps/why-omf/metadata"),
+    ("com.github.sebastius.xwing", "X-Wing (OpenXW)", "apps/why-xwing/build/why2025/application.bin",
+     "apps/why-xwing/metadata"),
     ("com.annejan.supaplex", "Supaplex", "apps/tanmatsu-supaplex/build/why2025/application.bin",
      "apps/tanmatsu-supaplex/metadata"),
     # AnneJan's game ports (apps/tanmatsu-*, clones that are not part of this repository)
@@ -117,11 +120,15 @@ CATEGORIES = {
     "com.annejan.snes": "Emulators", "com.annejan.amiga": "Emulators", "com.annejan.scummvm": "Emulators",
     "com.annejan.frotz": "Emulators", "com.github.sebastius.pc": "Emulators",
     "com.github.sebastius.tiberiandawn": "Games", "com.github.sebastius.omf": "Games",
+    "com.github.sebastius.xwing": "Games",
 }
 CATEGORY_ORDER = ["Games", "Emulators", "Programming", "Media", "Internet", "Events", "Tools"]
 
 # Extra files from this site that an app wants on the SD card: (zip in docs/firmware, unpacked into this folder)
-SD_EXTRAS = {"com.annejan.scummvm": [("scummvm/engines-why2025.zip", "scummvm/engines/")]}
+SD_EXTRAS = {"com.annejan.scummvm": [("scummvm/engines-why2025.zip", "scummvm/engines/")],
+             "com.github.sebastius.xwing": [("xwing/resources.zip", "xwing/resources/")]}
+# Those of SD_EXTRAS that an app's build makes: zip in docs/firmware -> source
+EXTRA_FILES = {"xwing/resources.zip": "apps/why-xwing/build/why2025/resources.zip"}  # its sd_resources.py
 
 
 def load_park():
@@ -165,13 +172,13 @@ def sd_files(park, slug):
     return {"files": files, "exe": exe}
 
 
-def appfs_image():
-    """An empty AppFS (the first install writes no apps), and each app on its own for "Apps" (docs/js/appfs.js)."""
-    appfs = load_appfs()
-    fs = appfs.AppFS(APPFS_SIZE)
+def collect_apps(only=None):
+    """Each app on its own for "Apps" (docs/js/appfs.js): its manifest entry; the files go to docs/firmware/sd/."""
     park, gamedata = load_park(), load_gamedata()
     apps = []
     for slug, title, path, meta_dir in APPS:
+        if only and slug not in only:
+            continue
         if not (ROOT / path).exists():
             print(f"WARNING: {path} is missing, {title} is left out", file=sys.stderr)
             continue
@@ -193,15 +200,24 @@ def appfs_image():
                  "category": CATEGORIES.get(slug, "Games" if slug.startswith("com.annejan.") else "Tools")}
         if sd:
             sd["extras"] = [{"file": f, "folder": d} for f, d in SD_EXTRAS.get(slug, [])]
+            for x in sd["extras"]:
+                if x["file"] in EXTRA_FILES:
+                    (OUT / x["file"]).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(ROOT / EXTRA_FILES[x["file"]], OUT / x["file"])
             entry["sd"] = sd
         if gamedata.get(slug):
             entry["data"] = gamedata[slug]
         apps.append(entry)
-    data = bytes(fs.get_data())
+    return apps
+
+
+def appfs_image():
+    """An empty AppFS: the first install writes no apps."""
+    data = bytes(load_appfs().AppFS(APPFS_SIZE).get_data())
     # Only up to the last used 4 KB: the rest is free (0xFF) in the metadata anyway.
     end = len(data.rstrip(b"\xff"))
     end = (end + 4095) // 4096 * 4096
-    return data[:end], apps
+    return data[:end]
 
 
 # The launcher's repository client (main/repository_client.c) as static files on GitHub Pages. The WHY2025
@@ -271,7 +287,29 @@ def git_rev(path):
         return None
 
 
+def update_apps(slugs):
+    """Publish only these apps: replace or add their entries in the published manifest and repository."""
+    known = [a[0] for a in APPS]
+    for s in slugs:
+        if s not in known:
+            raise SystemExit(f"unknown app: {s}")
+    manifest = json.loads((OUT / "manifest.json").read_text())
+    new = {a["slug"]: a for a in collect_apps(slugs)}
+    if set(new) != set(slugs):
+        raise SystemExit("not every app has a build: nothing changed in the manifest")
+    apps = {a["slug"]: a for a in manifest["apps"]} | new
+    manifest["apps"] = sorted(apps.values(), key=lambda a: known.index(a["slug"]))
+    manifest["date"] = datetime.date.today().isoformat()
+    repository(manifest["apps"])
+    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print("updated", ", ".join(slugs))
+
+
 def main():
+    if sys.argv[1:2] == ["--only"] and sys.argv[2:]:
+        return update_apps(sys.argv[2:])
+    if sys.argv[1:]:
+        raise SystemExit(__doc__)
     if OUT.exists():
         shutil.rmtree(OUT)
     manifest = {
@@ -287,7 +325,7 @@ def main():
         dst = OUT / group / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         if src is None and name == "appfs.bin":
-            data, manifest["apps"] = appfs_image()
+            data, manifest["apps"] = appfs_image(), collect_apps()
         elif src is None:
             data = fat_image()
         else:

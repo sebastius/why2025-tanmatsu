@@ -52,3 +52,6 @@
 [submodule "apps/why-th/components/opl/ymfm"]
 	path = apps/why-th/components/opl/ymfm
 	url = https://github.com/aaronsgiles/ymfm.git
+[submodule "apps/why-xwing"]
+	path = apps/why-xwing
+	url = https://github.com/sebastius/why2025-xwing.git

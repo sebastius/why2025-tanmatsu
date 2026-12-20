@@ -31,6 +31,7 @@ APPS = {
     "com.github.sebastius.immich": ("apps/why-immich", "build/why2025/application.bin", []),
     "com.github.sebastius.mmbasic": ("apps/why-mmbasic", "build/why2025/application.bin", []),
     "com.github.sebastius.omf": ("apps/why-omf", "build/why2025/application.bin", []),
+    "com.github.sebastius.xwing": ("apps/why-xwing", "build/why2025/application.bin", []),
     "com.github.sebastius.themehospital": ("apps/why-th", "build/why2025/application.bin", []),
     "com.annejan.supaplex": ("apps/tanmatsu-supaplex", "build/why2025/application.bin", []),
     "com.annejan.quake": ("apps/tanmatsu-quake", "build/why2025-release/application.bin", []),
