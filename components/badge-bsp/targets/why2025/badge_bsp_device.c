@@ -10,10 +10,10 @@
 #include "esp_err.h"
 #include "sdkconfig.h"
 
-// The WHY2025 PSRAM makes write errors above 160 MHz (tools/psram-test of why2025-tanmatsu). Stock
-// ESP-IDF has no 150 MHz option and silently falls back to 200 MHz for an unknown one.
-#if CONFIG_SPIRAM && CONFIG_SPIRAM_SPEED > 160
-#error "PSRAM above 160 MHz is not reliable on the WHY2025: set CONFIG_SPIRAM_SPEED_150M (needs tools/patch_esp_idf.sh)"
+// On the WHY2025, DMA writes to the PSRAM (the SD card) flip bits from 140 MHz, writes by the CPU from 160 MHz
+// (tools/psram-test of why2025-tanmatsu). Stock ESP-IDF has no 120 MHz option and silently falls back to 200 MHz for an unknown one.
+#if CONFIG_SPIRAM && CONFIG_SPIRAM_SPEED > 120
+#error "PSRAM above 120 MHz is not reliable on the WHY2025: set CONFIG_SPIRAM_SPEED_120M (needs tools/patch_esp_idf.sh)"
 #endif
 
 static i2c_master_bus_handle_t i2c_bus_handle_internal   = NULL;

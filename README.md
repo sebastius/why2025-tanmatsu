@@ -114,9 +114,12 @@ like that over WiFi with SD Fetch.
   side port is plugged into USB power; otherwise use a powered hub.
 - P4 GPIO12 = C6 CHIP_PU, GPIO13 = C6 BOOT, GPIO15 = P4 RX ← C6 TX, GPIO16 = P4 TX → C6 RX.
 - The display must run RGB565 end to end (DPI output and panel COLMOD); RGB888 from a 565 framebuffer shows garbage.
-- PSRAM runs at 150 MHz (the Tanmatsu: 200 MHz). On the badge we measured with `tools/psram-test`, writes above
-  160 MHz flip bit 23 (one data line, always at offset 0x6C0 of a 2 KB page); 150 MHz showed no errors at all.
-  **To do:** get back to 200 MHz (other badges, write timing, the M.2 connector).
+- PSRAM runs at 120 MHz (the Tanmatsu: 200 MHz). On the one badge we measured with `tools/psram-test`, writes at
+  higher clocks flip bit 23 (one data line, always at offset 0x6C0 of a 2 KB page). Writes by the CPU fail from
+  160 MHz; writes by DMA on the AHB bus, such as files read from the SD card, already at 150 MHz (2730 errors in
+  309 MB, all in PSRAM 3-4 MB) and 140 MHz (13 in 1104 MB). 130 and 120 MHz: none in 1 GB. 120 MHz leaves a margin
+  and costs Quake about 11% of its frame rate compared with 150 MHz.
+  **To do:** run the test on more badges and Tanmatsus, and get back to 200 MHz (write timing, supply).
 - Sound: a MAX98357A class D amplifier on I2S, one channel, no volume control of its own. The M.2 card's I2S net
   names do not match the carrier's; what counts is the amplifier side: P4 GPIO24 = SD_MODE (amplifier on, 10 kΩ
   pull-down), GPIO25 = LRCLK, GPIO26 = BCLK, GPIO27 = DIN. The BSP mixes left and right and applies the volume to

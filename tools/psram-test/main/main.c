@@ -26,7 +26,7 @@
 #define EYE_BYTES    (256 * 1024)
 #define DELAYS       31
 #ifndef PSRAMTEST_EXPERIMENT
-#define PSRAMTEST_EXPERIMENT 7
+#define PSRAMTEST_EXPERIMENT 10
 #endif
 
 typedef struct {
@@ -426,6 +426,148 @@ static void experiment7(size_t size) {
     }
 }
 
+// ---- Experiment 8: errors per clock from 160 MHz down, with the failing bits and columns ----
+static void experiment8(size_t size) {
+    temperature_sensor_handle_t ts = NULL;
+    temperature_sensor_config_t tc = TEMPERATURE_SENSOR_CONFIG_DEFAULT(10, 80);
+    if (temperature_sensor_install(&tc, &ts) == ESP_OK) temperature_sensor_enable(ts);
+    static const speed_t sp[] = {{400, 2}, {320, 2}, {300, 2}, {280, 2}, {260, 2}, {240, 2}, {400, 4}, {300, 2}};
+    for (int i = 0; i < (int)(sizeof(sp) / sizeof(sp[0])); i++) {
+        set_clock(&sp[i]);
+        uint32_t total = 0, up = 0, bits[32] = {0}, col[32] = {0};
+        int      passes = 0;
+        int64_t  t0     = esp_timer_get_time();
+        while (esp_timer_get_time() - t0 < 25LL * 1000000) {
+            for (size_t off = 0; off < size; off += 1024 * 1024) {
+                ecount = 0;
+                total += test_addrs(PSRAM_BASE + off / 4, 1024 * 1024, 0x88 + passes * 7907 + off + i, passes & 1);
+                for (int k = 0; k < ecount; k++) {
+                    for (int b = 0; b < 32; b++) bits[b] += (exor[k] >> b) & 1;
+                    col[(eaddr[k] & 0x7ff) >> 6]++;
+                    if (ewant[k] & exor[k]) up++;
+                }
+            }
+            passes++;
+        }
+        float c = 0;
+        if (ts) temperature_sensor_get_celsius(ts, &c);
+        printf("PSRAMTEST8 %u MHz: %u errors in %dx%u MB, chip %d C, 1->0 %u; bits", (unsigned)(sp[i].mpll_mhz / sp[i].div),
+               (unsigned)total, passes, (unsigned)(size >> 20), (int)c, (unsigned)up);
+        for (int b = 0; b < 32; b++) if (bits[b]) printf(" %d:%u", b, (unsigned)bits[b]);
+        printf("; column");
+        for (int b = 0; b < 32; b++) if (col[b]) printf(" %x:%u", b << 6, (unsigned)col[b]);
+        printf("\n");
+    }
+}
+
+// ---- Experiment 9: writes by DMA instead of by the CPU's cache, per clock and burst size ----
+#include "esp_async_memcpy.h"
+#include "esp_heap_caps.h"
+#include "freertos/semphr.h"
+
+#define DMA_CHUNK (32 * 1024)
+
+static bool dma_done(async_memcpy_handle_t h, async_memcpy_event_t* e, void* arg) {
+    BaseType_t woken = pdFALSE;
+    xSemaphoreGiveFromISR((SemaphoreHandle_t)arg, &woken);
+    return woken;
+}
+
+static void experiment9(size_t size) {
+    uint32_t*         src  = heap_caps_aligned_alloc(128, DMA_CHUNK, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+    SemaphoreHandle_t done = xSemaphoreCreateBinary();
+    if (!src || !done) {
+        printf("PSRAMTEST9 no memory\n");
+        return;
+    }
+    static const speed_t sp[]     = {{400, 2}, {320, 2}, {300, 2}, {280, 2}, {260, 2}, {240, 2}, {400, 4}};
+    static const int     bursts[] = {16, 32, 64, 128};
+    for (int axi = 0; axi < 2; axi++) {
+        for (int b = 0; b < 4; b++) {
+            async_memcpy_config_t cfg = ASYNC_MEMCPY_DEFAULT_CONFIG();
+            cfg.dma_burst_size        = bursts[b];
+            async_memcpy_handle_t h   = NULL;
+            esp_err_t res = axi ? esp_async_memcpy_install_gdma_axi(&cfg, &h) : esp_async_memcpy_install_gdma_ahb(&cfg, &h);
+            if (res != ESP_OK) {
+                printf("PSRAMTEST9 %s burst %d: not possible (%x)\n", axi ? "AXI" : "AHB", bursts[b], res);
+                continue;
+            }
+            for (int i = 0; i < (int)(sizeof(sp) / sizeof(sp[0])); i++) {
+                set_clock(&sp[i]);
+                uint32_t total = 0, bits[32] = {0}, col[32] = {0}, lo = 0xffffffff, hi = 0, bad = 0;
+                int64_t  t0     = esp_timer_get_time();
+                int      passes = 0;
+                for (; passes < 3 || esp_timer_get_time() - t0 < 4LL * 1000000; passes++) {
+                    for (size_t off = 0; off < size; off += DMA_CHUNK) {
+                        uint32_t* dst  = PSRAM_BASE + off / 4;
+                        uint32_t  seed = 0x99 + passes * 7907 + off + i, x = seed;
+                        for (int k = 0; k < DMA_CHUNK / 4; k++) src[k] = next(&x);
+                        if (esp_async_memcpy(h, dst, src, DMA_CHUNK, dma_done, done) != ESP_OK ||
+                            xSemaphoreTake(done, pdMS_TO_TICKS(1000)) != pdTRUE) {
+                            bad++;
+                            continue;
+                        }
+                        esp_cache_msync(dst, DMA_CHUNK, ESP_CACHE_MSYNC_FLAG_DIR_M2C);
+                        for (int k = 0; k < DMA_CHUNK / 4; k++) {
+                            uint32_t d = dst[k] ^ src[k];
+                            if (!d) continue;
+                            total++;
+                            for (int c = 0; c < 32; c++) bits[c] += (d >> c) & 1;
+                            uint32_t a = (uint32_t)&dst[k] - (uint32_t)PSRAM_BASE;
+                            col[(a & 0x7ff) >> 6]++;
+                            if (a < lo) lo = a;
+                            if (a > hi) hi = a;
+                        }
+                    }
+                }
+                printf("PSRAMTEST9 %s burst %d, %u MHz: %u errors in %dx32 MB", axi ? "AXI" : "AHB", bursts[b],
+                       (unsigned)(sp[i].mpll_mhz / sp[i].div), (unsigned)total, passes);
+                if (bad) printf(", %u transfers failed", (unsigned)bad);
+                if (total) {
+                    printf(", %x..%x; bits", (unsigned)lo, (unsigned)hi);
+                    for (int c = 0; c < 32; c++) if (bits[c]) printf(" %d:%u", c, (unsigned)bits[c]);
+                    printf("; column");
+                    for (int c = 0; c < 32; c++) if (col[c]) printf(" %x:%u", c << 6, (unsigned)col[c]);
+                }
+                printf("\n");
+            }
+            esp_async_memcpy_uninstall(h);
+        }
+    }
+}
+
+// ---- Experiment 10: long soak of DMA writes (AHB, as the SD card's) to the weak area, 2-5 MB ----
+static void experiment10(void) {
+    uint32_t*         src  = heap_caps_aligned_alloc(128, DMA_CHUNK, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+    SemaphoreHandle_t done = xSemaphoreCreateBinary();
+    async_memcpy_config_t cfg = ASYNC_MEMCPY_DEFAULT_CONFIG();
+    cfg.dma_burst_size        = 64;
+    async_memcpy_handle_t h   = NULL;
+    if (!src || !done || esp_async_memcpy_install_gdma_ahb(&cfg, &h) != ESP_OK) return;
+    static const speed_t sp[] = {{300, 2}, {280, 2}, {260, 2}, {240, 2}};
+    for (int i = 0; i < 4; i++) {
+        set_clock(&sp[i]);
+        uint32_t total = 0, bad = 0, mb = 0, x = 0x1010 + i;
+        int64_t  t0 = esp_timer_get_time(), limit = (i == 0 ? 20LL : 75LL) * 1000000;
+        while (esp_timer_get_time() - t0 < limit) {
+            for (size_t off = 2 << 20; off < 5 << 20; off += DMA_CHUNK) {
+                uint32_t* dst = PSRAM_BASE + off / 4;
+                for (int k = 0; k < DMA_CHUNK / 4; k++) src[k] = next(&x);
+                if (esp_async_memcpy(h, dst, src, DMA_CHUNK, dma_done, done) != ESP_OK ||
+                    xSemaphoreTake(done, pdMS_TO_TICKS(1000)) != pdTRUE) {
+                    bad++;
+                    continue;
+                }
+                esp_cache_msync(dst, DMA_CHUNK, ESP_CACHE_MSYNC_FLAG_DIR_M2C);
+                for (int k = 0; k < DMA_CHUNK / 4; k++) total += dst[k] != src[k];
+            }
+            mb += 3;
+        }
+        printf("PSRAMTEST10 AHB DMA to 2-5 MB, %u MHz: %u errors in %u MB (%u transfers failed)\n",
+               (unsigned)(sp[i].mpll_mhz / sp[i].div), (unsigned)total, (unsigned)mb, (unsigned)bad);
+    }
+}
+
 void app_main(void) {
     vTaskDelay(pdMS_TO_TICKS(500));
     size_t size = esp_psram_get_size();
@@ -434,6 +576,21 @@ void app_main(void) {
     printf("\nPSRAMTEST start: %u MB, IDF 200 MHz tuning: phase %d, dqs delay %d, data delay %d\n",
            (unsigned)(size >> 20), phase0, dqs0, data0);
 
+#if PSRAMTEST_EXPERIMENT == 10
+    experiment10();
+    printf("PSRAMTEST done\n");
+    for (;;) vTaskDelay(portMAX_DELAY);
+#endif
+#if PSRAMTEST_EXPERIMENT == 9
+    experiment9(size);
+    printf("PSRAMTEST done\n");
+    for (;;) vTaskDelay(portMAX_DELAY);
+#endif
+#if PSRAMTEST_EXPERIMENT == 8
+    experiment8(size);
+    printf("PSRAMTEST done\n");
+    for (;;) vTaskDelay(portMAX_DELAY);
+#endif
 #if PSRAMTEST_EXPERIMENT == 7
     experiment7(size);
     printf("PSRAMTEST done\n");
