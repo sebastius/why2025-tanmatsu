@@ -116,12 +116,15 @@ static void save_timer_cb(void* arg) {
     }
 }
 
+void why2025_rotation_load_setting(void);  // badge_bsp_rotation.c
+
 static void load_master(void) {
     esp_err_t res = nvs_flash_init();  // ESP_OK when the app already did it
     if (res != ESP_OK) {
         ESP_LOGW(TAG, "No NVS (%s), master volume %u%%", esp_err_to_name(res), master);
         return;
     }
+    why2025_rotation_load_setting();
     nvs_handle_t nvs;
     if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &nvs) == ESP_OK) {
         uint8_t value = 0;

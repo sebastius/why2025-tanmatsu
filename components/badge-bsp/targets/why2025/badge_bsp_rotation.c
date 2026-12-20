@@ -20,6 +20,7 @@
 #include "bsp/orientation.h"
 #include "esp_err.h"
 #include "esp_log.h"
+#include "esp_memory_utils.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "nvs.h"
@@ -49,8 +50,11 @@ static volatile int  turn          = 0;  // how the badge is held: quarter turns
 static int           last_reported = -1;
 static volatile bool measured      = false;  // the first measurement after automatic rotation went on
 
-static void load_setting(void) {
-    if (setting_read) return;
+// Called at the BSP's start (badge_bsp_audio.c), from the app's main task: the games ask for the rotation from a task
+// with its stack in PSRAM, and reading flash from there is an assert.
+void why2025_rotation_load_setting(void) {
+    uint8_t on_stack = 0;
+    if (setting_read || esp_ptr_external_ram(&on_stack)) return;
     setting_read = true;
     nvs_handle_t nvs;
     if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &nvs) == ESP_OK) {
@@ -61,7 +65,7 @@ static void load_setting(void) {
 }
 
 static bool active(void) {
-    load_setting();
+    why2025_rotation_load_setting();
     return app_enabled && setting;
 }
 
@@ -176,7 +180,7 @@ bool bsp_display_get_auto_rotation(void) {
 }
 
 esp_err_t bsp_display_set_auto_rotation_setting(bool enable) {
-    load_setting();
+    why2025_rotation_load_setting();
     setting = enable;
     nvs_handle_t nvs;
     esp_err_t    res = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &nvs);
@@ -190,7 +194,7 @@ esp_err_t bsp_display_set_auto_rotation_setting(bool enable) {
 }
 
 bool bsp_display_get_auto_rotation_setting(void) {
-    load_setting();
+    why2025_rotation_load_setting();
     return setting;
 }
 
