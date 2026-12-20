@@ -6,9 +6,10 @@
 // with the same modifiers and Fn combinations. Keys the badge does not have (F7-F12, Home, End, Page Up/Down,
 // Insert, Delete) give their scancode and, where there is one, their navigation event. The Menu key is Fn.
 //
-// The keyboard is read in boot protocol (8-byte reports, the same for every keyboard), by a USB client of the
-// BSP's own on the BSP's USB host (badge_bsp_usb_audio.c). The USB hardware polls the keyboard; the CPU only
-// runs when a key goes down or up.
+// A keyboard is read in boot protocol (8-byte reports, the same for every keyboard) when it has it. Others, like
+// home-made ones on a Raspberry Pi Pico, are read by their HID report descriptor (usb_hid_keys.h). That is done by
+// a USB client of the BSP's own on the BSP's USB host (badge_bsp_usb_audio.c). The USB hardware polls the keyboard;
+// the CPU only runs when the keyboard reports something.
 //
 // Apps with their own USB keyboard code (the game ports, Theme Hospital) go first: the BSP claims a keyboard
 // only 1.5 s after it is connected, and leaves it alone when an app has claimed it by then. With the BSP's host
@@ -18,14 +19,17 @@
 // Low-speed keyboards behind a hub (also a hub inside the keyboard, as in Apple's) do not enumerate with
 // ESP-IDF 6.0.2 on the P4's USB: "CHECK_SHORT_DEV_DESC FAILED". Full-speed keyboards and wireless receivers work.
 
+#include <stdlib.h>
 #include <string.h>
 #include "bsp/input.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "usb/usb_helpers.h"
 #include "usb/usb_host.h"
+#include "usb_hid_keys.h"
 
 static char const TAG[] = "BSP USB keyboard";
 
@@ -45,7 +49,8 @@ typedef struct {
     usb_device_handle_t dev;
     uint8_t             iface;
     usb_transfer_t*     xfer;
-    uint8_t             prev[8];
+    uint8_t             down[32];  // the usages that are down, one bit each
+    hid_keys_t*         keys;      // where the keys are in a report (PSRAM)
 } keyboard_t;
 
 typedef struct {
@@ -124,37 +129,36 @@ static void usage_event(uint8_t usage, bool pressed) {
     }
 }
 
-static bool contains(const uint8_t* keys, uint8_t usage) {
-    for (int i = 2; i < 8; i++) {
-        if (keys[i] == usage) return true;
-    }
-    return false;
-}
+// What a boot keyboard sends: modifiers, a reserved byte, 6 keys
+static const hid_keys_t boot_keys = {
+    .fields = 2,
+    .bytes  = 8,
+    .field  = {{.size = 1, .count = 8, .bit = 0, .usage = 0xe0}, {.array = true, .size = 8, .count = 6, .bit = 16}},
+};
 
-// One boot report: what changed since the previous one. Releases first, then presses.
-static void handle_report(keyboard_t* kb, const uint8_t* r) {
-    if (r[2] == 0x01) return;  // too many keys at once (rollover): keep the old state
-    uint8_t changed = r[0] ^ kb->prev[0];
-    for (int b = 0; b < 8; b++) {
-        if ((changed & (1 << b)) && !(r[0] & (1 << b))) why2025_input_key(modifier_key[b], false);
+// The new set of usages that are down: releases first, then presses; modifiers (0xe0-0xe7) go down before the keys.
+static void handle_keys(keyboard_t* kb, const uint8_t now[32]) {
+    for (int u = 4; u < 256; u++) {
+        int byte = u / 8, bit = 1 << (u % 8);
+        if (!(kb->down[byte] & bit) || (now[byte] & bit)) continue;
+        if (u >= 0xe0 && u <= 0xe7) why2025_input_key(modifier_key[u - 0xe0], false);
+        else usage_event((uint8_t)u, false);
     }
-    for (int i = 2; i < 8; i++) {
-        if (kb->prev[i] > 3 && !contains(r, kb->prev[i])) usage_event(kb->prev[i], false);
+    for (int i = 0; i < 256; i++) {
+        int u = (i + 0xe0) & 0xff;  // the modifiers first
+        int byte = u / 8, bit = 1 << (u % 8);
+        if (u < 4 || (kb->down[byte] & bit) || !(now[byte] & bit)) continue;
+        if (u >= 0xe0 && u <= 0xe7) why2025_input_key(modifier_key[u - 0xe0], true);
+        else usage_event((uint8_t)u, true);
     }
-    for (int b = 0; b < 8; b++) {
-        if ((changed & (1 << b)) && (r[0] & (1 << b))) why2025_input_key(modifier_key[b], true);
-    }
-    for (int i = 2; i < 8; i++) {
-        if (r[i] > 3 && !contains(kb->prev, r[i])) usage_event(r[i], true);
-    }
-    memcpy(kb->prev, r, 8);
+    memcpy(kb->down, now, sizeof(kb->down));
 }
 
 // ---- The USB client ----
 
 static void release_all(keyboard_t* kb) {
-    static const uint8_t none[8] = {0};
-    handle_report(kb, none);
+    static const uint8_t none[32] = {0};
+    handle_keys(kb, none);
 }
 
 static void close_keyboard(keyboard_t* kb) {
@@ -162,6 +166,7 @@ static void close_keyboard(keyboard_t* kb) {
     usb_host_interface_release(client, kb->dev, kb->iface);
     usb_host_transfer_free(kb->xfer);
     usb_host_device_close(client, kb->dev);
+    free(kb->keys);
     memset(kb, 0, sizeof(*kb));
     ESP_LOGI(TAG, "keyboard gone");
 }
@@ -171,8 +176,12 @@ static void report_cb(usb_transfer_t* xfer) {
     keyboard_t* kb = xfer->context;
     kb->in_flight  = false;
     if (kb->gone) return;  // keyboard_task closes it
-    if (xfer->status == USB_TRANSFER_STATUS_COMPLETED && xfer->actual_num_bytes >= 8) {
-        handle_report(kb, xfer->data_buffer);
+    if (xfer->status == USB_TRANSFER_STATUS_COMPLETED) {
+        uint8_t now[32];
+        memcpy(now, kb->down, sizeof(now));
+        if (hid_keys_read(kb->keys ? kb->keys : &boot_keys, xfer->data_buffer, xfer->actual_num_bytes, now)) {
+            handle_keys(kb, now);
+        }
     }
     if (xfer->status == USB_TRANSFER_STATUS_COMPLETED || xfer->status == USB_TRANSFER_STATUS_TIMED_OUT) {
         if (usb_host_transfer_submit(xfer) == ESP_OK) kb->in_flight = true;
@@ -208,6 +217,105 @@ static void class_request(usb_device_handle_t dev, uint8_t request, uint16_t val
     if (ctrl_done) usb_host_transfer_free(t);  // else it may still complete later: leave it (a few bytes)
 }
 
+// Where the keys are in the reports of a HID interface without the boot protocol, from its report descriptor (PSRAM;
+// free() it). NULL: it has no keys.
+static hid_keys_t* read_report_descriptor(usb_device_handle_t dev, const usb_intf_desc_t* intf, size_t left) {
+    // The HID descriptor (type 0x21) right after the interface has the report descriptor's length
+    const uint8_t* d   = (const uint8_t*)intf;
+    size_t         len = 0;
+    for (size_t i = d[0]; i + 9 <= left && d[i] >= 2 && d[i + 1] != USB_B_DESCRIPTOR_TYPE_INTERFACE; i += d[i]) {
+        if (d[i + 1] == 0x21 && d[i] >= 9) {
+            len = d[i + 7] | d[i + 8] << 8;
+            break;
+        }
+    }
+    usb_transfer_t* t = NULL;
+    if (!len || len > 2048) return NULL;
+    size_t mps   = 64;  // an IN transfer asks for whole packets
+    size_t bytes = sizeof(usb_setup_packet_t) + (len + mps - 1) / mps * mps;
+    if (usb_host_transfer_alloc(bytes, 0, &t) != ESP_OK) return NULL;
+    usb_setup_packet_t* setup = (usb_setup_packet_t*)t->data_buffer;
+    setup->bmRequestType =
+        USB_BM_REQUEST_TYPE_DIR_IN | USB_BM_REQUEST_TYPE_TYPE_STANDARD | USB_BM_REQUEST_TYPE_RECIP_INTERFACE;
+    setup->bRequest     = USB_B_REQUEST_GET_DESCRIPTOR;
+    setup->wValue       = 0x2200;
+    setup->wIndex       = intf->bInterfaceNumber;
+    setup->wLength      = len;
+    t->device_handle    = dev;
+    t->bEndpointAddress = 0;
+    t->callback         = ctrl_cb;
+    t->num_bytes        = bytes;
+    ctrl_done           = false;
+    esp_err_t res       = usb_host_transfer_submit_control(client, t);
+    for (int i = 0; res == ESP_OK && i < 50 && !ctrl_done; i++) usb_host_client_handle_events(client, pdMS_TO_TICKS(10));
+    if (res == ESP_OK && !ctrl_done) return NULL;  // it may still complete later: leave the transfer
+    hid_keys_t* keys = NULL;
+    if (res == ESP_OK && t->status == USB_TRANSFER_STATUS_COMPLETED && t->actual_num_bytes > (int)sizeof(*setup)) {
+        keys = heap_caps_malloc(sizeof(*keys), MALLOC_CAP_SPIRAM);
+        if (keys && !hid_keys_parse(t->data_buffer + sizeof(*setup), t->actual_num_bytes - sizeof(*setup), keys)) {
+            free(keys);
+            keys = NULL;
+        }
+    } else {
+        ESP_LOGW(TAG, "no report descriptor from interface %u: %s, status %d", intf->bInterfaceNumber,
+                 esp_err_to_name(res), t->status);
+    }
+    usb_host_transfer_free(t);
+    return keys;
+}
+
+// What a device is that the BSP does not take as a keyboard, for the log: it enumerated, but no key will come.
+static void log_skipped(usb_device_handle_t dev, uint8_t addr, const usb_config_desc_t* cfg) {
+    const usb_device_desc_t* desc = NULL;
+    usb_device_info_t        info = {0};
+    usb_host_get_device_descriptor(dev, &desc);
+    usb_host_device_info(dev, &info);
+    ESP_LOGI(TAG, "USB device %u (%04x:%04x, class %u, %s speed) has no keyboard:", addr,
+             desc ? desc->idVendor : 0, desc ? desc->idProduct : 0, desc ? desc->bDeviceClass : 0,
+             info.speed == USB_SPEED_LOW ? "low" : info.speed == USB_SPEED_FULL ? "full" : "high");
+    int                        offset = 0;
+    const usb_standard_desc_t* d      = (const usb_standard_desc_t*)cfg;
+    while ((d = usb_parse_next_descriptor_of_type(d, cfg->wTotalLength, USB_B_DESCRIPTOR_TYPE_INTERFACE, &offset))) {
+        const usb_intf_desc_t* i = (const usb_intf_desc_t*)d;
+        ESP_LOGI(TAG, "  interface %u.%u: class %u/%u/%u, %u endpoints", i->bInterfaceNumber, i->bAlternateSetting,
+                 i->bInterfaceClass, i->bInterfaceSubClass, i->bInterfaceProtocol, i->bNumEndpoints);
+    }
+}
+
+// Claim the interface and start reading it. `keys` (NULL: boot protocol) is the keyboard's on success.
+static bool claim(keyboard_t* kb, usb_device_handle_t dev, uint8_t addr, const usb_intf_desc_t* intf,
+                  const usb_ep_desc_t* ep, hid_keys_t* keys) {
+    if (usb_host_interface_claim(client, dev, intf->bInterfaceNumber, intf->bAlternateSetting) != ESP_OK) {
+        ESP_LOGI(TAG, "keyboard on USB device %u: the app reads it itself", addr);
+        return false;
+    }
+    if (!keys) class_request(dev, 0x0b, 0, intf->bInterfaceNumber);  // SET_PROTOCOL: boot
+    class_request(dev, 0x0a, 0, intf->bInterfaceNumber);             // SET_IDLE: report only changes
+    size_t mps   = USB_EP_DESC_GET_MPS(ep);
+    size_t bytes = keys ? keys->bytes : 8;
+    if (mps) bytes = (bytes + mps - 1) / mps * mps;  // an IN transfer asks for whole packets
+    if (!mps || usb_host_transfer_alloc(bytes, 0, &kb->xfer) != ESP_OK) {
+        usb_host_interface_release(client, dev, intf->bInterfaceNumber);
+        return false;
+    }
+    kb->used                   = true;
+    kb->addr                   = addr;
+    kb->dev                    = dev;
+    kb->iface                  = intf->bInterfaceNumber;
+    kb->keys                   = keys;
+    kb->xfer->device_handle    = dev;
+    kb->xfer->bEndpointAddress = ep->bEndpointAddress;
+    kb->xfer->callback         = report_cb;
+    kb->xfer->context          = kb;
+    kb->xfer->num_bytes        = bytes;
+    if (usb_host_transfer_submit(kb->xfer) == ESP_OK) kb->in_flight = true;
+    const usb_device_desc_t* desc = NULL;
+    usb_host_get_device_descriptor(dev, &desc);
+    ESP_LOGI(TAG, "keyboard on USB device %u (%04x:%04x, interface %u, %s protocol)", addr, desc ? desc->idVendor : 0,
+             desc ? desc->idProduct : 0, intf->bInterfaceNumber, keys ? "report" : "boot");
+    return true;
+}
+
 static void try_claim(uint8_t addr) {
     keyboard_t* kb = NULL;
     for (int i = 0; i < MAX_KEYBOARDS; i++) {
@@ -216,52 +324,41 @@ static void try_claim(uint8_t addr) {
     }
     if (!kb) return;
     usb_device_handle_t dev;
-    if (usb_host_device_open(client, addr, &dev) != ESP_OK) return;  // gone already
+    esp_err_t           res = usb_host_device_open(client, addr, &dev);
+    if (res != ESP_OK) {  // gone already
+        ESP_LOGI(TAG, "USB device %u does not open: %s", addr, esp_err_to_name(res));
+        return;
+    }
     const usb_config_desc_t* cfg = NULL;
     if (usb_host_get_active_config_descriptor(dev, &cfg) != ESP_OK || !cfg) {
         usb_host_device_close(client, dev);
         return;
     }
-    int                        offset = 0;
-    const usb_standard_desc_t* d      = (const usb_standard_desc_t*)cfg;
-    while ((d = usb_parse_next_descriptor_of_type(d, cfg->wTotalLength, USB_B_DESCRIPTOR_TYPE_INTERFACE, &offset))) {
-        const usb_intf_desc_t* intf = (const usb_intf_desc_t*)d;
-        if (intf->bInterfaceClass != USB_CLASS_HID || intf->bInterfaceSubClass != 1 ||
-            intf->bInterfaceProtocol != 1) {
-            continue;  // not a boot keyboard
+    // First an interface with the boot protocol; only without one, what the report descriptors say.
+    bool found = false;
+    for (int pass = 0; pass < 2 && !found; pass++) {
+        int                        offset = 0;
+        const usb_standard_desc_t* d      = (const usb_standard_desc_t*)cfg;
+        while (!found && (d = usb_parse_next_descriptor_of_type(d, cfg->wTotalLength, USB_B_DESCRIPTOR_TYPE_INTERFACE,
+                                                                &offset))) {
+            const usb_intf_desc_t* intf = (const usb_intf_desc_t*)d;
+            bool                   boot = intf->bInterfaceSubClass == 1 && intf->bInterfaceProtocol == 1;
+            if (intf->bInterfaceClass != USB_CLASS_HID || boot != (pass == 0)) continue;
+            const usb_ep_desc_t* ep = NULL;
+            for (int e = 0; e < intf->bNumEndpoints; e++) {
+                int                  ep_offset = offset;
+                const usb_ep_desc_t* c = usb_parse_endpoint_descriptor_by_index(intf, e, cfg->wTotalLength, &ep_offset);
+                if (c && USB_EP_DESC_GET_XFERTYPE(c) == USB_TRANSFER_TYPE_INTR && USB_EP_DESC_GET_EP_DIR(c)) ep = c;
+            }
+            if (!ep) continue;
+            hid_keys_t* keys = NULL;
+            if (!boot && !(keys = read_report_descriptor(dev, intf, cfg->wTotalLength - offset))) continue;
+            found = true;
+            if (claim(kb, dev, addr, intf, ep, keys)) return;
+            free(keys);
         }
-        const usb_ep_desc_t* ep = NULL;
-        for (int e = 0; e < intf->bNumEndpoints; e++) {
-            int                  ep_offset = offset;
-            const usb_ep_desc_t* c = usb_parse_endpoint_descriptor_by_index(intf, e, cfg->wTotalLength, &ep_offset);
-            if (c && USB_EP_DESC_GET_XFERTYPE(c) == USB_TRANSFER_TYPE_INTR && USB_EP_DESC_GET_EP_DIR(c)) ep = c;
-        }
-        if (!ep) continue;
-        if (usb_host_interface_claim(client, dev, intf->bInterfaceNumber, intf->bAlternateSetting) != ESP_OK) {
-            ESP_LOGI(TAG, "keyboard on USB device %u: the app reads it itself", addr);
-            break;
-        }
-        class_request(dev, 0x0b, 0, intf->bInterfaceNumber);  // SET_PROTOCOL: boot
-        class_request(dev, 0x0a, 0, intf->bInterfaceNumber);  // SET_IDLE: report only changes
-        size_t mps = USB_EP_DESC_GET_MPS(ep);
-        if (mps < 8) mps = 8;
-        if (usb_host_transfer_alloc(mps, 0, &kb->xfer) != ESP_OK) {
-            usb_host_interface_release(client, dev, intf->bInterfaceNumber);
-            break;
-        }
-        kb->used                    = true;
-        kb->addr                    = addr;
-        kb->dev                     = dev;
-        kb->iface                   = intf->bInterfaceNumber;
-        kb->xfer->device_handle     = dev;
-        kb->xfer->bEndpointAddress  = ep->bEndpointAddress;
-        kb->xfer->callback          = report_cb;
-        kb->xfer->context           = kb;
-        kb->xfer->num_bytes         = mps;
-        if (usb_host_transfer_submit(kb->xfer) == ESP_OK) kb->in_flight = true;
-        ESP_LOGI(TAG, "keyboard on USB device %u", addr);
-        return;
     }
+    if (!found) log_skipped(dev, addr, cfg);
     usb_host_device_close(client, dev);
 }
 
