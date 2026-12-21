@@ -1,0 +1,23 @@
+Command: cmake -G Ninja -B /home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025 -DPYTHON_DEPS_CHECKED=1 -DPYTHON=/home/deby13/.espressif/python_env/idf6.0_py3.13_env/bin/python -DESP_PLATFORM=1 -DSDKCONFIG=sdkconfig_why2025 -DSDKCONFIG_DEFAULTS=sdkconfigs/general;sdkconfigs/why2025;sdkconfigs/cpc -DIDF_TARGET=esp32p4 -DCCACHE_ENABLE=False /home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/bt/host/nimble/Kconfig.in:1421: BT_NIMBLE_MESH_PROVISIONER: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/fatfs/Kconfig:230: FATFS_PRINT_LLI: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/fatfs/Kconfig:235: FATFS_PRINT_FLOAT: 'default 0' is not a valid bool value (only 'y' and 'n' are allowed). Value is treated as 'n'.
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/bootloader/Kconfig.projbuild:385: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/bootloader/Kconfig.projbuild:425: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/bt/common/Kconfig.in:131: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/bt/host/nimble/Kconfig.in:1016: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/esp_hw_support/./lowpower/port/esp32p4/Kconfig.p4_rev3_mspi_workaround:6: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/esp_mm/Kconfig:20: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/openthread/Kconfig:106: Deprecation notice: hex literal '0' without '0x' prefix detected. In the next major version, hex literals will be required to have a '0x' prefix.
+Loading defaults file /home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/sdkconfigs/general...
+Loading defaults file /home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/sdkconfigs/why2025...
+NOTE: /tmp/kconfgen_tmp6bs9qris:16: CONFIG_LCD_DSI_ISR_IRAM_SAFE was replaced with CONFIG_LCD_DSI_ISR_CACHE_SAFE
+Loading defaults file /home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/sdkconfigs/cpc...
+NOTE: Kconfig parser version: 1
+NOTE: Kconfig defaults policy: use sdkconfig
+NOTE: Status: Finished with notifications
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/esp_wifi/Kconfig:273: ESP_WIFI_IRAM_OPT has user-set value y from /tmp/kconfgen_tmp6bs9qris but is not visible (disabled dependency)
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/esp_wifi/Kconfig:282: ESP_WIFI_EXTRA_IRAM_OPT has user-set value n from /tmp/kconfgen_tmppbbjfsgw but is not visible (disabled dependency)
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/esp_wifi/Kconfig:291: ESP_WIFI_RX_IRAM_OPT has user-set value y from /tmp/kconfgen_tmp6bs9qris but is not visible (disabled dependency)
+NOTE: /home/deby13/esp/esp-idf-v6.0.2/components/esp_wifi/Kconfig:349: ESP_WIFI_SLP_IRAM_OPT has user-set value n from /tmp/kconfgen_tmppbbjfsgw but is not visible (disabled dependency)
+NOTE: /home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/managed_components/nicolaielectronics__esp-hosted-tanmatsu/Kconfig:1733: ESP_HOSTED_HOST_RESTART_NO_COMMUNICATION_WITH_SLAVE has user-set value n from /tmp/kconfgen_tmp6bs9qris but is not visible (disabled dependency)
