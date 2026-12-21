@@ -9,6 +9,7 @@ Takes the builds from:
   c6-hosted/fork/slave/build             (ESP-Hosted slave for the C6)
   tools/c6-uart-bridge/build             (P4 program that lets the host flash the C6)
   APPS below                             (each app's build/why2025/application.bin)
+  tools/external_apps.json               (apps published in their author's own repository)
 and writes the binaries, an empty AppFS image and the internal FAT image (/int) with the launcher's
 files for the first install, each app on its own for "Apps", the ScummVM engines of this build, and
 manifest.json.
@@ -83,6 +84,15 @@ APPS = [  # (slug, title, binary, metadata folder)
      "apps/tanmatsu-tic80/src/system/tanmatsu/appfs"),
 ]
 
+# Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked
+# against their pinned hashes into build/external/ (tools/external_apps.py)
+sys.path.insert(0, str(ROOT / "tools"))
+import external_apps  # noqa: E402
+
+EXTERNAL = external_apps.entries()
+APPS += [(e["slug"], e["title"], f"{external_apps.folder(e)}/{external_apps.binary(e)}",
+          f"{external_apps.folder(e)}/metadata") for e in EXTERNAL]
+
 # (group, name in docs/firmware/<group>/, source, flash address)
 PARTS = [
     ("p4", "bootloader.bin", "tanmatsu-launcher/build/why2025/bootloader/bootloader.bin", 0x2000),
@@ -122,6 +132,7 @@ CATEGORIES = {
     "com.github.sebastius.tiberiandawn": "Games", "com.github.sebastius.omf": "Games",
     "com.github.sebastius.xwing": "Games",
 }
+CATEGORIES.update({e["slug"]: e["category"] for e in EXTERNAL if e.get("category")})
 CATEGORY_ORDER = ["Games", "Emulators", "Programming", "Media", "Internet", "Events", "Tools"]
 
 # Extra files from this site that an app wants on the SD card: (zip in docs/firmware, unpacked into this folder)
@@ -175,6 +186,7 @@ def sd_files(park, slug):
 def collect_apps(only=None):
     """Each app on its own for "Apps" (docs/js/appfs.js): its manifest entry; the files go to docs/firmware/sd/."""
     park, gamedata = load_park(), load_gamedata()
+    external_apps.fetch_all()
     apps = []
     for slug, title, path, meta_dir in APPS:
         if only and slug not in only:

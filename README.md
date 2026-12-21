@@ -62,6 +62,18 @@ internal storage and empty AppFS); the apps, also AnneJan's game ports (`apps/ta
 `tools/port_app_to_why2025.py`), are installed afterwards one by one under *Apps*. The page also says per game where
 its data goes on the SD card.
 
+Apps that live in their author's own repository are not copied in here as sources or builds. Instead
+`tools/external_apps.json` names the folder where the author publishes the app (`metadata.json`, icons, licence
+and the binary named in it) and pins each file with its SHA-256. `tools/make_webflasher.py` and
+`tools/park_apps_why2025.py` download such an app into `build/external/` and leave it out when a file differs
+from its pin, so a new upload changes nothing here until it is reviewed and pinned:
+
+    tools/external_apps.py pin <slug>    # download the current files, check the binary, write the hashes
+
+To add an app, add an entry (slug, title, category, `repository_url`, `source` ending in `/`) and pin it. The
+binary must be an ESP32-P4 AppFS image built against this repository's BSP (`components/badge-bsp`, PSRAM at
+120 MHz), or it misses the badge's fixes.
+
 ## Flashing from the command line
 
 The side USB-C port is a CH340 on the P4's console UART, with the usual auto-reset.

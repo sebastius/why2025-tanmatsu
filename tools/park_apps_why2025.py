@@ -63,6 +63,12 @@ COMPANIONS = {
     "com.annejan.scummvm": ("apps/tanmatsu-scummvm/build/why2025-release/plugins", "/sd/scummvm/engines"),
 }
 
+# Apps from their author's own repository (tools/external_apps.py), fetched into build/external/
+sys.path.insert(0, str(ROOT / "tools"))
+import external_apps  # noqa: E402
+
+APPS.update({e["slug"]: external_apps.park_entry(e) for e in external_apps.entries()})
+
 
 def badgelink(*args, tries=4):
     for _ in range(tries):
@@ -100,6 +106,7 @@ def stage(slug, folder, binary, extra, out):
 
 
 def main(slugs):
+    external_apps.fetch_all()
     slugs = slugs or [s for s, (f, b, _) in APPS.items() if (ROOT / f / b).exists()]
     subprocess.run([BL, "fs", "list", "/sd"], capture_output=True)  # switch the badge into BadgeLink mode
     def companions(slug):
