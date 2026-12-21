@@ -1,0 +1,12 @@
+dependencies:
+  cmake_utilities: 0.*
+  idf: '>=5.4'
+description: TCA8418
+issues: https://github.com/Nicolai-Electronics/esp32-component-tca8418/issues
+license: MIT
+repository: git://github.com/Nicolai-Electronics/esp32-component-tca8418.git
+repository_info:
+  commit_sha: 2dbc7243f71e159979047d28831855e5530356bb
+  path: .
+url: https://github.com/Nicolai-Electronics/esp32-component-tca8418
+version: 1.0.0

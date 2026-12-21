@@ -1,0 +1,29 @@
+# Chaos Paint Canvas: BLE through the ESP32-C6, applied after general and why2025.
+# NimBLE host on the P4, no local controller; HCI over ESP-Hosted (VHCI on the SDIO link). Same switches as
+# ESP-Hosted's examples/host_nimble_bleprph_host_only_vhci/sdkconfig.defaults. The C6 firmware is not changed:
+# it already shares its BLE controller (c6-hosted/fork/slave/sdkconfig: CONFIG_ESP_HOSTED_CP_BT=y).
+CONFIG_BT_ENABLED=y
+CONFIG_BT_CONTROLLER_DISABLED=y
+CONFIG_BT_BLUEDROID_ENABLED=n
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_TRANSPORT_UART=n
+CONFIG_ESP_HOSTED_ENABLE_BT_NIMBLE=y
+CONFIG_ESP_HOSTED_NIMBLE_HCI_VHCI=y
+
+# Both roles in one binary: beacon = peripheral + broadcaster, painter = central + observer
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=y
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=y
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=y
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=y
+CONFIG_BT_NIMBLE_GATT_CLIENT=y
+CONFIG_BT_NIMBLE_GATT_SERVER=y
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=4
+CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=256
+# Legacy advertising and scanning API (ble_gap_adv_start / ble_gap_disc)
+CONFIG_BT_NIMBLE_EXT_ADV=n
+# No bonding data in the launcher's NVS
+CONFIG_BT_NIMBLE_NVS_PERSIST=n
+CONFIG_BT_NIMBLE_LOG_LEVEL_WARNING=y
+
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y

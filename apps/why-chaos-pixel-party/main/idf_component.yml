@@ -1,0 +1,14 @@
+dependencies:
+  idf: ">=6.0.2"
+  # The WHY2025 badge BSP (display, keyboard, storage, power) from sebastius/why2025-tanmatsu, fetched by
+  # tools/get_deps.sh into third_party/ at a pinned commit.
+  badgeteam/badge-bsp:
+    version: "*"
+    override_path: "../../../components/badge-bsp"
+  # Same versions as the WHY2025 launcher apps: ESP-Hosted host side for the ESP32-C6 radio.
+  nicolaielectronics/tanmatsu-wifi: "=1.3.1"
+  nicolaielectronics/wifi-manager: "=0.3.0"
+  nicolaielectronics/esp-hosted-tanmatsu:
+    version: "=2.12.3~1"
+    rules:
+      - if: target == esp32p4

@@ -1,0 +1,27 @@
+{
+  "name": "Chaos Pixel Party",
+  "description": "Collaborative pixel art over Bluetooth LE. Choose Painter or Beacon. Painters near a beacon draw together on the canvas of its zone.",
+  "categories": [
+    "graphics"
+  ],
+  "version": "0.3.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Chaos Pixel Party contributors",
+  "license_type": "MIT",
+  "application": [
+    {
+      "targets": [
+        "why2025"
+      ],
+      "revision": 1,
+      "bsp_version": 2,
+      "type": "appfs",
+      "executable": "cpc-why2025.bin"
+    }
+  ],
+  "license_file": "LICENSE"
+}
