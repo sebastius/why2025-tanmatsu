@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>WHY2025-badge: PSRAM-voeding van de ESP32-P4</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; line-height: 1.4; color: #111; }
+  h1 { font-size: 18pt; margin: 0 0 2mm 0; }
+  h2 { font-size: 13pt; margin: 7mm 0 2mm 0; border-bottom: 1px solid #999; padding-bottom: 1mm; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  h3 { font-size: 11pt; margin: 5mm 0 1.5mm 0; }
+  p { margin: 0 0 2.5mm 0; }
+  .meta { color: #444; font-size: 9pt; margin-bottom: 4mm; }
+  .box { border: 1.5px solid #c00; padding: 2.5mm 3.5mm; margin: 3mm 0; background: #fff6f6; }
+  .note { border: 1px solid #888; padding: 2mm 3mm; margin: 3mm 0; background: #f6f6f6; font-size: 9pt; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm 0; font-size: 9pt; }
+  th, td { border: 1px solid #999; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  td.bad { background: #fde2e2; }
+  td.ok { background: #e2f4e4; }
+  figure { margin: 3mm 0; page-break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid #bbb; }
+  figcaption { font-size: 8.5pt; color: #333; margin-top: 1mm; text-align: left; }
+  .two { display: flex; gap: 4mm; }
+  .two figure { flex: 1; }
+  ol, ul { margin: 0 0 2.5mm 0; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  .check td:first-child { width: 7mm; text-align: center; }
+  .pb { page-break-before: always; }
+  table, ul, ol, .note, .box { break-inside: avoid; page-break-inside: avoid; }
+  @media print { .screen { display: none; } }
+  @media screen { body { max-width: 190mm; margin: 10mm auto; } }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; }
+</style>
+</head>
+<body>
+
+<h1>WHY2025-badge: PSRAM-voeding van de ESP32-P4 verkeerd aangesloten</h1>
+<div class="meta">Analyse, meting vooraf en mogelijke reparatie van de M.2-kaart. 23 december 2026.<br>
+Bron: <code>gitlab.com/why2025/team-badge/Hardware</code>, map <code>M2/</code> (schema én printontwerp, laatste wijziging augustus 2025).
+Vergeleken met de datasheet van de ESP32-P4, de Schematic Checklist van Espressif en het Tanmatsu-ontwerp.<br><span class="screen">Printbare versie: <a href="psram-voeding.pdf">psram-voeding.pdf</a></span></div>
+
+<div class="box"><b>In het kort.</b> Pin 59 en 67 van de ESP32-P4 zijn <b>VDD_PSRAM_0</b> en <b>VDD_PSRAM_1</b>: de voeding van
+de IO van het PSRAM in de chip. Die moeten <b>1,65 tot 1,95 V</b> krijgen (normaal 1,8 V), uit de eigen LDO van de chip op pin 72
+(<b>VDDO_PSRAM</b>). Op de M.2-kaart van de WHY2025-badge hangen pin 59 en 67 aan <b>+3,3 V</b>. Pin 72 gaat alleen naar één
+condensator van 100 nF en verder nergens heen. Schema en print zijn hierin gelijk; het is dus geen tekenfout die op de print is
+rechtgezet. In het schemasymbool heten pin 59 en 67 ten onrechte <code>VDDPST</code>, waardoor ze eruitzien als gewone 3,3 V-IO-voeding.</div>
+
+<p><b>Waarom dit ertoe doet.</b> Op deze badges geeft het PSRAM bitfouten zodra het sneller loopt. Op de ene badge vanaf 140 MHz
+en alleen bij DMA-schrijfacties, op een andere al bij 120 MHz bij gewone schrijfacties (de geheugentest van ESP-IDF faalt daar bij
+het opstarten). Een PSRAM-IO die op bijna het dubbele van de aanbevolen spanning draait, verklaart zulke marginale timing en de
+spreiding tussen chips. Het verklaart ook waarom het veranderen van de PSRAM-LDO-spanning (1,75 tot 1,95 V) nooit iets uitmaakte:
+die LDO voedt het PSRAM op deze kaart helemaal niet.</p>
+
+<p><b>Nog niet bewezen.</b> Deze analyse komt uit de ontwerpbestanden. Stap 1 hieronder bevestigt de fout met een multimeter op een
+echte kaart. De reparatie in stap 2 is nog door niemand uitgevoerd.</p>
+
+<h2>1. Wat Espressif voorschrijft</h2>
+<table>
+<tr><th>Pin</th><th>Naam (datasheet)</th><th>Functie</th><th>Spanning</th><th>Ontkoppeling (checklist)</th></tr>
+<tr><td>59</td><td>VDD_PSRAM_0</td><td>voeding PSRAM-IO (in de chip)</td><td>1,65 / 1,8 / 1,95 V (min/typ/max)</td><td>0,1 µF + 1 µF bij de pin</td></tr>
+<tr><td>67</td><td>VDD_PSRAM_1</td><td>voeding PSRAM-IO (in de chip)</td><td>1,65 / 1,8 / 1,95 V</td><td>0,1 µF + 1 µF bij de pin</td></tr>
+<tr><td>72</td><td>VDDO_PSRAM</td><td>uitgang van de PSRAM-LDO (VO2), voedt pin 59 en 67</td><td>door de firmware ingesteld, typisch 1,8 tot 1,9 V</td><td>condensator bij de uitgang</td></tr>
+</table>
+<p>De Schematic Checklist zegt letterlijk dat VDD_PSRAM_0 en VDD_PSRAM_1 de voeding zijn van de PSRAM-IO, werkspanning 1,65 tot
+1,95 V, gevoed door VDDO_PSRAM, met 0,1 µF + 1 µF bij beide pinnen. Het verschil tussen chiprevisie v1.x en v3.x zit elders (pin 54);
+voor deze pinnen is het voor alle revisies hetzelfde.</p>
+
+<h2>2. Wat er op de M.2-kaart van de WHY2025-badge zit</h2>
+<figure><img src="sch_psram.png" style="max-width:92%">
+<figcaption>Figuur 1. Schema van de M.2-kaart, blad MCU, voedingsdeel van de P4 (U2B). Pin 59 en 67 liggen in het symbool op
+elkaar (daarom staat er een onleesbaar “69”), heten <code>VDDPST</code> en hangen aan +3,3 V. Pin 72 (VFB2/VO2, net VMEM) is
+gelabeld als “1.8v 0.1A OUTPUT” en gaat alleen naar C16.</figcaption></figure>
+
+<table>
+<tr><th>Pin</th><th>Espressif</th><th>WHY2025 M.2-kaart</th><th>Tanmatsu (ter vergelijking)</th></tr>
+<tr><td>59 VDD_PSRAM_0</td><td>VDDO_PSRAM (1,8 V)</td><td class="bad">+3,3 V, met C10 (100 nF)</td><td class="ok">net VPSRAM = pin 72</td></tr>
+<tr><td>67 VDD_PSRAM_1</td><td>VDDO_PSRAM (1,8 V)</td><td class="bad">+3,3 V, met C14 (100 nF), plus een via onder de chip</td><td class="ok">net VPSRAM = pin 72</td></tr>
+<tr><td>72 VDDO_PSRAM</td><td>naar pin 59 en 67</td><td class="bad">net VMEM: alleen C16 (100 nF), verder nergens</td><td class="ok">VPSRAM met 100 nF + 1 µF en een 2,0 V-zener als beveiliging</td></tr>
+</table>
+
+<h2>3. Waar het zit op de print</h2>
+<p>De M.2-kaart is 22 × 42 mm en heeft 4 koperlagen. De P4 zit op de bovenkant. Pin 59, 67 en 72 liggen aan de rechterkant van de
+chip (bovenaanzicht, M.2-contacten onder). De 3,3 V komt bij pin 59 en 67 elk via één via uit het 3,3 V-vlak op binnenlaag In2.</p>
+<div class="two" style="max-width:100mm;margin:0 auto">
+<figure><img src="overview_top.png"><figcaption>Figuur 2a. Bovenkant. Zwart kader: de P4. Rode cirkels: de twee vias.</figcaption></figure>
+<figure><img src="overview_bottom.png"><figcaption>Figuur 2b. Onderkant, gespiegeld zoals je ertegenaan kijkt. De vias liggen nu links.</figcaption></figure>
+</div>
+<figure><img src="top_analysis.png" style="max-width:44%">
+<figcaption>Figuur 3. Bovenkant, close-up rechts van de P4 (schaal: zie balk van 1 mm). Rood = +3,3 V, groen = VMEM. Pin 59 gaat via
+een spoor naar C10 en door naar een via buiten de chip. Pin 67 gaat naar buiten naar C14, én naar binnen naar een via
+<b>onder</b> de chip (gestippeld). Pin 72 gaat alleen naar C16.</figcaption></figure>
+
+<p>Beide vias: gat 0,25 mm, pad 0,45 mm, doorgaand. Positie (bovenaanzicht): via pin 67 op 4,9 mm van de lange rand aan de
+P4-pinkant en 15,35 mm van de rand met de M.2-contacten; via pin 59 op 2,8 mm en 12,8 mm. Aan de onderkant zitten op die plekken
+geen onderdelen.</p>
+<table>
+<tr><th>Laag (van onder naar boven)</th><th>Diepte vanaf onderkant</th><th>Wat erop zit bij de vias</th></tr>
+<tr><td>soldeermasker + B.Cu (onder)</td><td>0 tot ca. 0,045 mm</td><td>geen spoor naar de vias</td></tr>
+<tr><td>isolatie (prepreg)</td><td>0,045 tot 0,145 mm</td><td></td></tr>
+<tr><td><b>In2.Cu</b></td><td><b>ca. 0,145 tot 0,18 mm</b></td><td><b>3,3 V-vlak: hier krijgen de vias hun 3,3 V</b></td></tr>
+<tr><td>kern</td><td>0,18 tot 0,62 mm</td><td></td></tr>
+<tr><td>In1.Cu</td><td>ca. 0,62 mm</td><td>GND-vlak, niet verbonden met de vias</td></tr>
+<tr><td>prepreg + F.Cu (boven)</td><td>0,66 tot ca. 0,8 mm</td><td>sporen naar pin 59/67, de P4</td></tr>
+</table>
+
+<h2>4. Stap 1: meten vooraf</h2>
+<p>Doe dit eerst, zonder iets te veranderen. Het bevestigt dat de echte kaart overeenkomt met de ontwerpbestanden.</p>
+<figure><img src="measure.png" style="max-width:62%">
+<figcaption>Figuur 4. Meetpunten op de bovenkant. De condensatoren zijn 0201 (0,6 × 0,3 mm): gebruik naaldpennen en een microscoop of loep.
+“Pad aan pinkant” is de pad die met de P4-pin verbonden is.</figcaption></figure>
+<h3>Zonder spanning (M.2-kaart uit de badge)</h3>
+<table class="check">
+<tr><th></th><th>Meting (weerstandsstand)</th><th>Verwacht als de fout er is</th><th>Verwacht na de reparatie</th></tr>
+<tr><td>☐</td><td>A (C14, pin 67) ↔ B (C12, +3,3 V)</td><td>&lt; 1 Ω: verbonden</td><td>geen verbinding</td></tr>
+<tr><td>☐</td><td>E (C10, pin 59) ↔ B (+3,3 V)</td><td>&lt; 1 Ω: verbonden</td><td>geen verbinding</td></tr>
+<tr><td>☐</td><td>C (C16, VMEM) ↔ B (+3,3 V)</td><td>geen verbinding</td><td>geen verbinding</td></tr>
+<tr><td>☐</td><td>A ↔ C (pin 67 ↔ VMEM)</td><td>geen verbinding</td><td>&lt; 1 Ω: verbonden</td></tr>
+<tr><td>☐</td><td>A ↔ D (pin 67 ↔ GND)</td><td>geen kortsluiting</td><td>geen kortsluiting</td></tr>
+</table>
+<p class="note">Op de 3,3 V zit veel capaciteit. Een piepstand kan kort piepen terwijl de condensatoren laden: lees liever de weerstand af.
+“Geen verbinding” betekent dat de waarde blijft oplopen tot ver boven 1 kΩ.</p>
+<h3>Met spanning (optioneel, badge aan en opgestart)</h3>
+<table class="check">
+<tr><th></th><th>Meting (spanning t.o.v. GND, punt D)</th><th>Verwacht nu</th><th>Verwacht na de reparatie</th></tr>
+<tr><td>☐</td><td>A (pin 67)</td><td>ca. 3,3 V</td><td>ca. 1,8 V</td></tr>
+<tr><td>☐</td><td>C (VMEM)</td><td>ca. 1,8 V (LDO aan, onbelast)</td><td>ca. 1,8 V</td></tr>
+</table>
+<p>Onze firmware zet de PSRAM-LDO aan op kanaal 2 met 1,8 V (<code>CONFIG_ESP_LDO_CHAN_PSRAM_DOMAIN=2</code>,
+<code>CONFIG_ESP_LDO_VOLTAGE_PSRAM_DOMAIN=1800</code>). Meet je op C geen spanning, dan staat de LDO niet aan in de firmware die draait.</p>
+
+<h2>5. Stap 2: de reparatie</h2>
+<p>Het doel: pin 59 en 67 los van +3,3 V halen en aansluiten op VMEM (pin 72), met ontkoppeling zoals Espressif voorschrijft.
+Doe dit liefst eerst op een reservekaart. Werk met een microscoop, ESD-bescherming en de M.2-kaart uit de badge.</p>
+
+<h3>2a. Beide vias vanaf de onderkant uitboren</h3>
+<figure><img src="bottom_drill.png" style="max-width:56%">
+<figcaption>Figuur 5. Onderkant, gespiegeld. Binnenste rode cirkel: een boor van 0,4 mm op schaal. Pas op voor de vias van GPIO37 en
+GPIO35 op 0,6 en 0,65 mm (hart op hart) van de via van pin 67.</figcaption></figure>
+<ul>
+<li><b>Boor:</b> Ø 0,4 mm. Groter dan de verkoperde wand van de via (ca. 0,29 mm), dus die verdwijnt helemaal; nog ca. 0,17 mm
+speling tot de buurvias. Gebruik geen 0,5 mm: dan wordt het te krap.</li>
+<li><b>Diepte:</b> 0,25 tot 0,35 mm vanaf de onderkant. Daarmee ben je door In2 (ca. 0,18 mm) en blijf je ver van In1 en de bovenkant.
+<b>Nooit dieper dan 0,5 mm</b>: de via van pin 67 zit onder de P4.</li>
+<li><b>Vinden:</b> de vias zijn afgedekt met soldeermasker en zichtbaar als kleine bobbeltjes. Gebruik figuur 2b en 5 en de maten uit
+hoofdstuk 3. Centreer met een kornpunt of een fijne naald onder de microscoop.</li>
+<li><b>Daarna:</b> spaanders wegblazen, het gaatje schoonmaken (isopropanol) en eventueel afdekken met soldeermaskerlak of UV-lak.</li>
+</ul>
+
+<h3>2b. Alternatief voor pin 59: snijden aan de bovenkant</h3>
+<p>Bij pin 59 ligt de via buiten de chip. In plaats van boren kun je ook het spoortje tussen C10 en die via doorsnijden (blauw
+kruis in figuur 6). C10 blijft dan als ontkoppeling aan pin 59 hangen. Voor pin 67 kan dit niet: daar gaat de verbinding onder de chip
+door.</p>
+
+<h3>2c. Bodge-draadjes en ontkoppeling</h3>
+<figure><img src="top_fix.png" style="max-width:56%">
+<figcaption>Figuur 6. Bovenkant met de draadjes (blauw, indicatief: leg ze langs een vrije route) en de snijplek voor de variant van 2b.</figcaption></figure>
+<ol>
+<li>Soldeer een dun geïsoleerd draadje (koperlakdraad, ca. 0,1 mm) van <b>C16, pad aan pinkant (VMEM)</b> naar
+<b>C14, pad aan pinkant (pin 67)</b>, en van daar naar <b>C10, pad aan pinkant (pin 59)</b>.</li>
+<li>Voeg <b>1 µF</b> toe (X5R, ≥ 6,3 V, 0402), het liefst bij C14: tussen de pad aan pinkant en de GND-pad (punt D). Een tweede
+1 µF bij C10 volgt het voorschrift van Espressif helemaal (0,1 µF + 1 µF bij elke pin).</li>
+<li>Optioneel, zoals Tanmatsu: een zenerdiode van ca. 2,0 V van VMEM naar GND als bescherming tegen overspanning.</li>
+<li>Zet de draadjes vast met een druppel lak of lijm, zodat ze niet aan de 0201-pads trekken.</li>
+</ol>
+
+<h2>6. Stap 3: controle na de reparatie</h2>
+<ol>
+<li>Zonder spanning de tabel van stap 1 opnieuw doorlopen: kolom “verwacht na de reparatie”. Pas als A en E geen verbinding meer
+hebben met +3,3 V en wel met C, mag er spanning op.</li>
+<li>Badge aan: op A en E ca. 1,8 V, op de 3,3 V normaal 3,3 V.</li>
+<li>Seriële log bekijken: <code>esp_psram</code> moet het PSRAM vinden en de geheugentest moet slagen.</li>
+<li>Met <code>tools/psram-test</code> de kloksnelheden aflopen (120, 150, 160, 200 MHz) en vergelijken met de metingen van vóór de reparatie.</li>
+</ol>
+<p class="note"><b>Firmware na de reparatie.</b> Het PSRAM krijgt dan alleen nog spanning als de firmware de LDO op kanaal 2 aanzet.
+Onze launcher en apps doen dat (1,8 V), BadgeVMS ook (1,9 V). Firmware die dat niet doet, vindt het PSRAM niet. Dat is niet schadelijk:
+de chip start dan alleen niet goed op.</p>
+
+<h3>Risico's</h3>
+<ul>
+<li>Te diep boren kan In1 (GND) of de onderkant van de P4 raken. Houd de diepte strak onder controle.</li>
+<li>Scheef boren kan de vias van GPIO35 of GPIO37 beschadigen.</li>
+<li>0201-pads laten makkelijk los: geen trekkrachten op de draadjes.</li>
+<li>Het verhelpt de oorzaak naar verwachting, maar of de PSRAM-fouten daarmee helemaal verdwijnen, moet de test in stap 3 laten zien.</li>
+</ul>
+
+<h2>7. Vergelijking met Tanmatsu en hoe de fout waarschijnlijk is ontstaan</h2>
+<p>De Tanmatsu (Nicolai Electronics) gebruikt dezelfde ESP32-P4. Daar zitten pin 59, 67 en 72 samen op het net <b>VPSRAM</b>, met
+100 nF + 1 µF en een 2,0 V-zener. Opvallend: ook in het Tanmatsu-symbool heten pin 59 en 67 <code>VDDPST_59</code> en
+<code>VDDPST_67</code>, niet VDD_PSRAM. Tanmatsu heeft ze dus ondanks die naam goed aangesloten.</p>
+<p><b>Theorie.</b> De naam <code>VDDPST</code> komt vermoedelijk uit een vroege pinlijst van de P4. Twee verschillende symbolen
+gebruiken hem, en de datasheet die in de WHY-repo zelf staat (pre-release v0.5) noemt dezelfde pinnen al VDD_PSRAM. In het
+WHY-symbool liggen pin 59 en 67 bovendien op elkaar onder één naam <code>VDDPST</code>, tussen VDDPST_1 tot VDDPST_6, die wél
+3,3 V-IO-voeding zijn. Het lag dus voor de hand om ze met de rest aan +3,3 V te hangen. De vier LDO-uitgangen zijn in het WHY-schema
+gelabeld als losse voedingen voor externe dingen (“1.8v 0.1A OUTPUT”); dat VO2 juist voor het PSRAM in de chip bedoeld is, staat
+daar nergens. Tanmatsu heeft de aansluiting waarschijnlijk uit het referentieontwerp van Espressif overgenomen, de WHY-ontwerpers
+gingen af op de pinnamen. Dit is een reconstructie: het ontwerpproces zelf hebben we niet kunnen nagaan.</p>
+<p class="note"><b>Bestaat er een 3,3 V-PSRAM-variant?</b> Nee. Het PSRAM zit in de P4 zelf. Volgens de vergelijkingstabel in de
+datasheet (tabel 1-1) hebben zowel de ESP32-P4NRW16 als de P4NRW32 “VDD_PSRAM_0/1 Voltage: 1.8 V”, en de “W” in de typenaam staat
+voor “16-line PSRAM, 1.8 V”. Ook paragraaf 2.6 zegt: “sixteen-line PSRAM with the operation voltage of 1.8 V”.</p>
+<p class="note"><b>Kleiner verschil, geen fout.</b> Pin 30 (VDD_FLASHIO) hangt bij WHY aan +3,3 V en bij Tanmatsu aan de flash-LDO.
+De flash op de WHY-kaart (XT25F128F) is een 3,3 V-type (2,7 tot 3,6 V), dus dat past.</p>
+
+<h2>Bronnen</h2>
+<ul>
+<li>WHY2025 Team:Badge, Hardware: <code>gitlab.com/why2025/team-badge/Hardware</code>, <code>M2/badgeM2Card.kicad_sch</code>,
+<code>M2/mcu.kicad_sch</code>, <code>M2/badgeM2Card.kicad_pcb</code>, <code>M2/datasheets/esp32-p4_datasheet_en.pdf</code>
+(v0.5: tabel 2-1 pinnen, tabel 5-2 aanbevolen spanningen).</li>
+<li>Espressif, ESP32-P4 Schematic Checklist: docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32p4/schematic-checklist-esp32p4.html</li>
+<li>Espressif, ESP32-P4 chip revision v1.3 datasheet: documentation.espressif.com/esp32-p4-chip-revision-v1.3_datasheet_en.html</li>
+<li>Nicolai Electronics, Tanmatsu hardware: github.com/Nicolai-Electronics/tanmatsu-hardware (<code>esp32p4.kicad_sch</code>)</li>
+<li>Licentie: de schema- en printafbeeldingen in dit document zijn afgeleid van het WHY2025-hardwareontwerp,
+© 2025 Team:Badge, MIT-licentie. Dit document zelf: MIT, zoals de rest van github.com/sebastius/why2025-tanmatsu.</li>
+<li>Eigen metingen aan het PSRAM: <code>tools/psram-test</code> in github.com/sebastius/why2025-tanmatsu</li>
+</ul>
+</body>
+</html>
