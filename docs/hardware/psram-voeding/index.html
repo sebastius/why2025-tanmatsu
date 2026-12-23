@@ -13,6 +13,7 @@
   p { margin: 0 0 2.5mm 0; }
   .meta { color: #444; font-size: 9pt; margin-bottom: 4mm; }
   .box { border: 1.5px solid #c00; padding: 2.5mm 3.5mm; margin: 3mm 0; background: #fff6f6; }
+  .warn { border: 2.5px solid #b36b00; background: #fff3d6; padding: 2.5mm 3.5mm; margin: 0 0 3mm 0; font-size: 10pt; }
   .note { border: 1px solid #888; padding: 2mm 3mm; margin: 3mm 0; background: #f6f6f6; font-size: 9pt; }
   table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm 0; font-size: 9pt; }
   th, td { border: 1px solid #999; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
@@ -40,6 +41,10 @@
 <div class="meta">Analyse, meting vooraf en mogelijke reparatie van de M.2-kaart. 23 december 2026.<br>
 Bron: <code>gitlab.com/why2025/team-badge/Hardware</code>, map <code>M2/</code> (schema én printontwerp, laatste wijziging augustus 2025).
 Vergeleken met de datasheet van de ESP32-P4, de Schematic Checklist van Espressif en het Tanmatsu-ontwerp.<br><span class="screen">Printbare versie: <a href="psram-voeding.pdf">psram-voeding.pdf</a></span></div>
+
+<div class="warn"><b>Let op: nog niet geverifieerd op echte hardware.</b> Deze analyse is gemaakt uit de ontwerpbestanden
+(schema en printontwerp) en de datasheet. Niemand heeft de fout al op een echte M.2-kaart nagemeten, en de reparatie is nog door
+niemand uitgevoerd. Doe altijd eerst de meting van stap 1, en gebruik dit document op eigen risico.</div>
 
 <div class="box"><b>In het kort.</b> Pin 59 en 67 van de ESP32-P4 zijn <b>VDD_PSRAM_0</b> en <b>VDD_PSRAM_1</b>: de voeding van
 de IO van het PSRAM in de chip. Die moeten <b>1,65 tot 1,95 V</b> krijgen (normaal 1,8 V), uit de eigen LDO van de chip op pin 72
