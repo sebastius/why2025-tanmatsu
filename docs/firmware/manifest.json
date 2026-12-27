@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-20",
-  "launcher": "c19808d",
-  "repo": "dbe75a2",
+  "date": "2026-12-27",
+  "launcher": "90451ef",
+  "repo": "55f9999",
   "parts": {
     "p4": [
       {
@@ -25,8 +25,8 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1916112,
-        "md5": "6690778f3922bc7eb8b838b66fafad82"
+        "size": 1918368,
+        "md5": "829fde845974bd9ef8840514e5767ccb"
       },
       {
         "file": "p4/appfs.bin",
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "25d3d144eccdbaf2d497d0805a9a05ed"
+        "md5": "d3a0d1d2e300c85ba0dbc4da7fed6f33"
       }
     ],
     "c6": [
@@ -46,7 +46,7 @@
         "file": "c6/bootloader.bin",
         "address": 0,
         "size": 23952,
-        "md5": "22eee36f0913e07cdfbb44eb939c5094"
+        "md5": "0f6f37c1f3598918ea91da8f4ce427ec"
       },
       {
         "file": "c6/partition-table.bin",
@@ -63,8 +63,8 @@
       {
         "file": "c6/network_adapter.bin",
         "address": 65536,
-        "size": 1271200,
-        "md5": "2d7e7e2bd6d565a93a8c52ac7e43be91"
+        "size": 1444592,
+        "md5": "eca1f4fe551bf3e7bc6ca86c9f93a496"
       }
     ],
     "bridge": [
@@ -100,8 +100,8 @@
       "revision": 6,
       "description": "SSH client with an address book, keys made on the badge or imported, xterm-256color terminal with themes and fonts, Tailscale and WireGuard, jump hosts, several sessions, SFTP file browser, snippets, Wake-on-LAN and a serial terminal.",
       "file": "sd/com.github.sebastius.sshterm/sshterm-why2025.bin",
-      "size": 1771856,
-      "md5": "6674a8663ffb0084c230b124b01055b9",
+      "size": 1773968,
+      "md5": "0d7d8b33157b4379df8a669b89e8b4f4",
       "category": "Internet",
       "sd": {
         "files": [
@@ -121,8 +121,8 @@
       "revision": 17,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "sd/com.github.sebastius.comicchat/comicchat-why2025.bin",
-      "size": 1652384,
-      "md5": "b0b47d925217a3820c9e12ae9456950c",
+      "size": 1654384,
+      "md5": "849d4306f5e926a7520c426b3009f4ed",
       "category": "Internet",
       "sd": {
         "files": [
@@ -143,8 +143,8 @@
       "revision": 6,
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "sd/com.github.sebastius.fahrplan/fahrplan-why2025.bin",
-      "size": 1216160,
-      "md5": "dc0c456ee40e88f314844357bc256cef",
+      "size": 1218160,
+      "md5": "3cb2bcb5bca2c07e24f19e856e315183",
       "category": "Events",
       "sd": {
         "files": [
@@ -185,8 +185,8 @@
       "revision": 7,
       "description": "Flash another WHY2025 badge from this one, like the web flasher: launcher updates, apps, or a full install from BadgeVMS. A USB-C cable from the bottom port here to the side port of the other badge. The firmware comes over WiFi and is kept on the SD card.",
       "file": "sd/com.github.sebastius.badgeflasher/badgeflasher-why2025.bin",
-      "size": 1346336,
-      "md5": "b32dc4c9e31783869cdacadcfe94e216",
+      "size": 1348384,
+      "md5": "0aa430a603be0b12b0feb43b0923924c",
       "category": "Tools",
       "sd": {
         "files": [
@@ -206,8 +206,8 @@
       "revision": 4,
       "description": "Downloads files over WiFi to the SD card, from a list in /sd/fetch/fetch.txt: one \"<URL> <path on the SD card>\" per line. For game data that is too big for BadgeLink. Never overwrites a file.",
       "file": "sd/com.github.sebastius.fetch/fetch-why2025.bin",
-      "size": 1181280,
-      "md5": "14e22af0a4f656bfdbac763eb1ec63f0",
+      "size": 1183264,
+      "md5": "8aebbb2b575c1eb77d587cad2b3d1450",
       "category": "Tools",
       "sd": {
         "files": [
@@ -227,8 +227,8 @@
       "revision": 3,
       "description": "NOS Teletekst over WiFi: type a page number, browse with the arrow keys, follow links with Tab and Enter, and use the four coloured fastext keys.",
       "file": "sd/com.github.sebastius.teletekst/teletekst-why2025.bin",
-      "size": 1191568,
-      "md5": "97d410d2109f2f7c3ccfc6ff173bb830",
+      "size": 1193568,
+      "md5": "fadfc604b8ce19d4fa389f3f06b93020",
       "category": "Internet",
       "sd": {
         "files": [
@@ -269,8 +269,8 @@
       "revision": 2,
       "description": "Talks from media.ccc.de. Browse recent and popular talks or conferences and search. Skip in small and large steps. Choose subtitles and audio tracks. Download talks to the SD card to watch without WiFi.",
       "file": "sd/com.github.sebastius.mediaccc/mediaccc-why2025.bin",
-      "size": 2531552,
-      "md5": "0adb11712a8ac84f74d05a3c7bbf4f53",
+      "size": 2533760,
+      "md5": "2862b1eaf2c6f6e9fc22af580cf5928b",
       "category": "Media",
       "sd": {
         "files": [
@@ -290,8 +290,8 @@
       "revision": 1,
       "description": "Your own Immich photo server on the badge. Browse the timeline and albums and people and favourites and memories or use smart search. Full-screen photos with their details and a slide show.",
       "file": "sd/com.github.sebastius.immich/immich-why2025.bin",
-      "size": 1338048,
-      "md5": "1f41e017a4a8eb6f2dda970090922800",
+      "size": 1340048,
+      "md5": "77abe37c5f300d725ed23134209e6f70",
       "category": "Media",
       "sd": {
         "files": [
@@ -974,8 +974,8 @@
       "revision": 1,
       "description": "Fantasy computer for making, playing and sharing tiny games. Fn+arrows moves the pointer, Fn+Esc leaves.",
       "file": "sd/com.annejan.tic80/tic80.bin",
-      "size": 2438208,
-      "md5": "a0a1b225477cc6806d0dfdcecb6cdaf0",
+      "size": 2440432,
+      "md5": "1a4270c8b578d096324a4e2557232f7b",
       "category": "Programming",
       "sd": {
         "files": [
@@ -998,6 +998,6 @@
   ],
   "ota": {
     "file": "ota/why2025-stable.bin",
-    "version": "v0.3.1-73-gc19808d"
+    "version": "v0.3.1-74-g90451ef"
   }
 }

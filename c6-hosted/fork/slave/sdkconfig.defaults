@@ -11,8 +11,8 @@ CONFIG_FREERTOS_HZ=1000
 CONFIG_ESP_WIFI_NVS_ENABLED=y
 CONFIG_BOOTLOADER_COMPILER_OPTIMIZATION_PERF=y
 
-#Disable enterprise support by default
-CONFIG_ESP_WIFI_ENTERPRISE_SUPPORT=n
+# WPA2/WPA3-Enterprise (802.1X), for the wifi-manager's EAP networks (WHY2025: congress wifi)
+CONFIG_ESP_WIFI_ENTERPRISE_SUPPORT=y
 
 ##
 ## Power Management

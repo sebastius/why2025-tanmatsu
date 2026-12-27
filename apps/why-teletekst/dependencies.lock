@@ -84,7 +84,7 @@ dependencies:
       type: service
     version: 0.5.3
   espressif/eppp_link:
-    component_hash: c1369b37f2b0b427b198ae14e07e7547d3da92b95fe4dc7f949e5de560b35f21
+    component_hash: 37eec7e7e8316f530a9e5a5531339bf2c297540f57b1c1135158579434db45e1
     dependencies:
     - name: espressif/esp_serial_slave_link
       registry_url: https://components.espressif.com
@@ -96,7 +96,7 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 1.1.6
+    version: 1.1.7
   espressif/esp_lcd_ek79007:
     component_hash: c5a0501fbab972031026aa6144354b31ed6db899cf2ee5a22ca4ebaf3fea1657
     dependencies:
@@ -228,7 +228,7 @@ dependencies:
       type: service
     version: 3.0.3
   espressif/usb:
-    component_hash: 5bcbf1bde509faef0750bbae5595b38e91cbbbd9aa0e3d308be64f9279b78aa0
+    component_hash: aea02ec226fdd661ab7fed4e760436e5409773f23a70a42127df97508040a379
     dependencies:
     - name: idf
       require: private
@@ -243,7 +243,7 @@ dependencies:
     - esp32p4
     - esp32h4
     - linux
-    version: 1.6.1
+    version: 1.7.0
   espressif/usb_host_uac:
     component_hash: ee6aded5deb8f74427331b7d78560c0f995715ced33d6e411b9b1af7662f05b3
     dependencies:
@@ -458,18 +458,18 @@ dependencies:
       type: service
     version: 1.0.0
   nicolaielectronics/wifi-manager:
-    component_hash: a5a8fb59d367a5f37ee3cfa6bc2615eafa22a7bf620739cd5bb9b571c2b3c871
+    component_hash: 0b9d35f343fd46ae1d3622f46ae3935c7682869bf10f7202e2325189dac20b5a
     dependencies: []
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.3.0
+    version: 0.4.2
 direct_dependencies:
 - badgeteam/badge-bsp
 - espressif/cjson
 - idf
 - nicolaielectronics/tanmatsu-wifi
 - nicolaielectronics/wifi-manager
-manifest_hash: 391bee0ba655f88c5f055ada3045703331b50f9c85de816fa2f7da7a4b2e3da1
+manifest_hash: a3ff1763ff0994b63ef75dc72ebd0c90abc8fdda61ac77c6a60b046d160c1327
 target: esp32p4
 version: 3.0.0
