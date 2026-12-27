@@ -4,6 +4,7 @@
 import struct
 import time
 import os
+import re
 import sys
 import random
 import socket
@@ -46,6 +47,39 @@ nvs_types = {
     'string': NvsValueString,
     'blob': NvsValueBlob,
     'bytes': NvsValueBlob,
+}
+
+
+def _enum_names(enum, prefix: str) -> dict[str, int]:
+    """
+    Map the values of a protobuf enum to command line names, e.g. `NavKeyPageUp` to `page_up`.
+    """
+    names = {}
+    for name, value in enum.items():
+        if value != 0:
+            names[re.sub(r'(?<!^)(?=[A-Z])', '_', name.removeprefix(prefix)).lower()] = value
+    return names
+
+nav_keys = _enum_names(NavigationKey, 'NavKey')
+
+input_actions = _enum_names(InputAction, 'InputAction')
+
+input_modifiers = {
+    'capslock': 1 << 0,
+    'shift': 1 << 1,
+    'shift_l': 1 << 1,
+    'shift_r': 1 << 2,
+    'ctrl': 1 << 3,
+    'ctrl_l': 1 << 3,
+    'ctrl_r': 1 << 4,
+    'alt': 1 << 5,
+    'alt_l': 1 << 5,
+    'alt_r': 1 << 6,
+    'super': 1 << 7,
+    'super_l': 1 << 7,
+    'super_r': 1 << 8,
+    'fn': 1 << 9,
+    'function': 1 << 9,
 }
 
 
@@ -222,9 +256,22 @@ class BadgelinkConnection:
         self.conn.flush()
         # Discard all the bytes previously sent by the badge.
         self.conn.read_all()
-        
+
         # Send the initial sync packet.
-        self.sync()
+        try:
+            self.sync()
+        except TimeoutError:
+            if not isinstance(self.conn, Serial):
+                raise
+            # The badge might be in debug mode, where USB exposes the serial/JTAG
+            # peripheral for log output instead of Badgelink. Sending this magic
+            # string switches the firmware over to Badgelink-over-serial mode.
+            self.conn.write(b'BADGESERIAL\n')
+            self.conn.flush()
+            time.sleep(0.2)
+            self.rxbuf = b""
+            self.conn.read_all()
+            self.sync()
     
     def sync(self, tries = 3):
         """
@@ -363,6 +410,12 @@ class BadgelinkConnection:
             request = Request(set_usb_mode=request)
         elif type(request) == VersionReq:
             request = Request(version_req=request)
+        elif type(request) == DeviceInfoReq:
+            request = Request(device_info=request)
+        elif type(request) == ScreenshotReq:
+            request = Request(screenshot=request)
+        elif type(request) == InputEventReq:
+            request = Request(input_event=request)
         elif type(request) != Request:
             raise TypeError("Invalid request type")
         
@@ -414,9 +467,9 @@ class Badgelink:
         if type(conn) != BadgelinkConnection:
             conn = BadgelinkConnection(conn)
         self.conn = conn
-        self.def_timeout = 5  # WHY2025: UART + slow FAT on large SD cards
-        self.chunk_timeout = 30  # a big file on the SD card: FAT sometimes takes seconds for the next cluster
-        self.xfer_timeout = 30
+        self.def_timeout = 0.25
+        self.chunk_timeout = 30  # WHY2025: a big file on the SD card, FAT sometimes takes seconds for the next cluster
+        self.xfer_timeout = 10
         self.protocol_version = 1  # Default to v1 for backwards compatibility
 
         if not force_version1:
@@ -467,6 +520,104 @@ class Badgelink:
         """
         self.conn.simple_request(SetUsbModeReq(mode=mode), timeout=self.def_timeout)
     
+    def device_info(self) -> DeviceInfoResp:
+        """
+        Get device information (firmware versions and hardware identity).
+
+        Raises `NotSupportedError` if the badge firmware doesn't implement this request.
+        """
+        return self.conn.simple_request(DeviceInfoReq(), timeout=self.def_timeout).device_info_resp
+
+    def screenshot(self, host_path: str) -> ScreenshotResp:
+        """
+        Capture the contents of the badge's screen and store the image on this computer.
+        Returns the image metadata (format, dimensions and size).
+
+        Raises `NotSupportedError` if the badge firmware doesn't implement this request.
+        """
+        # The badge encodes the image before responding, which can take a moment.
+        meta = self.conn.simple_request(ScreenshotReq(), timeout=self.xfer_timeout).screenshot_resp
+
+        data = bytearray()
+        progress = -1
+        while len(data) < meta.size:
+            if len(data) * 100 // meta.size > progress:
+                progress = len(data) * 100 // meta.size
+                print(f"\033[1GDownloading {progress}%", end='')
+                sys.stdout.flush()
+            chunk = self.conn.simple_request(Request(xfer_ctrl=XferContinue), timeout=self.chunk_timeout).download_chunk
+            if chunk.position != len(data):
+                print()
+                raise MalformedResponseError("Incorrect chunk position")
+            if not chunk.data:
+                print()
+                raise MalformedResponseError("Empty chunk")
+            data += chunk.data
+        print()
+
+        # Finalize the transfer.
+        self.conn.simple_request(Request(xfer_ctrl=XferFinish), timeout=self.xfer_timeout)
+
+        if (crc32(data) & 0xffffffff) != meta.crc32:
+            print(f"CRC32 mismatch! Expected 0x{meta.crc32:08x}, got 0x{crc32(data) & 0xffffffff:08x}")
+            raise CommunicationError("CRC32 mismatch")
+
+        with open(host_path, "wb") as fd:
+            fd.write(data)
+        return meta
+
+    def input_event(self, event: NavigationEvent|KeyboardEvent|ActionEvent|ScancodeEvent):
+        """
+        Inject an input event into the badge's input event queue, as if it came from the badge's own keyboard or buttons.
+
+        Raises `NotSupportedError` if the badge firmware doesn't implement this request.
+        """
+        if type(event) == NavigationEvent:
+            request = InputEventReq(navigation=event)
+        elif type(event) == KeyboardEvent:
+            request = InputEventReq(keyboard=event)
+        elif type(event) == ActionEvent:
+            request = InputEventReq(action=event)
+        elif type(event) == ScancodeEvent:
+            request = InputEventReq(scancode=event)
+        else:
+            raise TypeError("Invalid input event type")
+        self.conn.simple_request(request, timeout=self.def_timeout)
+
+    def input_key(self, key: 'NavigationKey', modifiers: int = 0, press: bool = True, release: bool = True):
+        """
+        Press and/or release a navigation key on the badge.
+        """
+        if press:
+            self.input_event(NavigationEvent(key=key, modifiers=modifiers, state=True))
+        if release:
+            self.input_event(NavigationEvent(key=key, modifiers=modifiers, state=False))
+
+    def input_type(self, text: str, modifiers: int = 0):
+        """
+        Type text on the badge, sending one keyboard event per character.
+        """
+        for char in text:
+            self.input_event(KeyboardEvent(utf8=char, modifiers=modifiers))
+
+    def input_action(self, action: 'InputAction', press: bool = True, release: bool = True):
+        """
+        Activate and/or deactivate an input action (such as the power button) on the badge.
+        """
+        if press:
+            self.input_event(ActionEvent(type=action, state=True))
+        if release:
+            self.input_event(ActionEvent(type=action, state=False))
+
+    def input_scancode(self, scancode: int, press: bool = True, release: bool = True):
+        """
+        Press and/or release a key on the badge by its PC (set 1) scancode.
+        """
+        if press:
+            self.input_event(ScancodeEvent(scancode=scancode, state=True))
+        if release:
+            self.input_event(ScancodeEvent(scancode=scancode, state=False))
+
     def nvs_read(self, namespace: str, key: str, nvs_type: NvsValueType) -> NvsValue:
         """
         Read a value from the badge's NVS (Non-Volatile Storage).
@@ -777,6 +928,13 @@ class Badgelink:
 
             print("Done!")
     
+    def fs_list_filesystems(self) -> list[FsFilesystemEntry]:
+        """
+        List every currently-mounted filesystem on the badge with its size and usage.
+        """
+        resp = self.conn.simple_request(FsActionReq(type=FsActionListFilesystems), timeout=self.def_timeout).fs_resp
+        return list(resp.filesystems.filesystems)
+
     def fs_mkdir(self, path: str):
         """
         Create a directory on the badge.
@@ -864,6 +1022,34 @@ if __name__ == "__main__":
         except ValueError:
             raise ArgumentTypeError("NVS version must be an integer from 0 to 65535")
     
+    def input_modifier_list(val: str):
+        mask = 0
+        for name in re.split(r'[,+]', val):
+            name = name.strip().lower()
+            if name not in input_modifiers:
+                raise ArgumentTypeError(f"Unknown modifier {repr(name)}; choose from {', '.join(input_modifiers)}")
+            mask |= input_modifiers[name]
+        return mask
+
+    def input_text(val: str):
+        if not val:
+            raise ArgumentTypeError("Text cannot be empty")
+        for char in val:
+            if char == '\0':
+                raise ArgumentTypeError("Text cannot contain null bytes")
+            elif len(char.encode()) > 6:
+                raise ArgumentTypeError(f"Character {repr(char)} is longer than 6 bytes in UTF-8")
+        return val
+
+    def input_scancode(val: str):
+        try:
+            val = int(val, 0)
+            if val < 0 or val > 0xffff:
+                raise ValueError()
+            return val
+        except ValueError:
+            raise ArgumentTypeError("Scancode must be an integer from 0 to 0xffff")
+
     def fs_path(val: str):
         if '\0' in val:
             raise ArgumentTypeError("File path cannot contain null bytes")
@@ -949,7 +1135,7 @@ if __name__ == "__main__":
     parser.add_argument("--inpipe", action="store", default=None)
     parser.add_argument("--outpipe", action="store", default=None)
     parser.add_argument("--timeout", action="store", default=0.25, type=float)
-    parser.add_argument("--chunk-timeout", action="store", default=0.5, type=float)
+    parser.add_argument("--chunk-timeout", action="store", default=30, type=float)
     parser.add_argument("--xfer-timeout", action="store", default=10, type=float)
     parser.add_argument("--tcp", action="store", default=None, metavar="HOST:PORT",
                         help="Connect via TCP proxy instead of USB (e.g., localhost:4002)")
@@ -966,6 +1152,27 @@ if __name__ == "__main__":
             help_start              = "Start an app that is installed on the badge"
             help_start_slug         = "ID of the app to start"
             help_start_arg          = "Argument to pass to the app being started"
+
+        if 1:
+            help_info               = "Show device information (firmware versions and hardware identity)"
+
+        if 1:
+            help_screenshot         = "Save an image of the badge's screen contents to this computer"
+            help_screenshot_file    = "Path to store the PNG image at (default: screenshot-<date>-<time>.png)"
+
+        if 1:
+            help_input              = "Emulate key presses and other input events on the badge"
+            help_input_key          = "Press and release a navigation key"
+            help_input_key_key      = "The navigation key"
+            help_input_type         = "Type text, sending one keyboard event per character"
+            help_input_type_text    = "The text to type"
+            help_input_action       = "Activate and deactivate an input action"
+            help_input_action_type  = "The input action"
+            help_input_scancode     = "Press and release a key by its PC (set 1) scancode"
+            help_input_scancode_code = "The scancode, e.g. 0x1c for enter"
+            help_input_modifiers    = f"Comma-separated modifiers held during the event ({', '.join(input_modifiers)})"
+            help_input_press        = "Only send the press event (keeps the key held down)"
+            help_input_release      = "Only send the release event"
 
         if 1:
             help_mode               = "Switch the badge's USB peripheral mode"
@@ -1010,12 +1217,48 @@ if __name__ == "__main__":
             help_fs_usage       = "Show filesystem usage statistics"
             help_fs_cp          = "Copy a file on the badge"
             help_fs_mv          = "Move/rename a file on the badge"
+            help_fs_info        = "List every currently-mounted filesystem with its size and usage"
     
     # ==== Start app parser ==== #
     if 1:
         p_start = subparsers.add_parser("start", help=help_start)
         p_start.add_argument("slug", type=appfs_slug, help=help_start_slug)
         p_start.add_argument("app_arg", type=app_arg, nargs="?", default="", help=help_start_arg)
+
+    # ==== Device info parser ==== #
+    if 1:
+        p_info = subparsers.add_parser("info", help=help_info)
+
+    # ==== Screenshot parser ==== #
+    if 1:
+        p_screenshot = subparsers.add_parser("screenshot", help=help_screenshot)
+        p_screenshot.add_argument("file", nargs="?", default=None, help=help_screenshot_file)
+
+    # ==== Input parsers ==== #
+    if 1:
+        p_input = subparsers.add_parser("input", help=help_input)
+        sub_input = p_input.add_subparsers(required=True, dest="action")
+
+        def add_press_release(parser):
+            group = parser.add_mutually_exclusive_group()
+            group.add_argument("--press", action="store_true", help=help_input_press)
+            group.add_argument("--release", action="store_true", help=help_input_release)
+
+        p_input_key = sub_input.add_parser("key", help=help_input_key)
+        p_input_key.add_argument("key", choices=nav_keys.keys(), metavar="key", help=f"{help_input_key_key}: {', '.join(nav_keys)}")
+        p_input_key.add_argument("--modifiers", type=input_modifier_list, default=0, help=help_input_modifiers)
+        add_press_release(p_input_key)
+
+        p_input_type = sub_input.add_parser("type", help=help_input_type)
+        p_input_type.add_argument("text", type=input_text, help=help_input_type_text)
+
+        p_input_action = sub_input.add_parser("action", help=help_input_action)
+        p_input_action.add_argument("type", choices=input_actions.keys(), help=help_input_action_type)
+        add_press_release(p_input_action)
+
+        p_input_scancode = sub_input.add_parser("scancode", help=help_input_scancode)
+        p_input_scancode.add_argument("scancode", type=input_scancode, help=help_input_scancode_code)
+        add_press_release(p_input_scancode)
 
     # ==== USB mode parser ==== #
     if 1:
@@ -1115,6 +1358,8 @@ if __name__ == "__main__":
         p_fs_mv.add_argument("source", type=fs_path, help="Source file path on badge")
         p_fs_mv.add_argument("dest", type=fs_path, help="Destination file path on badge")
 
+        p_fs_info = sub_fs.add_parser("info", help=help_fs_info)
+
     # ==== Implementations ==== #
     args = parser.parse_args()
     
@@ -1131,7 +1376,7 @@ if __name__ == "__main__":
 
     try:
         if args.port:
-            port = Serial(port=args.port, baudrate=int(os.environ.get("BADGELINK_BAUD", "115200")))
+            port = Serial(port=args.port, baudrate=int(os.environ.get("BADGELINK_BAUD", "115200")))  # WHY2025: 921600 after BADGESERIAL
         elif args.tcp:
             tcp_host, tcp_port = args.tcp.rsplit(':', 1)
             port = TCPConnection(tcp_host, int(tcp_port))
@@ -1158,6 +1403,45 @@ if __name__ == "__main__":
         
         if args.request == "start":
             link.start_app(args.slug, args.app_arg)
+
+        elif args.request == "info":
+            info = link.device_info()
+            print(f"Board name:            {info.board_name}")
+            print(f"Launcher version:      {info.launcher_version}")
+            print(f"Radio firmware:        {info.radio_firmware_version}")
+            print(f"Coprocessor firmware:  {info.coprocessor_firmware_version}")
+            if info.HasField('identity'):
+                identity = info.identity
+                print("Hardware identity:")
+                print(f"  Name:        {identity.name}")
+                print(f"  Vendor:      {identity.vendor}")
+                print(f"  Revision:    {identity.revision}")
+                print(f"  Color:       {identity.color}")
+                print(f"  Region:      {identity.region}")
+                print(f"  LoRa module: {identity.lora_module}")
+                print(f"  LCD type:    {identity.lcd_type}")
+                print(f"  UID:         {identity.uid.hex()}")
+                print(f"  MAC:         {identity.mac.hex(':')}")
+                print(f"  WAVER rev:   {identity.waver_rev_major}.{identity.waver_rev_minor}")
+
+        elif args.request == "screenshot":
+            host_file = args.file or datetime.now().strftime("screenshot-%Y%m%d-%H%M%S.png")
+            meta = link.screenshot(host_file)
+            print(f"Saved {meta.width}x{meta.height} {ImageFormat.Name(meta.format).removeprefix('ImageFormat').upper()} image ({meta.size} bytes) to {host_file}")
+
+        elif args.request == "input":
+            press   = not getattr(args, "release", False)
+            release = not getattr(args, "press", False)
+            if args.action == "key":
+                link.input_key(nav_keys[args.key], args.modifiers, press, release)
+            elif args.action == "type":
+                link.input_type(args.text)
+            elif args.action == "action":
+                link.input_action(input_actions[args.type], press, release)
+            elif args.action == "scancode":
+                link.input_scancode(args.scancode, press, release)
+            else:
+                todo()
 
         elif args.request == "mode":
             target_mode = UsbModeDebug if args.target in ("usb", "debug") else UsbModeDevice
@@ -1264,6 +1548,14 @@ if __name__ == "__main__":
 
             elif args.action == "mv":
                 link.fs_rename(args.source, args.dest)
+
+            elif args.action == "info":
+                entries = link.fs_list_filesystems()
+                if entries:
+                    print_table(["filesystem", "used", "size", "use%"], [
+                        [e.name, f"{e.used//1024}K", f"{e.size//1024}K", f"{e.used/e.size*100:.1f}%" if e.size else "n/a"]
+                        for e in entries
+                    ])
 
             else:
                 todo()

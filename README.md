@@ -6,7 +6,8 @@ The [Tanmatsu launcher](https://github.com/Nicolai-Electronics/tanmatsu-launcher
 **Web flasher: <https://sebastius.github.io/why2025-tanmatsu/>** (Chrome/Edge, badge on the side USB-C port)
 
 What works: display, keyboard (all keys, Fn layer, the six symbol keys), sound, WiFi through the C6, SD card,
-internal storage, the AppFS app installer, BadgeLink over the serial port.
+internal storage, the AppFS app installer, BadgeLink over the serial port (also screenshots and key presses from the
+computer: `tools/badgelink-why.sh screenshot shot.png`, `tools/badgelink-why.sh input key down`).
 
 **Volume:** Fn + `-` and Fn + `=`, in the launcher and in every app. The setting is kept (NVS) for all apps; when
 nothing plays, a short beep plays at the new volume.

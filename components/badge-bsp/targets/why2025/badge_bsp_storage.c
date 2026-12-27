@@ -343,3 +343,28 @@ esp_err_t bsp_storage_format(bsp_storage_type_t type) {
     }
     return ESP_ERR_NOT_SUPPORTED;
 }
+
+// BSP 2.1 raw access. The handles are given while the storage is mounted; raw access without a mounted filesystem
+// (bsp_storage_initialize_without_mounting) is not there on the WHY2025 badge (the stub answers
+// ESP_ERR_NOT_SUPPORTED). Do not write to the card or partition directly while its filesystem is mounted.
+esp_err_t bsp_storage_get_sdcard_handle(sdmmc_card_t** out_card) {
+    if (out_card == NULL) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if (sd_card == NULL) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    *out_card = sd_card;
+    return ESP_OK;
+}
+
+esp_err_t bsp_storage_get_internal_handle(wl_handle_t* out_handle) {
+    if (out_handle == NULL) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if (int_wl_handle == WL_INVALID_HANDLE) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    *out_handle = int_wl_handle;
+    return ESP_OK;
+}

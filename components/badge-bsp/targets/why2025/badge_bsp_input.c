@@ -765,10 +765,15 @@ esp_err_t bsp_input_read_scancode(bsp_input_scancode_t key, bool* out_state) {
     return ESP_OK;
 }
 
-// Inject an input event into the queue (bypasses hooks), as on the Tanmatsu
+// Inject an input event, as upstream's common/badge_bsp_input_inject.c (BSP 2.1): the input hooks see it first,
+// like the badge's own events, and it is queued if no hook consumes it.
 esp_err_t bsp_input_inject_event(bsp_input_event_t* event) {
-    if (event == NULL || event_queue == NULL) return ESP_ERR_INVALID_ARG;
-    return xQueueSend(event_queue, event, pdMS_TO_TICKS(10)) == pdTRUE ? ESP_OK : ESP_ERR_TIMEOUT;
+    if (event == NULL) return ESP_ERR_INVALID_ARG;
+    if (xPortInIsrContext()) return ESP_ERR_INVALID_STATE;  // the hooks take a mutex
+    if (event_queue == NULL) return ESP_ERR_INVALID_STATE;
+    bsp_input_event_t copy = *event;  // hooks may change the event
+    if (bsp_input_hooks_process(&copy)) return ESP_OK;
+    return xQueueSend(event_queue, &copy, pdMS_TO_TICKS(10)) == pdTRUE ? ESP_OK : ESP_ERR_TIMEOUT;
 }
 
 esp_err_t bsp_input_read_action(bsp_input_action_type_t action, bool* out_state) {
