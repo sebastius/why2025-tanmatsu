@@ -57,6 +57,8 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.github.sebastius.pc", "DOS", "apps/why-pc/build/why2025/application.bin", "apps/why-pc/metadata"),
     ("com.github.sebastius.tiberiandawn", "Tiberian Dawn", "apps/tanmatsu-tiberiandawn/build/why2025-release/application.bin",
      "apps/tanmatsu-tiberiandawn/metadata"),
+    ("com.github.sebastius.settlers2", "The Settlers II", "apps/tanmatsu-settlers2/build/why2025-release/application.bin",
+     "apps/tanmatsu-settlers2/metadata"),
     ("com.github.sebastius.omf", "One Must Fall 2097", "apps/why-omf/build/why2025/application.bin",
      "apps/why-omf/metadata"),
     ("com.github.sebastius.xwing", "X-Wing (OpenXW)", "apps/why-xwing/build/why2025/application.bin",
@@ -129,7 +131,7 @@ CATEGORIES = {
     "com.github.sebastius.mmbasic": "Programming", "com.annejan.tic80": "Programming",
     "com.annejan.snes": "Emulators", "com.annejan.amiga": "Emulators", "com.annejan.scummvm": "Emulators",
     "com.annejan.frotz": "Emulators", "com.github.sebastius.pc": "Emulators",
-    "com.github.sebastius.tiberiandawn": "Games", "com.github.sebastius.omf": "Games",
+    "com.github.sebastius.tiberiandawn": "Games", "com.github.sebastius.settlers2": "Games", "com.github.sebastius.omf": "Games",
     "com.github.sebastius.xwing": "Games",
 }
 CATEGORIES.update({e["slug"]: e["category"] for e in EXTERNAL if e.get("category")})

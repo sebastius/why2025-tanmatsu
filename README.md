@@ -114,6 +114,11 @@ is Command & Conquer: Tiberian Dawn on the same Vanilla Conquer port layer as Re
 `/sd/cnc` from the freeware C&C Gold CDs; `tools/wifi_apps_why2025.py <address> --data <folder>` sends game data
 like that over WiFi with SD Fetch.
 
+`apps/tanmatsu-settlers2` (submodule, [sebastius/tanmatsu-settlers2](https://github.com/sebastius/tanmatsu-settlers2))
+is AnneJan's The Settlers II on Return to the Roots, built with `DEVICE=why2025`: the engine draws the whole 720x720
+panel (800x480 on the Tanmatsu), with the hub, keyboard, mouse and USB audio of the BSP. It needs your own game data
+(GOG Gold) in `/sd/settlers2`; its README says how to make the three archives.
+
 `apps/why-xwing` (submodule, [sebastius/why2025-xwing](https://github.com/sebastius/why2025-xwing), GPL-3.0) is X-Wing
 (1994) on [OpenXW](https://github.com/elyosh/OpenXW). It needs your own copy of the game in `/sd/xwing/xw94`.
 

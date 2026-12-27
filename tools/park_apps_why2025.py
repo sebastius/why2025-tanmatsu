@@ -39,6 +39,7 @@ APPS = {
     "com.annejan.quake": ("apps/tanmatsu-quake", "build/why2025-release/application.bin", []),
     "com.annejan.redalert": ("apps/tanmatsu-redalert", "build/why2025-release/application.bin", []),
     "com.github.sebastius.tiberiandawn": ("apps/tanmatsu-tiberiandawn", "build/why2025-release/application.bin", []),
+    "com.github.sebastius.settlers2": ("apps/tanmatsu-settlers2", "build/why2025-release/application.bin", []),
     "com.annejan.descent": ("apps/tanmatsu-descent", "build/why2025-release/application.bin", []),
     "com.annejan.scummvm": ("apps/tanmatsu-scummvm", "build/why2025-release/application.bin", []),
     "com.annejan.frotz": ("apps/tanmatsu-frotz", "build/why2025-release/application.bin", []),

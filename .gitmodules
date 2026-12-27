@@ -55,3 +55,7 @@
 [submodule "apps/why-xwing"]
 	path = apps/why-xwing
 	url = https://github.com/sebastius/why2025-xwing.git
+[submodule "apps/tanmatsu-settlers2"]
+	path = apps/tanmatsu-settlers2
+	url = https://github.com/sebastius/tanmatsu-settlers2.git
+	branch = why2025

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-27",
   "launcher": "90451ef",
-  "repo": "55f9999",
+  "repo": "6c72d93",
   "parts": {
     "p4": [
       {
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "d3a0d1d2e300c85ba0dbc4da7fed6f33"
+        "md5": "aa2d6c6b841cfa06bc643f4fd77910a5"
       }
     ],
     "c6": [
@@ -389,6 +389,27 @@
           "icon64.png"
         ],
         "exe": "tiberiandawn.bin",
+        "extras": []
+      }
+    },
+    {
+      "slug": "com.github.sebastius.settlers2",
+      "title": "The Settlers II",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "The Settlers II on the Return to the Roots engine. Bring your own data - the DATA and GFX folders of the game (GOG Gold 1.51) and the engine files that a script in the repository makes - in /settlers2 on the SD card.",
+      "file": "sd/com.github.sebastius.settlers2/settlers2.bin",
+      "size": 2899696,
+      "md5": "0363eb9c80d02275ae3a8854bf674eaf",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "settlers2.bin",
         "extras": []
       }
     },
