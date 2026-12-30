@@ -5,6 +5,7 @@
   devlink.py [--port P] key return down down ...      navigation keys (names as in bsp/input.h, lower case)
   devlink.py [--port P] type "text"                   characters (\\n = return)
   devlink.py [--port P] log SECONDS [file]            read the console
+  devlink.py [--port P] launcher                      restart into the launcher
 """
 import argparse, os, re, sys, time
 import serial
@@ -119,6 +120,8 @@ def main():
             else:
                 s.write(f"\n@@C {ch}\n".encode())
             s.flush(); time.sleep(0.05)
+    elif a.cmd == "launcher":
+        s.write(b"\n@@Q\n"); s.flush(); time.sleep(0.5)
     elif a.cmd == "log":
         end = time.time() + float(a.args[0])
         f = open(a.args[1], "ab") if len(a.args) > 1 else None

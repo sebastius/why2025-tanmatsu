@@ -1,8 +1,9 @@
 // devlink: lets tools/devlink.py see and drive an app over the USB serial console.
 // Commands (one per line): "@@S" screenshot, "@@N <key> <0|1>" navigation key, "@@C <utf8>" character,
-// "@@K <scancode> <0|1>" scancode. The screenshot is the last full-screen esp_lcd_panel_draw_bitmap() buffer.
+// "@@K <scancode> <0|1>" scancode, "@@Q" back to the launcher. The screenshot is the last full-screen esp_lcd_panel_draw_bitmap() buffer.
 #include <stdio.h>
 #include <string.h>
+#include "bsp/device.h"
 #include "bsp/display.h"
 #include "bsp/input.h"
 #include "driver/usb_serial_jtag.h"
@@ -90,6 +91,8 @@ static void devlink_task(void* arg) {
         unsigned          a = 0, b = 0;
         if (strcmp(line, "@@S") == 0) {
             send_screenshot();
+        } else if (strcmp(line, "@@Q") == 0) {
+            bsp_device_restart_to_launcher();
         } else if (sscanf(line, "@@N %u %u", &a, &b) == 2) {
             ev.type                 = INPUT_EVENT_TYPE_NAVIGATION;
             ev.args_navigation.key   = a;

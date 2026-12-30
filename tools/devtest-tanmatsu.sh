@@ -5,12 +5,12 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
 APP=$1 SLUG=$2 TITLE=$3 WAIT=${4:-15}
 OUT=${DEVTEST_OUT:-/tmp/devtest}; mkdir -p $OUT
 P4=$(ls /dev/serial/by-id/*E8:F6:0A:E0:66:C3*)
-B="timeout 150 .venv/bin/python tools/badgelink/badgelink.py --port $P4"
+B="timeout 600 .venv/bin/python tools/badgelink/badgelink.py --port $P4"
 tools/devbuild-tanmatsu.sh "$APP" | tail -1 || exit 1
 [ -f "$APP/build/tanmatsu-dev/application.bin" ] || { echo "no binary"; exit 1; }
 # back to the launcher: Esc in a devlink app, else a reset
 if ! timeout 15 .venv/bin/python tools/badgelink/badgelink.py --port $P4 appfs list >/dev/null 2>&1; then
-  timeout 10 .venv/bin/python tools/devlink.py key esc >/dev/null 2>&1; sleep 8
+  timeout 10 .venv/bin/python tools/devlink.py launcher >/dev/null 2>&1; sleep 10
   if ! timeout 15 .venv/bin/python tools/badgelink/badgelink.py --port $P4 appfs list >/dev/null 2>&1; then
     .venv/bin/esptool --chip esp32p4 -p $P4 --after hard-reset read-mac >/dev/null 2>&1; sleep 22
   fi
