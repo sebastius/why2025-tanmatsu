@@ -7,7 +7,7 @@
 #define CC_DEVICE   "Tanmatsu"
 #define GFX_W       800
 #define GFX_H       480
-#define CC_SCALE    1.4f  // comic panels: 156x224 panel units -> 218x314 px
+#define CC_SCALE    1.4f  // comic panels: 182x224 panel units -> 255x314 px
 #define CC_PANELS   3     // panels side by side
 #else
 #define CC_TANMATSU 0

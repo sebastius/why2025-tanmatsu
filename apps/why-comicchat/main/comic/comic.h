@@ -6,7 +6,13 @@
 #include <Arduino.h>
 
 // Panel geometry (pixels). Two panels side by side on the 320x240 screen.
+// Tanmatsu: wider panels (same height), so three of them fill the 800 px screen.
+#include "device.h"
+#if CC_TANMATSU
+#define PW 182
+#else
 #define PW 156
+#endif
 #define PH 224
 #define BORDER 2           // panel border width (CUnitPanel::m_borderWidth)
 #define BAL_TOP 6          // first balloon y

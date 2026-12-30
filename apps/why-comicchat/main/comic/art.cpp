@@ -212,11 +212,13 @@ bool artDrawBackground(TFT_eSprite &s, const ArtBackground &bg, float zoom, int 
   // keep panel row fixedY where it is (CUnitPanel::AdjustArtToCoord); zoom from the left
   const float oy = (fixedY - fixedY / zoom) * k;  // device px
   const float step = st / zoom;
+  // a panel wider than the backdrop's 156x224 shape shows its lower part, where people stand
+  const float crop = max(0.0f, bgH - SH * st);
   uint16_t *buf = s.pixels();
   static int16_t xmap[2048];
   for (int dx = 0; dx < SW && dx < 2048; dx++) xmap[dx] = min((int)(dx * step), bgW - 1);
   for (int dy = 0; dy < SH; dy++) {
-    int sy = min((int)((oy + dy / zoom) * st), bgH - 1);
+    int sy = min((int)((oy + dy / zoom) * st + crop), bgH - 1);
     const uint16_t *src = bgPx + (uint32_t)sy * bgW;
     uint16_t *dst = buf + dy * SW;
     for (int dx = 0; dx < SW; dx++) dst[dx] = src[xmap[dx]];
