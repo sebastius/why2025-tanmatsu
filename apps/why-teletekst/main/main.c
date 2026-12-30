@@ -39,8 +39,8 @@
 #define URL_BASE   "https://teletekst-data.nos.nl/json/"
 #define COLS       40
 #define ROWS       25
-#if CC_TANMATSU  // 800 x 480: cells of 20 x 16 (the 8 x 16 font stretched), a slim bar above and below
-#define CELL_W 20
+#if CC_TANMATSU  // 800 x 480: cells of 16 x 16 (the 8 x 16 font at double width), a slim bar above and below
+#define CELL_W 16
 #define CELL_H 16
 #define TOP_H  32
 #else
@@ -48,6 +48,7 @@
 #define CELL_H 24
 #define TOP_H  48
 #endif
+#define PAGE_X     ((GFX_W - COLS * CELL_W) / 2)  // the page centred, black at the sides
 #define PAGE_Y     TOP_H
 #define FOOT_Y     (PAGE_Y + ROWS * CELL_H)
 #define MAX_BODY   (128 * 1024)
@@ -544,7 +545,7 @@ static void draw_mosaic(int x, int y, uint8_t code, uint16_t fg) {
     }
 }
 
-// A glyph stretched to the cell: 12 x 24 to 18 x 24 on the WHY2025 badge, 8 x 16 to 20 x 16 on the Tanmatsu
+// A glyph stretched to the cell: 12 x 24 to 18 x 24 on the WHY2025 badge, 8 x 16 to 16 x 16 on the Tanmatsu
 static void draw_char(int x, int y, uint32_t cp, uint16_t fg) {
     const font_t*  f   = CELL_H >= 24 ? ui_font() : ui_small();
     const uint8_t* bmp = font_glyph(f, cp);
@@ -609,7 +610,7 @@ static void draw_page(void) {
     for (int r = 0; r < ROWS; r++) {
         for (int c = 0; c < COLS; c++) {
             const cell_t* cell = &page->cells[r][c];
-            int           x = c * CELL_W, y = PAGE_Y + r * CELL_H;
+            int           x = PAGE_X + c * CELL_W, y = PAGE_Y + r * CELL_H;
             bool          hl = sel_link && r == sel_r && cell->link == sel_link && c >= sel_c;
             if (hl) {  // the highlighted link: as far as the same link goes on this row
                 for (int k = sel_c; k < c; k++) {
