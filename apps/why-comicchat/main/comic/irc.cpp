@@ -1,3 +1,4 @@
+#include "../device.h"
 #include "irc.h"
 #include "irc_internal.h"
 #include "comic.h"
@@ -325,7 +326,7 @@ static bool connectNow() {
   if (cfg.password[0]) sendRaw(String("PASS ") + cfg.password);
   sendRaw("CAP LS 302");
   sendRaw("NICK " + wantNick);
-  sendRaw(String("USER comicchat 0 * :") + (cfg.realname[0] ? cfg.realname : "Comic Chat on a WHY2025 badge"));
+  sendRaw(String("USER comicchat 0 * :") + (cfg.realname[0] ? cfg.realname : "Comic Chat on a " CC_DEVICE));
   xSemaphoreGiveRecursive(ccLock);
   return true;
 }
@@ -439,7 +440,7 @@ static void handleCtcp(const Msg &m, const char *target, char *body) {
     else if (isMe(target) && m.nick) chanPost(chanQuery(m.nick), L_ACTION, m.nick, arg);
   } else if (!c && m.nick) {
     if (!strcmp(body, "VERSION"))
-      sendRaw(String("NOTICE ") + m.nick + " :\001VERSION Comic Chat for the WHY2025 badge\001");
+      sendRaw(String("NOTICE ") + m.nick + " :\001VERSION Comic Chat for the " CC_DEVICE "\001");
     else if (!strcmp(body, "PING"))
       sendRaw(String("NOTICE ") + m.nick + " :\001PING " + arg + "\001");
   }
@@ -659,7 +660,7 @@ static void ircTask(void *) {
   }
   xSemaphoreTakeRecursive(ccLock, portMAX_DELAY);
   if (tls) {
-    connWrite("QUIT :Comic Chat on a WHY2025 badge\r\n");
+    connWrite("QUIT :Comic Chat on a " CC_DEVICE "\r\n");
     connClose();
   }
   st = S_WIFI;

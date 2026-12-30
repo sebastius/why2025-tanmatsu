@@ -774,7 +774,7 @@ static void comic_session(const server_t& srv, int index) {
                     {"My character", settings.character >= 0 && settings.character < ART_NCHARS ? ART_CHARS[settings.character].name : "automatic"},
                     {"Backdrop", settings.background < ART_NBGS ? ART_BGS[settings.background].name : NULL},
                     {"People in this channel", NULL},
-                    {"Rotate with the badge", gfx_autorotate() ? "on" : "off"},
+                    {"Rotate automatically", gfx_autorotate() ? "on" : "off"},
                     {"Disconnect", "back to the server list"},
                     {"Quit to launcher", NULL},
                 };
@@ -1029,7 +1029,7 @@ static void edit_server(int index, bool is_new) {
             add(F_PATH, "Path", s.path[0] ? s.path : "/");
             add(F_USER, "User", s.user[0] ? s.user : "-");
             add(F_PASSWORD, "Password", s.token[0] ? "logged in" : s.password[0] ? "set" : "ask when connecting");
-            if (s.token[0]) add(F_FORGET, "Log out", "forget the session on this badge");
+            if (s.token[0]) add(F_FORGET, "Log out", "forget the session on this device");
         } else {
             add(F_TLS, "TLS", s.tls ? "on" : "off (plain text)");
             add(F_CHANNELS, "Channels", s.channel[0] ? s.channel : "(ask)");

@@ -1,3 +1,4 @@
+#include "device.h"
 #include "store.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +15,7 @@ static const char* TAG = "store";
 
 server_t   servers[MAX_SERVERS];
 int        servers_count;
-settings_t settings = {.theme = 0, .text_font = 1, .text_theme = 0, .realname = "Comic Chat on a WHY2025 badge", .character = -1, .background = 3};
+settings_t settings = {.theme = 0, .text_font = 1, .text_theme = 0, .realname = "Comic Chat on a " CC_DEVICE, .character = -1, .background = 3};
 
 static void strip(char* s) { s[strcspn(s, "\r\n")] = 0; }
 
