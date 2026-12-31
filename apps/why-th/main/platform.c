@@ -8,6 +8,7 @@
 // Mouse on the keys, while no text box has the keyboard:
 //   arrow keys   move the pointer (faster while held)
 //   Enter        left button          Backspace   right button
+//   Tanmatsu: the left and right part of the space bar are the left and right button as well
 //   Fn + arrows  the arrow keys themselves (scroll the hospital)
 // Fn + Esc goes back to the launcher.
 #include <math.h>
@@ -431,6 +432,8 @@ static bool          quit_requested;
 static bool          arrow_held[4];  // left, right, up, down: moving the pointer
 static uint32_t      ptr_t0, ptr_last;
 static bool          ptr_shown;
+static bool          space_mouse[2];  // the left and right part of the space bar, held as mouse buttons
+static bool          space_eaten;     // the space key that came with them is not sent
 
 bool platform_quit_requested(void) { return quit_requested; }
 
@@ -557,6 +560,13 @@ static void translate(const bsp_input_event_t *ev) {
             }
             SDL_Scancode s = scancode_to_sdl(code);
             if (s == SDL_SCANCODE_UNKNOWN) return;
+            if (s == SDL_SCANCODE_SPACE) {
+                if (!release && (space_mouse[0] || space_mouse[1])) space_eaten = true;
+                if (space_eaten) {
+                    if (release) space_eaten = false;
+                    return;
+                }
+            }
             bool typing = thsdl_text_input_active();
             int  a      = arrow_index(s);
             if (a >= 0 && (!fn_held || (release && arrow_held[a]))) {
@@ -582,7 +592,20 @@ static void translate(const bsp_input_event_t *ev) {
                 snprintf(text, sizeof(text), "%s", u);
             }
             if ((unsigned char)text[0] < ' ' || text[0] == 0x7f) return;
+            if (text[0] == ' ' && !text[1] && (space_eaten || space_mouse[0] || space_mouse[1])) return;
             thsdl_push_text(text);
+            return;
+        }
+        case INPUT_EVENT_TYPE_NAVIGATION: {
+            // Tanmatsu: the left and right part of the space bar are the mouse buttons (not while typing)
+            bsp_input_navigation_key_t k = ev->args_navigation.key;
+            if (k != BSP_INPUT_NAVIGATION_KEY_SPACE_L && k != BSP_INPUT_NAVIGATION_KEY_SPACE_R) return;
+            int  b    = k == BSP_INPUT_NAVIGATION_KEY_SPACE_R;
+            bool down = ev->args_navigation.state;
+            if (down && thsdl_text_input_active()) return;
+            if (down == space_mouse[b]) return;
+            space_mouse[b] = down;
+            thsdl_push_mouse_button(b ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT, down, (int)ptr_x, (int)ptr_y);
             return;
         }
         default: return;

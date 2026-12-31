@@ -34,10 +34,11 @@ Savegames of CorsixTH 0.70 on a PC can be copied to `/sd/th/config/CorsixTH/Save
 | USB mouse (bottom USB-C port, a hub needs its own power) | as on a PC |
 | Arrow keys | move the pointer (faster while held) |
 | Enter / Backspace | left / right mouse button |
+| Space bar, left / right part (Tanmatsu) | left / right mouse button |
 | Fn + arrow keys | scroll the hospital |
 | Fn + Esc | back to the launcher |
 
-A USB keyboard works too. In a text box (a save name) Enter and Backspace type.
+A USB keyboard works too. In a text box (a save name) Enter, Backspace and the whole space bar type.
 
 ## Building
 
