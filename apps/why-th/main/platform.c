@@ -1,3 +1,4 @@
+#include "sdkconfig.h"
 // The badge side of thsdl for CorsixTH: the picture (640x480, scaled by the PPA to the panel), the
 // keyboard (with a mouse on the keys), and the sound (I2S). SPDX-License-Identifier: MIT
 //
@@ -796,7 +797,9 @@ static void audio_init(void) {
         i2s = NULL;
         return;
     }
+#ifndef CONFIG_BSP_TARGET_TANMATSU  // the Tanmatsu has volume buttons: the BSP keeps their level (NVS)
     bsp_audio_set_volume(100);  // Fn + -/= set the badge's master volume
+#endif
     bsp_audio_set_amplifier(true);
     xTaskCreatePinnedToCore(audio_main, "audio", 8192, NULL, 10, NULL, 1);  // 8 KB: the OPL3 (ymfm)
 }
