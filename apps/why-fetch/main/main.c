@@ -116,7 +116,7 @@ static void draw(int current, uint64_t done, uint64_t total, int64_t started) {
     ui_frame("SD Fetch", hints, NULL);
     int y     = UI_HEADER_H + 16;
     const int bottom = GFX_H - UI_FOOTER_H;  // the progress text and bar sit just above the bottom bar
-    int       rows   = (bottom - 76 - y) / 20 + 1;
+    int       rows   = (bottom - 88 - y) / 20 + 1;
     int first = current - rows / 2;  // keep the file being fetched in view
     if (first > item_count - rows) first = item_count - rows;
     if (first < 0) first = 0;
@@ -132,7 +132,7 @@ static void draw(int current, uint64_t done, uint64_t total, int64_t started) {
         (void)name;
         gfx_text(16, y, ui_small(), line, RGB(color), -1, GFX_W - 32);
         y += 20;
-        if (y > bottom - 76) break;
+        if (y > bottom - 88) break;
     }
     if (current >= 0) {
         char a[24], b[24], text[96];

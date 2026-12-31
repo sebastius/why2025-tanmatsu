@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 # MMB_PROFILE=1 ./build.sh: a local build with the port kit's sampling profiler (GPL; never published)
 if(DEFINED ENV{MMB_PROFILE})
-    set(EXTRA_COMPONENT_DIRS ${CMAKE_CURRENT_LIST_DIR}/../tanmatsu-port-kit/components/tpk_profiler)
+    list(APPEND EXTRA_COMPONENT_DIRS ${CMAKE_CURRENT_LIST_DIR}/../tanmatsu-port-kit/components/tpk_profiler)
     add_compile_definitions(MMB_PROFILE=1)
 endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
