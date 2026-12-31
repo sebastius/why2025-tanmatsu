@@ -114,7 +114,9 @@ def main():
             s.write(f"@@N {code} 0\n".encode()); s.flush(); time.sleep(a.delay)
     elif a.cmd == "type":
         keys = nav_keys()
-        for ch in " ".join(a.args).encode().decode("unicode_escape"):
+        text = re.sub(r"\\(x[0-9a-fA-F]{2}|.)", lambda m: chr(int(m.group(1)[1:], 16)) if m.group(1)[0] == "x"
+                      else {"n": "\n", "t": "\t", "e": "\x1b"}.get(m.group(1), m.group(1)), " ".join(a.args))
+        for ch in text:
             if ch == "\n":
                 s.write(f"\n@@N {keys['return']} 1\n@@N {keys['return']} 0\n".encode())
             else:
