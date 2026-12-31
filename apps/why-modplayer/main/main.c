@@ -481,8 +481,8 @@ static void draw(void) {
 
     // header
     textf(10, 6, F_SMALL, T->accent, "MODPLAYER://%s", mthemes[cfg.theme].name);
-    textf(GFX_W - 330, 6, F_SMALL, T->dim, "%-8s %s %s", vis_names[cfg.vis], cfg.shuffle ? "SHUF" : "    ",
-          rep_names[cfg.repeat]);
+    textf(GFX_W - 10 - 21 * 8, 6, F_SMALL, T->dim, "%-8s %s %s", vis_names[cfg.vis], cfg.shuffle ? "SHUF" : "    ",
+          rep_names[cfg.repeat]);  // 21 characters of 8 px, against the right edge
     hline(0, 28, GFX_W, T->dim);
 
     // the song
