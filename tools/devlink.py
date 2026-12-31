@@ -5,6 +5,7 @@
   devlink.py [--port P] key return down down ...      navigation keys (names as in bsp/input.h, lower case)
   devlink.py [--port P] type "text"                   characters (\\n = return)
   devlink.py [--port P] log SECONDS [file]            read the console
+  devlink.py [--port P] scan NAME...                  scancodes (bsp/input.h names, e.g. escaped_down)
   devlink.py [--port P] launcher                      restart into the launcher
 """
 import argparse, os, re, sys, time
@@ -20,6 +21,11 @@ def nav_keys():
     body = re.search(r"typedef enum _bsp_input_navigation_key \{(.*?)\}", text, re.S).group(1)
     names = re.findall(r"BSP_INPUT_NAVIGATION_KEY_(\w+)", body)
     return {n.lower(): i for i, n in enumerate(names)}
+
+
+def scancodes():
+    text = open(HDR).read()
+    return {n.lower(): int(v, 16) for n, v in re.findall(r"BSP_INPUT_SCANCODE_(\w+)\s*=\s*(0x[0-9a-fA-F]+)", text)}
 
 
 def open_port(path):
@@ -112,6 +118,12 @@ def main():
             code = keys[k.lower()]
             s.write(f"\n@@N {code} 1\n".encode()); s.flush(); time.sleep(0.05)
             s.write(f"@@N {code} 0\n".encode()); s.flush(); time.sleep(a.delay)
+    elif a.cmd == "scan":  # for apps that read scancodes (games): names from bsp/input.h, e.g. escaped_down, enter
+        codes = scancodes()
+        for k in a.args:
+            code = codes[k.lower()]
+            s.write(f"\n@@K {code} 1\n".encode()); s.flush(); time.sleep(0.08)
+            s.write(f"@@K {code} 0\n".encode()); s.flush(); time.sleep(a.delay)
     elif a.cmd == "type":
         keys = nav_keys()
         text = re.sub(r"\\(x[0-9a-fA-F]{2}|.)", lambda m: chr(int(m.group(1)[1:], 16)) if m.group(1)[0] == "x"

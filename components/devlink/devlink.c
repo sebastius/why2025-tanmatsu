@@ -8,6 +8,7 @@
 #include "bsp/input.h"
 #include "driver/usb_serial_jtag.h"
 #include "driver/usb_serial_jtag_vfs.h"
+#include "esp_heap_caps.h"
 #include "esp_lcd_panel_ops.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -37,6 +38,13 @@ static void send_screenshot(void) {
     if (fb == NULL || bpp == 0) {
         out("\n@@S-ERR\n", 9);
         return;
+    }
+    // Sending takes a second or more: copy the frame first, before the app draws into that buffer again
+    size_t   size = h * v * bpp;
+    uint8_t* copy = heap_caps_malloc(size, MALLOC_CAP_SPIRAM);
+    if (copy != NULL) {
+        memcpy(copy, fb, size);
+        fb = copy;
     }
     // Run-length encoded pixels: <count:u16le><pixel bytes>, as hex text in lines
     char hdr[64];
@@ -68,6 +76,7 @@ static void send_screenshot(void) {
         }
     }
     out("@@S-END\n", 8);
+    free(copy);
 }
 
 static void inject(bsp_input_event_t* ev) {
