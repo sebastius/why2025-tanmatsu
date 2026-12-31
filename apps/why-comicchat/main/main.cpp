@@ -86,6 +86,10 @@ struct View {
     size_t      cur = 0;  // cursor: byte offset in input
     std::vector<std::string> history;
     int         histPos     = -1;
+    // Tab completion: the matches for the word at tabStart, and the one shown (-1: not completing)
+    std::vector<std::string> tabMatches;
+    int         tabIdx      = -1;
+    size_t      tabStart    = 0;
     bool        dirty       = true;
     uint32_t    seenRev     = 0;
 };
@@ -587,7 +591,8 @@ static void pick_channel(void) {
 static const char* HELP =
     "/join #chan  /part [reason]  /query nick [text]  /msg nick text  /me action  /nick name  /topic text  "
     "/quote raw  /text  /comic  "
-    "- Tab / Shift+Tab or Alt+1..9: switch channel";
+    "- Tab: complete a nick, or /topic with the topic; in an empty line Tab / Shift+Tab or Alt+1..9 switch "
+    "channel - Fn+Esc: back to the launcher";
 
 // Text typed in the input box: a message or a command (ccLock held by the caller)
 static bool send_line(View& v, const std::string& line) {
@@ -681,6 +686,52 @@ static void input_set(View& v, const std::string& text) {
 static void utf8_pop(std::string& s) {
     while (!s.empty() && (s.back() & 0xC0) == 0x80) s.pop_back();
     if (!s.empty()) s.pop_back();
+}
+
+// Tab: complete the nick before the cursor (again: the next one), or "/topic" with the channel's topic.
+// Returns false when there is nothing to complete. ccLock held.
+static bool tab_complete(View& v, Chan* c, bool back) {
+    if (v.tabIdx >= 0 && !v.tabMatches.empty()) {  // Tab again: the next match
+        int n    = (int)v.tabMatches.size();
+        v.tabIdx = ((v.tabIdx + (back ? -1 : 1)) % n + n) % n;
+    } else {
+        if (!c) return false;
+        std::string low = v.input;
+        for (auto& ch : low) ch = (char)tolower((unsigned char)ch);
+        while (!low.empty() && low.back() == ' ') low.pop_back();
+        if (low == "/topic") {
+            if (!c->topic.length()) return false;
+            input_set(v, std::string("/topic ") + c->topic.c_str());
+            return true;
+        }
+        if (v.cur > v.input.size()) v.cur = v.input.size();
+        size_t start = v.cur;
+        while (start > 0 && v.input[start - 1] != ' ') start--;
+        std::string word = v.input.substr(start, v.cur - start);
+        if (word.empty()) return false;
+        v.tabMatches.clear();
+        auto add = [&](const char* name) {
+            if (!strncasecmp(name, word.c_str(), word.size())) v.tabMatches.push_back(name);
+        };
+        if (word[0] == '#' || word[0] == '&') {
+            for (int i = 0; i < ircChanCount(); i++) add(ircChan(i)->name.c_str());
+        } else {
+            for (auto& m : c->members)
+                if (strcasecmp(m.c_str(), ircNick())) add(m.c_str());
+        }
+        if (v.tabMatches.empty()) return false;
+        std::sort(v.tabMatches.begin(), v.tabMatches.end(),
+                  [](const std::string& a, const std::string& b) { return strcasecmp(a.c_str(), b.c_str()) < 0; });
+        v.tabStart = start;
+        v.tabIdx   = back ? (int)v.tabMatches.size() - 1 : 0;
+    }
+    // a nick at the start of the line gets ": " (addressing someone), elsewhere a space
+    std::string m      = v.tabMatches[v.tabIdx];
+    bool        nick   = m[0] != '#' && m[0] != '&';
+    std::string suffix = (v.tabStart == 0 && nick) ? ": " : " ";
+    v.input.replace(v.tabStart, v.cur - v.tabStart, m + suffix);
+    v.cur = v.tabStart + m.size() + suffix.size();
+    return true;
 }
 
 static void switch_chan(int delta) {
@@ -847,6 +898,12 @@ static void comic_session(const server_t& srv, int index) {
                     c->live     = true;
                     c->textBack = 0;
                 }
+            }
+            bool is_tab = k.type == UK_NAV && k.nav == BSP_INPUT_NAVIGATION_KEY_TAB;
+            if (!is_tab && !(k.type == UK_CHAR && k.cp == '\t')) v.tabIdx = -1;  // any other key ends completing
+            if (si == 5) {
+            } else if (k.type == UK_CHAR && k.cp < 0x20) {
+                // Tab and other control characters come as keys too: they are not typed
             } else if (k.type == UK_CHAR) {
                 if (alt && k.cp >= '1' && k.cp <= '9') {
                     if ((int)(k.cp - '1') < ircChanCount()) ircSetActive(k.cp - '1');
@@ -856,7 +913,12 @@ static void comic_session(const server_t& srv, int index) {
                 }
             } else if (k.type == UK_NAV) {
                 switch (k.nav) {
-                    case BSP_INPUT_NAVIGATION_KEY_TAB: switch_chan((k.mods & BSP_INPUT_MODIFIER_SHIFT) ? -1 : 1); break;
+                    case BSP_INPUT_NAVIGATION_KEY_TAB: {
+                        bool back = (k.mods & BSP_INPUT_MODIFIER_SHIFT) != 0;
+                        // Tab completes the nick (or /topic); in an empty line it switches channel
+                        if (!tab_complete(v, c, back) && v.input.empty()) switch_chan(back ? -1 : 1);
+                        break;
+                    }
                     case BSP_INPUT_NAVIGATION_KEY_HOME: v.cur = 0; break;
                     case BSP_INPUT_NAVIGATION_KEY_END: v.cur = v.input.size(); break;
                     case BSP_INPUT_NAVIGATION_KEY_LEFT:
@@ -905,6 +967,12 @@ static void comic_session(const server_t& srv, int index) {
                         }
                         break;
                     case BSP_INPUT_NAVIGATION_KEY_ESC:
+                        if (fn) {  // Fn+Esc: back to the launcher
+                            UNLOCK();
+                            ui_busy("Comic Chat", "Leaving...");
+                            ircStop();
+                            bsp_device_restart_to_launcher();
+                        }
                         v.input.clear();
                         v.cur = 0;
                         v.histPos = -1;
@@ -1036,14 +1104,18 @@ static void edit_server(int index, bool is_new) {
             add(F_PASSWORD, "Server password", s.password[0] ? "set" : "none");
         }
         if (!is_new) add(F_DELETE, "Delete server", NULL);
-        const char* hints[6] = {"Save", NULL, NULL, NULL, NULL, "Cancel"};
+        // the cross (F1) and Esc cancel, as everywhere; the last key (F6) saves
+        const char* hints[6] = {"Cancel", NULL, NULL, NULL, NULL, "Save"};
         int         r = ui_list(is_new ? (lounge ? "New: The Lounge" : "New server") : "Edit server", items, n, &sel, hints,
                                 "Change", NULL);
-        if (r == 5) return;
         if (r == 0 || r == -1) {
+            bool changed = is_new ? (s.host[0] || s.name[0]) : memcmp(&s, &servers[index], sizeof(s)) != 0;
+            if (!changed || ui_confirm("Server", "Discard the changes?")) return;
+            continue;
+        }
+        if (r == 5) {
             if (!s.host[0] || (lounge && !s.user[0])) {
-                if (r == -1 || ui_confirm("Server", lounge ? "Address and user are needed: discard?" : "No server address: discard?"))
-                    return;
+                ui_message("Server", lounge ? "An address and a user are needed." : "A server address is needed.");
                 continue;
             }
             if (!s.name[0]) strlcpy(s.name, lounge ? "The Lounge" : s.host, sizeof(s.name));

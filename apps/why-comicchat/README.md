@@ -12,7 +12,8 @@ characters and backdrops of [Microsoft's Comic Chat release](https://github.com/
   is off. After the first login only a session token is kept, never the password.
 - **Views**: the comic (two panels on the WHY2025 badge, three on the Tanmatsu) or plain IRC with a choice of 15
   fonts and the themes, with a live preview. The input line has a cursor (arrows, Fn+arrows for begin/end).
-- **Keys**: type to talk; Tab / Shift+Tab or Alt+1..9 switch tabs; arrows browse back through the strip when the
+- **Keys**: type to talk; Tab completes a nick (again: the next one), `/topic` + Tab puts the topic in the line;
+  in an empty line Tab / Shift+Tab or Alt+1..9 switch tabs; Fn+Esc goes back to the launcher; arrows browse back through the strip when the
   input is empty; Fn+up/down page. Symbol keys: leave, menu, channels, text/comic view, people, back to live.
   The menu also switches *Rotate with the badge* for this app (Fn + R for all apps).
 
