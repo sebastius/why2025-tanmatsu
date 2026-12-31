@@ -97,12 +97,20 @@ static uint32_t mix(uint32_t a, uint32_t b, float t) {
 enum { VIS_TRACKER, VIS_SPECTRUM, VIS_SAMPLES, VIS_RAIN, VIS_COUNT };
 static const char* const vis_names[VIS_COUNT] = {"TRACKER", "SPECTRUM", "SAMPLES", "RAIN"};
 enum { REP_OFF, REP_ALL, REP_ONE };
+#if CC_TANMATSU  // the scanlines take every other row of the small letters at 800 x 480: off at first
+#define CRT_DEFAULT 0
+#define CRT_KEY     "crt_t"  // a key of its own, so an earlier "on" does not come back
+#else
+#define CRT_DEFAULT 1
+#define CRT_KEY     "crt"
+#endif
+
 static const char* const rep_names[3] = {"REP OFF", "REP ALL", "REP ONE"};
 
 static struct {
     uint8_t theme, vis, shuffle, repeat, crt;
     char    last[96];
-} cfg = {0, VIS_TRACKER, 0, REP_ALL, 1, ""};
+} cfg = {0, VIS_TRACKER, 0, REP_ALL, CRT_DEFAULT, ""};
 
 static void cfg_load(void) {
     nvs_handle_t h;
@@ -111,7 +119,7 @@ static void cfg_load(void) {
     nvs_get_u8(h, "vis", &cfg.vis);
     nvs_get_u8(h, "shuffle", &cfg.shuffle);
     nvs_get_u8(h, "repeat", &cfg.repeat);
-    nvs_get_u8(h, "crt", &cfg.crt);
+    nvs_get_u8(h, CRT_KEY, &cfg.crt);
     size_t l = sizeof(cfg.last);
     nvs_get_str(h, "last", cfg.last, &l);
     nvs_close(h);
@@ -127,7 +135,7 @@ static void cfg_save(void) {
     nvs_set_u8(h, "vis", cfg.vis);
     nvs_set_u8(h, "shuffle", cfg.shuffle);
     nvs_set_u8(h, "repeat", cfg.repeat);
-    nvs_set_u8(h, "crt", cfg.crt);
+    nvs_set_u8(h, CRT_KEY, cfg.crt);
     nvs_set_str(h, "last", cfg.last);
     nvs_commit(h);
     nvs_close(h);
