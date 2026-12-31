@@ -1,3 +1,4 @@
+#include "sdkconfig.h"
 // The part of SDL2 that OpenOMF uses, on the WHY2025 badge. See include/SDL.h.
 // Display and keyboard code after the MMBasic port's SDL shim (apps/why-mmbasic/components/sdlshim).
 //
@@ -638,7 +639,9 @@ static void audio_init(void) {
         i2s = NULL;
         return;
     }
+#ifndef CONFIG_BSP_TARGET_TANMATSU  // the Tanmatsu has volume buttons: the BSP keeps their level (NVS)
     bsp_audio_set_volume(100);  // Fn + -/= set the badge's master volume
+#endif
     bsp_audio_set_amplifier(true);
     xTaskCreatePinnedToCore(audio_main, "audio", 6144, NULL, 10, &audio_task, 1);
 }
