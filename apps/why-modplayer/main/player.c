@@ -1,3 +1,4 @@
+#include "sdkconfig.h"
 #include "player.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -94,7 +95,9 @@ bool player_init(void) {
         bsp_audio_set_rate(PLAYER_RATE);
         i2s_channel_enable(i2s);
     }
+#ifndef CONFIG_BSP_TARGET_TANMATSU  // the Tanmatsu has volume buttons: the BSP keeps their level (NVS)
     bsp_audio_set_volume(100);  // the app's own level; Fn + -/= set the badge's master volume
+#endif
     bsp_audio_set_amplifier(true);
     return xTaskCreatePinnedToCore(audio_task, "xmp", 16384, NULL, 10, NULL, 1) == pdPASS;
 }
