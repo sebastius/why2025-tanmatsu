@@ -21,15 +21,6 @@
       "bsp_version": 2,
       "type": "appfs",
       "executable": "weather-why2025.bin"
-    },
-    {
-      "targets": [
-        "tanmatsu"
-      ],
-      "revision": 5,
-      "bsp_version": 2,
-      "type": "appfs",
-      "executable": "weather-tanmatsu.bin"
     }
   ],
   "repository_url": "https://github.com/sebastius/why2025-tanmatsu",
