@@ -529,7 +529,8 @@ static int choose(const char* title, const char* const* names, int count, int cu
     if (!items) return -1;
     for (int i = 0; i < count; i++) items[i] = (ui_item_t){names[i], i == current ? "selected" : NULL};
     int sel = current < 0 ? 0 : current;
-    int r   = ui_list(title, items, count, &sel, NULL, "Choose", NULL);
+    const char* const hints[6] = {"Back"};
+    int r   = ui_list(title, items, count, &sel, hints, "Choose", NULL);
     free(items);
     return r == 'E' ? sel : -1;
 }
@@ -552,10 +553,11 @@ static void screen_filters(void) {
         char about[64];
         snprintf(about, sizeof(about), "About this Fahrplan");
         char rotate[48];
-        snprintf(rotate, sizeof(rotate), "Rotate with the badge: %s", gfx_autorotate() ? "on" : "off");
+        snprintf(rotate, sizeof(rotate), "Rotate automatically: %s", gfx_autorotate() ? "on" : "off");
         ui_item_t items[] = {{day, NULL},   {room, NULL},    {lang, NULL},          {tm, NULL},
                              {track, NULL}, {"Clear all filters", NULL}, {colours, NULL}, {rotate, NULL}, {about, NULL}};
-        int r = ui_list("Filter", items, 9, &sel, NULL, "Change", NULL);
+        const char* const hints[6] = {"Back"};
+        int r = ui_list("Filter", items, 9, &sel, hints, "Change", NULL);
         if (r != 'E') return;
         switch (sel) {
             case 0: {
