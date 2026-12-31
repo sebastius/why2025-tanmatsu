@@ -753,7 +753,9 @@ static void audio_init(void) {
         i2s = NULL;
         return;
     }
+#ifndef CONFIG_BSP_TARGET_TANMATSU  // the Tanmatsu has volume buttons: the BSP keeps their level (NVS)
     bsp_audio_set_volume(100);  // Fn + -/= set the badge's master volume
+#endif
     bsp_audio_set_amplifier(true);
     xTaskCreatePinnedToCore(audio_main, "audio", 8192, NULL, 10, &audio_task, 1);
 }
