@@ -214,14 +214,19 @@ void gfx_hw_done(void) { esp_cache_msync(gfx_canvas, GFX_W * GFX_H * 2, ESP_CACH
 
 bool gfx_hw_scale(const uint16_t* px, int stride, int rows, int bx, int by, int bw, int bh, int x, int y, int w, int h) {
     if (!px || bw <= 0 || bh <= 0 || w <= 0 || h <= 0 || x < 0 || y < 0 || x + w > GFX_W || y + h > GFX_H) return false;
+    // The PPA's scale has 1/16 steps and rounds down (1440 -> 640 becomes 630): centre what it really draws
+    float sx = floorf((float)w / bw * 16) / 16, sy = floorf((float)h / bh * 16) / 16;
+    if (sx <= 0 || sy <= 0) return false;
+    x += (w - (int)(bw * sx)) / 2;
+    y += (h - (int)(bh * sy)) / 2;
     ppa_srm_oper_config_t op = {
         .in             = {.buffer = px, .pic_w = stride, .pic_h = rows, .block_w = bw, .block_h = bh,
                            .block_offset_x = bx, .block_offset_y = by, .srm_cm = PPA_SRM_COLOR_MODE_RGB565},
         .out            = {.buffer = gfx_canvas, .buffer_size = GFX_W * GFX_H * 2, .pic_w = GFX_W, .pic_h = GFX_H,
                            .block_offset_x = x, .block_offset_y = y, .srm_cm = PPA_SRM_COLOR_MODE_RGB565},
         .rotation_angle = PPA_SRM_ROTATION_ANGLE_0,
-        .scale_x        = (float)w / bw,
-        .scale_y        = (float)h / bh,
+        .scale_x        = sx,
+        .scale_y        = sy,
         .mode           = PPA_TRANS_MODE_BLOCKING,
     };
     gfx_hw_begin();
