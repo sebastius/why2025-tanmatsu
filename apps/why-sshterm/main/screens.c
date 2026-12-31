@@ -1,4 +1,5 @@
 // Screens: address book, host editor, key manager (with QR code), settings.
+#include "device.h"
 #include "screens.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -155,7 +156,7 @@ static void new_key(void) {
         break;
     }
     char comment[64];
-    snprintf(comment, sizeof(comment), "%s@why2025-badge", name);
+    snprintf(comment, sizeof(comment), "%s@" DEV_HOST, name);
     if (!ui_input("New key", "Comment (shown in authorized_keys):", comment, sizeof(comment), false)) return;
     for (char* p = comment; *p; p++)
         if (*p == '\'' || *p == '\n') *p = '_';
@@ -217,7 +218,7 @@ static void import_key(void) {
     for (char* p = name; *p; p++)
         if (!strchr("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.", *p)) *p = '_';
     for (;;) {
-        if (!ui_input("Import key", "Name for the key on the badge:", name, sizeof(name), false)) return;
+        if (!ui_input("Import key", "Name for the key on the " DEV_NAME ":", name, sizeof(name), false)) return;
         if (!name_valid(name)) ui_message("Import key", "Use only letters, digits, '-', '_' and '.'.");
         else if (key_exists(name)) ui_message("Import key", "A key with this name already exists.");
         else break;
@@ -229,7 +230,7 @@ static void import_key(void) {
         ui_message("Import key", err);
         return;
     }
-    if (ui_confirm("Import key", "Imported. Delete the private key file from the SD card now that the badge has it?"))
+    if (ui_confirm("Import key", "Imported. Delete the private key file from the SD card now that the " DEV_NAME " has it?"))
         unlink(path);
 }
 
@@ -684,7 +685,7 @@ static void tailscale_login(void) {
         ts_state_t st = tsnet_state();
         if (st == TS_CONNECTED) {
             char text[96];
-            snprintf(text, sizeof(text), "This badge is on your tailnet: %s", tsnet_state_text());
+            snprintf(text, sizeof(text), "This " DEV_NAME " is on your tailnet: %s", tsnet_state_text());
             ui_message("Tailscale", text);
             return;
         }
@@ -695,7 +696,7 @@ static void tailscale_login(void) {
         int            y = UI_HEADER_H + 12;
         if (st == TS_NEEDS_LOGIN && url[0]) {
             y = ui_wrap_text(16, y, GFX_W - 32, ui_small(),
-                             "Scan the code with your phone (or open the link) and log in to add this badge to your "
+                             "Scan the code with your phone (or open the link) and log in to add this " DEV_NAME " to your "
                              "tailnet. This screen continues by itself.",
                              RGB(t->fg)) + 8;
             int area = GFX_H - UI_FOOTER_H - y - 60;  // room for the link below it
@@ -754,7 +755,7 @@ static void screen_tailscale(void) {
             {"Status", tsnet_state_text()},
             {"Device name", settings.ts_name},
             {"Devices on the tailnet", peers},
-            {"Log out (forget this badge)", NULL},
+            {"Log out (forget this " DEV_NAME ")", NULL},
         };
         const char* hints[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
         int r = ui_list("Tailscale", items, settings.tailscale ? 5 : 1, &sel, hints, "Change", NULL);
@@ -775,7 +776,7 @@ static void screen_tailscale(void) {
             case 2: {
                 char name[NAME_LEN];
                 strlcpy(name, settings.ts_name, sizeof(name));
-                if (ui_input("Device name", "Name of this badge on the tailnet:", name, sizeof(name), false) &&
+                if (ui_input("Device name", "Name of this " DEV_NAME " on the tailnet:", name, sizeof(name), false) &&
                     name_valid(name) && strcmp(name, settings.ts_name)) {
                     strlcpy(settings.ts_name, name, sizeof(settings.ts_name));
                     settings_save();
@@ -787,7 +788,7 @@ static void screen_tailscale(void) {
             }
             case 3: tailscale_peers(); break;
             case 4:
-                if (ui_confirm("Log out", "Forget this badge's Tailscale keys? You will have to log in again "
+                if (ui_confirm("Log out", "Forget this " DEV_NAME "'s Tailscale keys? You will have to log in again "
                                           "(and can remove the old entry in the Tailscale admin console).")) {
                     ui_busy("Tailscale", "Logging out...");
                     tsnet_logout();
@@ -820,7 +821,7 @@ static void wireguard_show_key(void) {
     strlcpy(addr, wg_conf.address, sizeof(addr));
     addr[strcspn(addr, ",/ ")] = 0;
     char peer[160];
-    snprintf(peer, sizeof(peer), "[Peer]\nPublicKey = %s\nAllowedIPs = %s/32\n", pub, addr[0] ? addr : "<badge address>");
+    snprintf(peer, sizeof(peer), "[Peer]\nPublicKey = %s\nAllowedIPs = %s/32\n", pub, addr[0] ? addr : "<" DEV_NAME " address>");
     const char* hints[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
     for (;;) {
         ui_frame("Badge public key", hints, NULL);
@@ -882,7 +883,7 @@ static void wireguard_import(void) {
         snprintf(err, sizeof(err), "Imported, but incomplete: %s.", missing);
         ui_message("Import", err);
     }
-    if (ui_confirm("Import", "The file holds the private key. Delete it from the SD card now that the badge has it "
+    if (ui_confirm("Import", "The file holds the private key. Delete it from the SD card now that the " DEV_NAME " has it "
                              "(in its internal storage)?"))
         unlink(path);
     if (!settings.wireguard && !missing && ui_confirm("WireGuard", "Switch WireGuard on?")) {
@@ -916,7 +917,7 @@ static void screen_wireguard(void) {
             {"Status", wgnet_state_text()},
             {"Import config from SD card", NULL},
             {"Badge public key", pub},
-            {"New key pair for the badge", NULL},
+            {"New key pair for the " DEV_NAME, NULL},
             {"Badge address", wg_conf.address[0] ? wg_conf.address : "-"},
             {"Peer public key", peer},
             {"Endpoint", wg_conf.endpoint[0] ? wg_conf.endpoint : "-"},
@@ -950,7 +951,7 @@ static void screen_wireguard(void) {
             case 3: wireguard_show_key(); break;
             case 4:
                 if (wg_conf.private_key[0] &&
-                    !ui_confirm("New key pair", "Replace the badge's WireGuard key? The server must then get the new "
+                    !ui_confirm("New key pair", "Replace the " DEV_NAME "'s WireGuard key? The server must then get the new "
                                                 "public key."))
                     break;
                 wgnet_generate_key();
@@ -958,7 +959,7 @@ static void screen_wireguard(void) {
                 wireguard_show_key();
                 break;
             case 5:
-                wireguard_edit("Badge address", "This badge's address in the tunnel (e.g. 10.0.0.2/24):",
+                wireguard_edit("Address", "This " DEV_NAME "'s address in the tunnel (e.g. 10.0.0.2/24):",
                                wg_conf.address, sizeof(wg_conf.address));
                 break;
             case 6:
@@ -1102,7 +1103,7 @@ void screen_settings(void) {
         ui_item_t   items[] = {{"Theme", theme_l},   {"Terminal font", font_l}, {"Status bar", bar_l},
                                {"Scrollback", sb_l}, {"Tailscale", tsnet_state_text()},
                                {"WireGuard", wgnet_state_text()},
-                               {"Rotate with the badge", gfx_autorotate() ? "on" : "off"},
+                               {"Rotate automatically", gfx_autorotate() ? "on" : "off"},
                                {"SSH keepalive", ka_l},
                                {"Reconnect automatically", settings.auto_reconnect ? "on" : "off"},
                                {"Bell", bell_l},

@@ -107,21 +107,35 @@ static bool verify_host(ssh_session s, const host_t* h) {
     return ok;
 }
 
+static bool auth_with_named_key(ssh_session s, const char* name, bool* tried, creds_t* c, int depth);
+
 static bool auth_with_key(ssh_session s, const host_t* h, bool* tried, creds_t* c, int depth) {
     if (c && c->key[depth]) {
         *tried = true;
         ui_busy("Connecting", "Authenticating with key...");
         if (ssh_userauth_publickey(s, NULL, c->key[depth]) == SSH_AUTH_SUCCESS) return true;
     }
-    if (!h->key[0] || !key_exists(h->key)) return false;
+    if (h->key[0]) return key_exists(h->key) && auth_with_named_key(s, h->key, tried, c, depth);
+    // No key chosen for this host (e.g. quick connect): try every key, like ssh with its default identities
+    static char names[16][NAME_LEN];
+    int         n = keys_list(names, 16);
+    for (int pass = 0; pass < 2; pass++) {  // keys without a passphrase first
+        for (int i = 0; i < n; i++) {
+            if (key_is_encrypted(names[i]) == (pass == 1) && auth_with_named_key(s, names[i], tried, c, depth)) return true;
+        }
+    }
+    return false;
+}
+
+static bool auth_with_named_key(ssh_session s, const char* name, bool* tried, creds_t* c, int depth) {
     char path[128];
-    key_path(h->key, path, sizeof(path), false);
+    key_path(name, path, sizeof(path), false);
     ssh_key priv = NULL;
-    if (key_is_encrypted(h->key)) {
+    if (key_is_encrypted(name)) {
         for (int attempt = 0; attempt < 3 && !priv; attempt++) {
             char pass[128] = "";
             char prompt[96];
-            snprintf(prompt, sizeof(prompt), "Passphrase for key '%s'%s", h->key, attempt ? " (wrong, try again)" : "");
+            snprintf(prompt, sizeof(prompt), "Passphrase for key '%s'%s", name, attempt ? " (wrong, try again)" : "");
             if (!ui_input("Key passphrase", prompt, pass, sizeof(pass), true)) return false;
             ui_busy("Connecting", "Unlocking key...");
             if (ssh_pki_import_privkey_file(path, pass, NULL, NULL, &priv) != SSH_OK) priv = NULL;
@@ -577,6 +591,8 @@ static bool sshc_connect(session_t* se, sshc_t* c) {
     bool          exec      = h->command[0] && h->command_exec;
     if (!c->ch || ssh_channel_open_session(c->ch) != SSH_OK ||
         ssh_channel_request_pty_size_modes(c->ch, "xterm-256color", se->cols, se->rows, modes, modes_len) != SSH_OK ||
+        // the terminal speaks UTF-8; like ssh's SendEnv LANG (the server may refuse it, that is fine)
+        (ssh_channel_request_env(c->ch, "LANG", "C.UTF-8"), false) ||
         (exec ? ssh_channel_request_exec(c->ch, h->command) : ssh_channel_request_shell(c->ch)) != SSH_OK) {
         char text[256];
         snprintf(text, sizeof(text), "Could not open a %s:\n%s", exec ? "session for the command" : "shell",

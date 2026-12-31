@@ -9,7 +9,12 @@
 
 static QueueHandle_t queue;
 const char* (*ui_status_text)(void);
+// Order of the symbol keys on the keyboard, left to right
+#if CC_TANMATSU
+const int ui_symbol_order[6] = {0, 1, 2, 3, 4, 5};
+#else
 const int ui_symbol_order[6] = {2, 1, 0, 3, 4, 5};
+#endif
 
 // Auto-repeat: the BSP reports scancode press/release; the key action (text or navigation)
 // arrives just before or after the scancode of the same key.
