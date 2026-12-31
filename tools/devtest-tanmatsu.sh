@@ -15,7 +15,9 @@ if ! timeout 15 .venv/bin/python tools/badgelink/badgelink.py --port $P4 appfs l
     .venv/bin/esptool --chip esp32p4 -p $P4 --after hard-reset read-mac >/dev/null 2>&1; sleep 22
   fi
 fi
-$B appfs upload "$SLUG" "$TITLE" 1 "$APP/build/tanmatsu-dev/application.bin" 2>&1 | tail -1
+if ! $B appfs upload "$SLUG" "$TITLE" 1 "$APP/build/tanmatsu-dev/application.bin" 2>&1 | tail -c 300 | grep -q "Done"; then
+  echo "upload failed (AppFS full? see appfs usage)"; exit 1
+fi
 $B start "$SLUG" 2>&1 | tail -1
 sleep "$WAIT"
 timeout 90 .venv/bin/python tools/devlink.py shot "$OUT/$(basename $APP)-1.png"
