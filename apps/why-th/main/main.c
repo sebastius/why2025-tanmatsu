@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#include "sdkconfig.h"
 #include "bsp/device.h"
 #include "bsp/display.h"
 #include "bsp/storage.h"
@@ -56,6 +57,13 @@ lua_State *__wrap_luaL_newstate(void) {
 }
 
 // ---- the first start: CorsixTH's settings for the badge
+#if CONFIG_BSP_TARGET_TANMATSU
+#define DEVICE_NAME "Tanmatsu"
+#define TH_WIDTH    "800"  // the whole 800x480 screen: more of the hospital, no black bars
+#else
+#define DEVICE_NAME "WHY2025 badge"
+#define TH_WIDTH    "640"  // scaled to 720x540
+#endif
 static void make_config(void) {
     struct stat st;
     mkdir(CONFIG, 0777);
@@ -63,9 +71,9 @@ static void make_config(void) {
     if (stat(CONFIG "/CorsixTH/config.txt", &st) == 0) return;
     FILE *f = fopen(CONFIG "/CorsixTH/config.txt", "w");
     if (!f) return;
-    fputs("-- Settings for the WHY2025 badge; CorsixTH adds the rest.\n"
+    fputs("-- Settings for the " DEVICE_NAME "; CorsixTH adds the rest.\n"
           "theme_hospital_install = [[" GAME "]]\n"
-          "width = 640\n"
+          "width = " TH_WIDTH "\n"
           "height = 480\n"
           "fullscreen = false\n"
           "play_intro = false\n"
