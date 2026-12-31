@@ -115,7 +115,8 @@ static void draw(int current, uint64_t done, uint64_t total, int64_t started) {
     const char*    hints[6] = {finished ? "Quit" : "Stop", NULL, NULL, NULL, NULL, finished ? "Settings" : NULL};
     ui_frame("SD Fetch", hints, NULL);
     int y     = UI_HEADER_H + 16;
-    int rows  = (GFX_H - 120 - y) / 20 + 1;
+    const int bottom = GFX_H - UI_FOOTER_H;  // the progress text and bar sit just above the bottom bar
+    int       rows   = (bottom - 76 - y) / 20 + 1;
     int first = current - rows / 2;  // keep the file being fetched in view
     if (first > item_count - rows) first = item_count - rows;
     if (first < 0) first = 0;
@@ -131,7 +132,7 @@ static void draw(int current, uint64_t done, uint64_t total, int64_t started) {
         (void)name;
         gfx_text(16, y, ui_small(), line, RGB(color), -1, GFX_W - 32);
         y += 20;
-        if (y > GFX_H - 120) break;
+        if (y > bottom - 76) break;
     }
     if (current >= 0) {
         char a[24], b[24], text[96];
@@ -140,9 +141,9 @@ static void draw(int current, uint64_t done, uint64_t total, int64_t started) {
         int64_t  us   = esp_timer_get_time() - started;
         uint32_t kbps = us > 0 ? (uint32_t)(done * 1000000 / us / 1024) : 0;
         snprintf(text, sizeof(text), "%s of %s, %lu KB/s", a, b, (unsigned long)kbps);
-        gfx_text(16, GFX_H - 90, ui_font(), text, RGB(t->fg), -1, GFX_W - 32);
-        gfx_fill(16, GFX_H - 56, GFX_W - 32, 16, RGB(t->bar_bg));
-        gfx_fill(16, GFX_H - 56, total ? (int)((GFX_W - 32) * done / total) : 0, 16, RGB(t->accent));
+        gfx_text(16, bottom - 66, ui_font(), text, RGB(t->fg), -1, GFX_W - 32);
+        gfx_fill(16, bottom - 32, GFX_W - 32, 16, RGB(t->bar_bg));
+        gfx_fill(16, bottom - 32, total ? (int)((GFX_W - 32) * done / total) : 0, 16, RGB(t->accent));
     }
     gfx_present();
 }
@@ -315,7 +316,7 @@ static void draw_end(void) {
     const theme_t* t = ui_theme();
     char           text[96];
     snprintf(text, sizeof(text), "%d of %d files on the card. Press a key.", end_done, item_count);
-    gfx_text(16, GFX_H - 60, ui_font(), text, RGB(end_failed ? t->warn : t->accent), -1, GFX_W - 32);
+    gfx_text(16, GFX_H - UI_FOOTER_H - 36, ui_font(), text, RGB(end_failed ? t->warn : t->accent), -1, GFX_W - 32);
     gfx_present();
 }
 
