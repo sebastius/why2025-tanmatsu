@@ -149,7 +149,7 @@ def main():
         while time.time() < end:
             d = s.read(4096)
             if d:
-                (f.write(d) if f else sys.stdout.buffer.write(d))
+                (f.write(d), f.flush()) if f else (sys.stdout.buffer.write(d), sys.stdout.flush())
         if f: f.close()
     else:
         sys.exit("unknown command")
