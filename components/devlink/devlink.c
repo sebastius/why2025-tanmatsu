@@ -1,6 +1,6 @@
 // devlink: lets tools/devlink.py see and drive an app over the USB serial console.
 // Commands (one per line): "@@S" screenshot, "@@N <key> <0|1>" navigation key, "@@C <utf8>" character,
-// "@@K <scancode> <0|1>" scancode, "@@Q" back to the launcher. The screenshot is the last full-screen esp_lcd_panel_draw_bitmap() buffer.
+// "@@K <scancode> <0|1>" scancode, "@@Q" back to the launcher. The screenshot is the frame buffer of the last full-width esp_lcd_panel_draw_bitmap().
 #include <stdio.h>
 #include <string.h>
 #include "bsp/device.h"
@@ -10,6 +10,7 @@
 #include "driver/usb_serial_jtag_vfs.h"
 #include "esp_heap_caps.h"
 #include "esp_lcd_panel_ops.h"
+#include "esp_memory_utils.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -140,9 +141,13 @@ esp_err_t __wrap_esp_lcd_panel_draw_bitmap(esp_lcd_panel_handle_t panel, int x0,
     size_t h = 0, v = 0;
     bsp_display_color_format_t fmt;
     bsp_display_endianness_t   end;
-    if (x0 == 0 && y0 == 0 && bsp_display_get_parameters(&h, &v, &fmt, &end) == ESP_OK && (size_t)x1 == h &&
-        (size_t)y1 == v) {
-        last_frame = data;
+    // A full-width band is taken as part of a whole frame buffer (the port kit sends only the rows in use)
+    if (x0 == 0 && bsp_display_get_parameters(&h, &v, &fmt, &end) == ESP_OK && (size_t)x1 == h) {
+        size_t         bpp  = fmt == BSP_DISPLAY_COLOR_FORMAT_24_888RGB ? 3 : 2;
+        uint8_t const* base = (uint8_t const*)data - (size_t)y0 * h * bpp;
+        if (y0 == 0 || (esp_ptr_external_ram(base) && esp_ptr_external_ram(base + h * v * bpp - 1))) {
+            last_frame = base;
+        }
     }
     if (!started) start();
     return __real_esp_lcd_panel_draw_bitmap(panel, x0, y0, x1, y1, data);
