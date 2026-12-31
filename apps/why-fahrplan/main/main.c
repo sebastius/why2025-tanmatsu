@@ -557,9 +557,11 @@ static void screen_filters(void) {
         ui_item_t items[] = {{day, NULL},   {room, NULL},    {lang, NULL},          {tm, NULL},
                              {track, NULL}, {"Clear all filters", NULL}, {colours, NULL}, {rotate, NULL}, {about, NULL}};
         const char* const hints[6] = {"Back"};
-        int r = ui_list("Filter", items, 9, &sel, hints, "Change", NULL);
+        // the Tanmatsu's picture does not turn with it: no rotation line there
+        if (CC_TANMATSU) items[7] = items[8];
+        int r = ui_list("Filter", items, CC_TANMATSU ? 8 : 9, &sel, hints, "Change", NULL);
         if (r != 'E') return;
-        switch (sel) {
+        switch (CC_TANMATSU && sel >= 7 ? sel + 1 : sel) {
             case 0: {
                 const char* names[17];
                 char        buf[16][32];

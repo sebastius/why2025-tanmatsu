@@ -1111,15 +1111,18 @@ void screen_settings(void) {
         const char* hints[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
 
         int r = -2;
-        r = ui_list("Settings", items, 11, &sel, hints, "Change", NULL);
+        // the Tanmatsu's picture does not turn with it: no rotation line there
+        if (CC_TANMATSU) memmove(&items[6], &items[7], 4 * sizeof(items[0]));
+        r = ui_list("Settings", items, CC_TANMATSU ? 10 : 11, &sel, hints, "Change", NULL);
         if (r != 'E') {
             settings_save();
             return;
         }
-        if (sel == 0) pick_theme();
-        if (sel == 1) pick_font();
-        if (sel == 2) settings.status_bar = !settings.status_bar;
-        if (sel == 3) {
+        int item = CC_TANMATSU && sel >= 6 ? sel + 1 : sel;
+        if (item == 0) pick_theme();
+        if (item == 1) pick_font();
+        if (item == 2) settings.status_bar = !settings.status_bar;
+        if (item == 3) {
             EXT_RAM_BSS_ATTR static char labels[5][16];
             ui_item_t   opts[5];
             int         cur = 0;
@@ -1131,16 +1134,16 @@ void screen_settings(void) {
             const char* h[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
             if (ui_list("Scrollback", opts, 5, &cur, h, "Choose", NULL) == 'E') settings.scrollback = sb_opts[cur];
         }
-        if (sel == 4) screen_tailscale();
-        if (sel == 5) screen_wireguard();
-        if (sel == 6) gfx_set_autorotate(!gfx_autorotate());
-        if (sel == 7)
+        if (item == 4) screen_tailscale();
+        if (item == 5) screen_wireguard();
+        if (item == 6) gfx_set_autorotate(!gfx_autorotate());
+        if (item == 7)
             edit_int("SSH keepalive", "Seconds between keepalives (keeps NAT and firewalls open, notices dead "
                                       "connections; 0: off):",
                      &settings.keepalive, 0, 3600);
-        if (sel == 8) settings.auto_reconnect = !settings.auto_reconnect;
-        if (sel == 9) pick_bell();
-        if (sel == 10) screen_snippets();
+        if (item == 8) settings.auto_reconnect = !settings.auto_reconnect;
+        if (item == 9) pick_bell();
+        if (item == 10) screen_snippets();
         settings_save();
     }
 }

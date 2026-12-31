@@ -112,7 +112,7 @@ static bool finished;  // all files tried: the settings key works
 
 static void draw(int current, uint64_t done, uint64_t total, int64_t started) {
     const theme_t* t        = ui_theme();
-    const char*    hints[6] = {finished ? "Quit" : "Stop", NULL, NULL, NULL, NULL, finished ? "Settings" : NULL};
+    const char*    hints[6] = {finished ? "Quit" : "Stop", NULL, NULL, NULL, NULL, finished && !CC_TANMATSU ? "Settings" : NULL};  // rotation only
     ui_frame("SD Fetch", hints, NULL);
     int y     = UI_HEADER_H + 16;
     const int bottom = GFX_H - UI_FOOTER_H;  // the progress text and bar sit just above the bottom bar
@@ -302,7 +302,7 @@ static void wait_key_and_exit(void (*redraw)(void)) {
     ukey_t k;
     for (;;) {
         if (!ui_get_key(&k, 1000)) continue;
-        if (ui_symbol_index(&k) != 5) break;
+        if (CC_TANMATSU || ui_symbol_index(&k) != 5) break;
         ui_settings_screen();
         redraw();
     }

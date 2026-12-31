@@ -721,7 +721,8 @@ static void settings_screen(void) {
             {"Log out", im_account.key[0] ? "forget the API key" : "forget the session"},
             {"Rotate with the badge", gfx_autorotate() ? "on" : "off"},
         };
-        int r = ui_list("Settings", items, 3, &sel, NULL, "change", NULL);
+        // the Tanmatsu's picture does not turn with it: no rotation line there
+        int r = ui_list("Settings", items, CC_TANMATSU ? 2 : 3, &sel, NULL, "change", NULL);
         if (r == -1) return;
         if (r != 'E') continue;
         if (sel == 0) account_setup();

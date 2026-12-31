@@ -864,7 +864,7 @@ void app_main(void) {
             } else {
                 draw_page();
             }
-        } else if (k.type == UK_CHAR && (k.ascii == 's' || k.ascii == 'S')) {
+        } else if (!CC_TANMATSU && k.type == UK_CHAR && (k.ascii == 's' || k.ascii == 'S')) {  // rotation only
             ui_settings_screen();
             draw_page();
             continue;

@@ -830,19 +830,22 @@ static void comic_session(const server_t& srv, int index) {
                     {"Quit to launcher", NULL},
                 };
                 const char* hints[6] = {"Back", NULL, NULL, NULL, NULL, NULL};
-                if (ui_list("Comic Chat", items, 12, &msel, hints, "Select", NULL) == 'E') {
-                    if (msel == M_JOIN) join_prompt();
-                    else if (msel == M_PART) {
+                // the Tanmatsu's picture does not turn with it: no rotation line there
+                if (CC_TANMATSU) memmove(&items[M_ROTATE], &items[M_ROTATE + 1], 2 * sizeof(items[0]));
+                if (ui_list("Comic Chat", items, CC_TANMATSU ? 11 : 12, &msel, hints, "Select", NULL) == 'E') {
+                    int m = CC_TANMATSU && msel >= M_ROTATE ? msel + 1 : msel;
+                    if (m == M_JOIN) join_prompt();
+                    else if (m == M_PART) {
                         LOCK();
                         if (ircActive() >= 0) ircPart(ircActive(), nullptr);
                         UNLOCK();
-                    } else if (msel == M_VIEW) {
+                    } else if (m == M_VIEW) {
                         v.text             = !v.text;
                         settings.text_mode = v.text;
                         settings_save();
-                    } else if (msel == M_LOOK) {
+                    } else if (m == M_LOOK) {
                         screen_appearance();
-                    } else if (msel == M_NICK) {
+                    } else if (m == M_NICK) {
                         char n[17];
                         strlcpy(n, settings.nick, sizeof(n));
                         if (ui_input("Nick", "Your nick:", n, sizeof(n), false)) {
@@ -852,18 +855,18 @@ static void comic_session(const server_t& srv, int index) {
                                 UNLOCK();
                             } else ui_message("Nick", "Letters, digits and -_[]{}\\`^| only, not starting with a digit.");
                         }
-                    } else if (msel == M_CHAR) {
+                    } else if (m == M_CHAR) {
                         int c = pick_character("My character", settings.character, true);
                         if (c >= -1) set_character(c);
-                    } else if (msel == M_BG) {
+                    } else if (m == M_BG) {
                         set_background(v, pick_background(settings.background));
-                    } else if (msel == M_PEOPLE) {
+                    } else if (m == M_PEOPLE) {
                         show_people();
-                    } else if (msel == M_ROTATE) {
+                    } else if (m == M_ROTATE) {
                         gfx_set_autorotate(!gfx_autorotate());
-                    } else if (msel == M_QUIT) {
+                    } else if (m == M_QUIT) {
                         if (ui_confirm("Disconnect", "Disconnect from the server?")) goto leave;
-                    } else if (msel == M_EXIT) {
+                    } else if (m == M_EXIT) {
                         if (ui_confirm("Quit", "Disconnect and go back to the launcher?")) {
                             ui_busy("Comic Chat", "Leaving...");
                             ircStop();

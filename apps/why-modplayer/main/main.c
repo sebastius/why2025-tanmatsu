@@ -540,7 +540,8 @@ static void draw(void) {
         textf(10, NEXT_Y, F_SMALL, T->dim, "NEXT> %s", tracks[next]);
     }
     text(10, KEYS_Y, F_TINY,
-         "SPC pause  </> track  ^/v pattern  TAB list  S shuffle  R repeat  X random  V view  T theme  C crt  O rotate  ESC quit",
+         CC_TANMATSU ? "SPC pause  </> track  ^/v pattern  TAB list  S shuffle  R repeat  X random  V view  T theme  C crt  ESC quit"
+                     : "SPC pause  </> track  ^/v pattern  TAB list  S shuffle  R repeat  X random  V view  T theme  C crt  O rotate  ESC quit",
          T->dim);
     gfx_scanlines(cfg.crt);  // done by the PPA in gfx_present
     gfx_present();
@@ -606,7 +607,8 @@ void app_main(void) {
                         T         = &mthemes[cfg.theme];
                         break;
                     case 'c': cfg.crt = !cfg.crt; break;
-                    case 'o':
+                    case 'o':  // rotation: not on the Tanmatsu, whose picture does not turn with it
+                        if (CC_TANMATSU) break;
                         gfx_set_autorotate(!gfx_autorotate());
                         set_status(gfx_autorotate() ? "rotate with the badge" : "rotation fixed");
                         break;

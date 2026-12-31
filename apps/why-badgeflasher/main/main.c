@@ -449,7 +449,7 @@ static void main_menu(void) {
             {"Settings", NULL},
         };
         static const char* hints[6] = {"Quit", NULL, NULL, NULL, NULL, NULL};
-        int                r        = ui_list("Badge Flasher", list, 7, &sel, hints, "Choose", NULL);
+        int                r        = ui_list("Badge Flasher", list, CC_TANMATSU ? 6 : 7, &sel, hints, "Choose", NULL);  // Settings: rotation only
         if (r == 0 || r < 0) return;
         if (r != 'E') continue;
         switch (sel) {
