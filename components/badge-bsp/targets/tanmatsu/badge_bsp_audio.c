@@ -9,6 +9,8 @@
 #include "es8156.h"
 #include "esp_check.h"
 #include "esp_err.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 #include "tanmatsu_coprocessor.h"
 #include "tanmatsu_hardware.h"
 
@@ -79,7 +81,18 @@ esp_err_t bsp_audio_initialize() {
     res = es8156_configure(codec_handle);
     if (res != ESP_OK) return res;
 
-    ESP_RETURN_ON_ERROR(bsp_audio_set_volume(50.0f), TAG, "Failed to set default codec volume");
+    // The volume the launcher keeps (volume keys, NVS system/speaker.volume), else 50%
+    uint8_t volume = 50;
+    esp_err_t nvs_res = nvs_flash_init();  // ESP_OK when the app already did it
+    if (nvs_res == ESP_OK || nvs_res == ESP_ERR_NVS_NO_FREE_PAGES || nvs_res == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_handle_t nvs;
+        if (nvs_open("system", NVS_READONLY, &nvs) == ESP_OK) {
+            nvs_get_u8(nvs, "speaker.volume", &volume);
+            nvs_close(nvs);
+        }
+    }
+    if (volume > 100) volume = 100;
+    ESP_RETURN_ON_ERROR(bsp_audio_set_volume((float)volume), TAG, "Failed to set default codec volume");
 
     return initialize_i2s(44100);
 }

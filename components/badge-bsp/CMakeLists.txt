@@ -69,6 +69,7 @@ set(ESP32P4_BSP_REQUIREMENTS
     "es8156"
     "esp_driver_usb_serial_jtag"
     "esp_driver_ppa"
+    nvs_flash
 )
 
 # BSP requirements only used on for ESP32-S3 targets
