@@ -1,10 +1,10 @@
 {
   "name": "X-Wing (OpenXW)",
-  "description": "The 1994 space combat simulator, on the open-source engine OpenXW: intro, menus, missions, AdLib music. Arrow keys steer, Ctrl fires; no mouse yet. Bring your own game: put game.ins and game.gog of GOG's X-Wing Special Edition (1994 CD) in /sd/xwing/xw94.",
+  "description": "The 1994 space combat simulator, on the open-source engine OpenXW: intro, menus, missions, AdLib music. Arrow keys steer, Ctrl fires; no mouse yet. On the Tanmatsu you fly in widescreen. Bring your own game: put game.ins and game.gog of GOG's X-Wing Special Edition (1994 CD) in /sd/xwing/xw94.",
   "categories": [
     "games"
   ],
-  "version": "0.1.0",
+  "version": "0.2.0",
   "icon": {
     "16x16": "icon16.png",
     "32x32": "icon32.png",
@@ -17,7 +17,7 @@
       "targets": [
         "WHY2025"
       ],
-      "revision": 1,
+      "revision": 2,
       "bsp_version": 2,
       "type": "appfs",
       "executable": "xwing-why2025.bin"

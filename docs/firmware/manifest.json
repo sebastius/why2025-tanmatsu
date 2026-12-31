@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-31",
   "launcher": "6bfcd41",
   "repo": "58f2b38",
   "parts": {
@@ -96,12 +96,12 @@
     {
       "slug": "com.github.sebastius.sshterm",
       "title": "SSH Terminal",
-      "version": "1.1.0",
-      "revision": 6,
+      "version": "1.1.1",
+      "revision": 7,
       "description": "SSH client with an address book, keys made on the badge or imported, xterm-256color terminal with themes and fonts, Tailscale and WireGuard, jump hosts, several sessions, SFTP file browser, snippets, Wake-on-LAN and a serial terminal.",
       "file": "sd/com.github.sebastius.sshterm/sshterm-why2025.bin",
-      "size": 1773968,
-      "md5": "0d7d8b33157b4379df8a669b89e8b4f4",
+      "size": 1774352,
+      "md5": "018d4b8aebf515c0ef2bba9a43c633d0",
       "category": "Internet",
       "sd": {
         "files": [
@@ -117,12 +117,12 @@
     {
       "slug": "com.github.sebastius.comicchat",
       "title": "Comic Chat",
-      "version": "0.7.6",
-      "revision": 17,
+      "version": "0.7.7",
+      "revision": 18,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "sd/com.github.sebastius.comicchat/comicchat-why2025.bin",
-      "size": 1654384,
-      "md5": "849d4306f5e926a7520c426b3009f4ed",
+      "size": 1656784,
+      "md5": "e78b542e72e841e8cbabdc159b09c972",
       "category": "Internet",
       "sd": {
         "files": [
@@ -139,12 +139,12 @@
     {
       "slug": "com.github.sebastius.fahrplan",
       "title": "40C3 Fahrplan",
-      "version": "0.1.6",
-      "revision": 6,
+      "version": "0.1.7",
+      "revision": 7,
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "sd/com.github.sebastius.fahrplan/fahrplan-why2025.bin",
-      "size": 1218160,
-      "md5": "3cb2bcb5bca2c07e24f19e856e315183",
+      "size": 1218256,
+      "md5": "4725f9b4349cb57fd438173262bb3988",
       "category": "Events",
       "sd": {
         "files": [
@@ -160,12 +160,12 @@
     {
       "slug": "com.github.sebastius.weather",
       "title": "Weather station",
-      "version": "0.1.4",
-      "revision": 5,
+      "version": "0.1.5",
+      "revision": 6,
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "sd/com.github.sebastius.weather/weather-why2025.bin",
-      "size": 501296,
-      "md5": "d528c1b414d7714a012b593832778d71",
+      "size": 501328,
+      "md5": "85e7f8a0a0f73b2099930016e61ab889",
       "category": "Tools",
       "sd": {
         "files": [
@@ -181,12 +181,12 @@
     {
       "slug": "com.github.sebastius.badgeflasher",
       "title": "Badge Flasher",
-      "version": "0.1.4",
-      "revision": 7,
+      "version": "0.1.5",
+      "revision": 8,
       "description": "Flash another WHY2025 badge from this one, like the web flasher: launcher updates, apps, or a full install from BadgeVMS. A USB-C cable from the bottom port here to the side port of the other badge. The firmware comes over WiFi and is kept on the SD card.",
       "file": "sd/com.github.sebastius.badgeflasher/badgeflasher-why2025.bin",
-      "size": 1348384,
-      "md5": "0aa430a603be0b12b0feb43b0923924c",
+      "size": 1348416,
+      "md5": "c480362d3ca0000b9c90a9025333598b",
       "category": "Tools",
       "sd": {
         "files": [
@@ -202,12 +202,12 @@
     {
       "slug": "com.github.sebastius.fetch",
       "title": "SD Fetch",
-      "version": "0.1.3",
-      "revision": 4,
+      "version": "0.1.4",
+      "revision": 5,
       "description": "Downloads files over WiFi to the SD card, from a list in /sd/fetch/fetch.txt: one \"<URL> <path on the SD card>\" per line. For game data that is too big for BadgeLink. Never overwrites a file.",
       "file": "sd/com.github.sebastius.fetch/fetch-why2025.bin",
-      "size": 1183264,
-      "md5": "8aebbb2b575c1eb77d587cad2b3d1450",
+      "size": 1183312,
+      "md5": "2d2d8ebd1a38f9e3507836d80301083c",
       "category": "Tools",
       "sd": {
         "files": [
@@ -223,12 +223,12 @@
     {
       "slug": "com.github.sebastius.teletekst",
       "title": "Teletekst",
-      "version": "0.1.2",
-      "revision": 3,
+      "version": "0.1.3",
+      "revision": 4,
       "description": "NOS Teletekst over WiFi: type a page number, browse with the arrow keys, follow links with Tab and Enter, and use the four coloured fastext keys.",
       "file": "sd/com.github.sebastius.teletekst/teletekst-why2025.bin",
-      "size": 1193568,
-      "md5": "fadfc604b8ce19d4fa389f3f06b93020",
+      "size": 1193600,
+      "md5": "6ca01208694e4a21b269d3f3737cd39b",
       "category": "Internet",
       "sd": {
         "files": [
@@ -244,12 +244,12 @@
     {
       "slug": "com.github.sebastius.modplayer",
       "title": "MOD Player",
-      "version": "0.1.3",
-      "revision": 4,
+      "version": "0.1.4",
+      "revision": 5,
       "description": "Tracker music (MOD, S3M, XM, IT) from /sd/mods, with a pattern view, spectrum, scope, sample names and matrix rain in six themes. Playlist, shuffle, repeat, pause and skip.",
       "file": "sd/com.github.sebastius.modplayer/modplayer-why2025.bin",
-      "size": 701984,
-      "md5": "a1bb169d03e11e8a09a5b17f84d1e021",
+      "size": 702016,
+      "md5": "724df5745779041539103e507cc6bcd0",
       "category": "Media",
       "sd": {
         "files": [
@@ -265,12 +265,12 @@
     {
       "slug": "com.github.sebastius.mediaccc",
       "title": "media.ccc.de",
-      "version": "0.1.1",
-      "revision": 2,
+      "version": "0.1.2",
+      "revision": 3,
       "description": "Talks from media.ccc.de. Browse recent and popular talks or conferences and search. Skip in small and large steps. Choose subtitles and audio tracks. Download talks to the SD card to watch without WiFi.",
       "file": "sd/com.github.sebastius.mediaccc/mediaccc-why2025.bin",
-      "size": 2533760,
-      "md5": "2862b1eaf2c6f6e9fc22af580cf5928b",
+      "size": 2533792,
+      "md5": "e4e4e9669411d3db973469134c9ad177",
       "category": "Media",
       "sd": {
         "files": [
@@ -286,12 +286,12 @@
     {
       "slug": "com.github.sebastius.immich",
       "title": "Immich",
-      "version": "0.1.0",
-      "revision": 1,
+      "version": "0.1.1",
+      "revision": 2,
       "description": "Your own Immich photo server on the badge. Browse the timeline and albums and people and favourites and memories or use smart search. Full-screen photos with their details and a slide show.",
       "file": "sd/com.github.sebastius.immich/immich-why2025.bin",
-      "size": 1340048,
-      "md5": "77abe37c5f300d725ed23134209e6f70",
+      "size": 1340400,
+      "md5": "87af2630d1932dad275881c547f0d33f",
       "category": "Media",
       "sd": {
         "files": [
@@ -307,12 +307,12 @@
     {
       "slug": "com.github.sebastius.mmbasic",
       "title": "MMBasic",
-      "version": "0.1.0",
-      "revision": 1,
+      "version": "0.1.1",
+      "revision": 2,
       "description": "A modern BASIC with graphics and sound and a full screen editor. MMBasic for Linux on the badge with the screen as its console as on the PicoCalc. Programs live in /sd/mmbasic.",
       "file": "sd/com.github.sebastius.mmbasic/mmbasic-why2025.bin",
-      "size": 1143440,
-      "md5": "f188e41baee27963352922188a7e8f6e",
+      "size": 1143488,
+      "md5": "a42fecb6f2c70f0fe6ae44c2356e076c",
       "category": "Programming",
       "sd": {
         "files": [
@@ -328,12 +328,12 @@
     {
       "slug": "com.github.sebastius.pc",
       "title": "DOS",
-      "version": "0.1.0",
-      "revision": 1,
+      "version": "0.1.1",
+      "revision": 2,
       "description": "A 386 PC emulator (tiny386, via tab5-pc) that boots FreeDOS from disk images on the SD card. Big disk images: copy them over WiFi with SD Fetch.",
       "file": "sd/com.github.sebastius.pc/pc-why2025.bin",
-      "size": 1932592,
-      "md5": "c963c356d81d9389f615877b760b308e",
+      "size": 1932624,
+      "md5": "47d6ec933fdb345d93c7ccb99d3ff232",
       "category": "Emulators",
       "sd": {
         "files": [
@@ -416,12 +416,12 @@
     {
       "slug": "com.github.sebastius.omf",
       "title": "One Must Fall 2097",
-      "version": "0.1.0",
-      "revision": 1,
+      "version": "0.1.1",
+      "revision": 2,
       "description": "The 1994 robot fighting game, freeware since 1999, on OpenOMF: one or two players on the keyboard, tournaments, all robots and arenas. Needs the game's data in /sd/omf/resources (the game data download, or see the repository).",
       "file": "sd/com.github.sebastius.omf/omf-why2025.bin",
-      "size": 1419056,
-      "md5": "49c0b3aa172402ab99025c1ef0dc9d4f",
+      "size": 1691760,
+      "md5": "636809900eb8e8eb9472d426af40dada",
       "category": "Games",
       "sd": {
         "files": [
@@ -450,12 +450,12 @@
     {
       "slug": "com.github.sebastius.xwing",
       "title": "X-Wing (OpenXW)",
-      "version": "0.1.0",
-      "revision": 1,
-      "description": "The 1994 space combat simulator, on the open-source engine OpenXW: intro, menus, missions, AdLib music. Arrow keys steer, Ctrl fires; no mouse yet. Bring your own game: put game.ins and game.gog of GOG's X-Wing Special Edition (1994 CD) in /sd/xwing/xw94.",
+      "version": "0.2.0",
+      "revision": 2,
+      "description": "The 1994 space combat simulator, on the open-source engine OpenXW: intro, menus, missions, AdLib music. Arrow keys steer, Ctrl fires; no mouse yet. On the Tanmatsu you fly in widescreen. Bring your own game: put game.ins and game.gog of GOG's X-Wing Special Edition (1994 CD) in /sd/xwing/xw94.",
       "file": "sd/com.github.sebastius.xwing/xwing-why2025.bin",
-      "size": 2517152,
-      "md5": "19338d182b59278ec91c28426cf44ea0",
+      "size": 2575264,
+      "md5": "df16f66609b5453776cadc67536b7366",
       "category": "Games",
       "sd": {
         "files": [
