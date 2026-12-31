@@ -20,6 +20,7 @@
 #include "hal/gpio_types.h"
 #include "tanmatsu_coprocessor.h"
 #include "tanmatsu_hardware.h"
+#include "tanmatsu_volume.h"
 
 static char const* TAG = "BSP INPUT";
 
@@ -57,6 +58,7 @@ static void send_scancode_event(bsp_input_scancode_t scancode, bool state);
 static void volume_down_deferred(void* pvParameter1, uint32_t ulParameter2) {
     (void)pvParameter1;
     bool state = (ulParameter2 != 0);
+    if (state) tanmatsu_volume_button(false);
     send_scancode_event(BSP_INPUT_SCANCODE_ESCAPED_VOLUME_DOWN, state);
     send_navigation_event(BSP_INPUT_NAVIGATION_KEY_VOLUME_DOWN, state, 0);
 }
@@ -261,6 +263,7 @@ void bsp_internal_coprocessor_keyboard_callback(tanmatsu_coprocessor_handle_t ha
         send_navigation_event(BSP_INPUT_NAVIGATION_KEY_RIGHT, keys->key_right, modifiers);
     }
     if (keys->key_volume_up != prev_keys->key_volume_up) {
+        if (keys->key_volume_up) tanmatsu_volume_button(true);
         send_scancode_event(BSP_INPUT_SCANCODE_ESCAPED_VOLUME_UP, keys->key_volume_up);
         send_navigation_event(BSP_INPUT_NAVIGATION_KEY_VOLUME_UP, keys->key_volume_up, modifiers);
     }
@@ -421,6 +424,7 @@ void bsp_internal_coprocessor_input_callback(tanmatsu_coprocessor_handle_t  hand
     }
 
     if (inputs->headphone_detect != prev_inputs->headphone_detect) {
+        tanmatsu_volume_headphones(inputs->headphone_detect);
         send_action_event(BSP_INPUT_ACTION_TYPE_AUDIO_JACK, inputs->headphone_detect);
     }
 

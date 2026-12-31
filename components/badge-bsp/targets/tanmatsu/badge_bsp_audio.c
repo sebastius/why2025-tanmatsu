@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 #include <stdint.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "esp_log.h"
 #include "bsp/audio.h"
 #include "bsp/i2c.h"
 #include "bsp/tanmatsu.h"
@@ -13,11 +16,14 @@
 #include "nvs_flash.h"
 #include "tanmatsu_coprocessor.h"
 #include "tanmatsu_hardware.h"
+#include "tanmatsu_volume.h"
 
 // Speaker on Tanmatsu starts clipping above 75% of amplified DAC output volume range
 #define VOLUME_SCALING_FACTOR 0.70
 
 static char const* TAG = "BSP: audio";
+
+static uint8_t load_volume(void);
 
 static i2c_master_bus_handle_t codec_i2c_bus_handle = NULL;
 static es8156_handle_t         codec_handle         = NULL;
@@ -81,20 +87,71 @@ esp_err_t bsp_audio_initialize() {
     res = es8156_configure(codec_handle);
     if (res != ESP_OK) return res;
 
-    // The volume the launcher keeps (volume keys, NVS system/speaker.volume), else 50%
-    uint8_t volume = 50;
-    esp_err_t nvs_res = nvs_flash_init();  // ESP_OK when the app already did it
-    if (nvs_res == ESP_OK || nvs_res == ESP_ERR_NVS_NO_FREE_PAGES || nvs_res == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+    ESP_RETURN_ON_ERROR(bsp_audio_set_volume((float)load_volume()), TAG, "Failed to set default codec volume");
+
+    return initialize_i2s(44100);
+}
+
+// ---- the volume buttons: steps of 5%, kept in NVS like the launcher's
+
+#define VOLUME_STEP 5
+
+static bool    headphones     = false;
+static uint8_t current_volume = 50;
+
+static char const* volume_key(void) { return headphones ? "hp.volume" : "speaker.volume"; }
+
+// The stored volume of the active output, else 50%
+static uint8_t load_volume(void) {
+    uint8_t   volume = 50;
+    esp_err_t res    = nvs_flash_init();  // ESP_OK when the app already did it
+    if (res == ESP_OK) {
         nvs_handle_t nvs;
         if (nvs_open("system", NVS_READONLY, &nvs) == ESP_OK) {
-            nvs_get_u8(nvs, "speaker.volume", &volume);
+            nvs_get_u8(nvs, volume_key(), &volume);
             nvs_close(nvs);
         }
     }
-    if (volume > 100) volume = 100;
-    ESP_RETURN_ON_ERROR(bsp_audio_set_volume((float)volume), TAG, "Failed to set default codec volume");
+    current_volume = volume > 100 ? 100 : volume;
+    return current_volume;
+}
 
-    return initialize_i2s(44100);
+// The codec and NVS are written by a small task of their own: the buttons arrive on the timer task
+static TaskHandle_t volume_task = NULL;
+
+static void volume_task_main(void* arg) {
+    (void)arg;
+    uint8_t saved = 255;  // the first press is always saved
+    while (true) {
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        uint8_t volume = current_volume;
+        bsp_audio_set_volume((float)volume);
+        if (volume == saved) continue;
+        nvs_handle_t nvs;
+        if (nvs_open("system", NVS_READWRITE, &nvs) == ESP_OK) {
+            nvs_set_u8(nvs, volume_key(), volume);
+            nvs_commit(nvs);
+            nvs_close(nvs);
+            saved = volume;
+        }
+        ESP_LOGI(TAG, "Volume %u%%", volume);
+    }
+}
+
+void tanmatsu_volume_button(bool up) {
+    if (codec_handle == NULL) return;  // the app has no sound
+    int next = (int)current_volume + (up ? VOLUME_STEP : -VOLUME_STEP);
+    next     = next < 0 ? 0 : next > 100 ? 100 : next;
+    if (next == current_volume) return;
+    current_volume = (uint8_t)next;
+    if (volume_task == NULL) xTaskCreate(volume_task_main, "bsp_volume", 3072, NULL, 2, &volume_task);
+    if (volume_task != NULL) xTaskNotifyGive(volume_task);
+}
+
+void tanmatsu_volume_headphones(bool inside) {
+    if (inside == headphones) return;
+    headphones = inside;
+    if (codec_handle != NULL) bsp_audio_set_volume((float)load_volume());
 }
 
 esp_err_t bsp_audio_get_volume(float* out_percentage) {
