@@ -32,6 +32,6 @@ OMF_AUTODEMO=1 ./build.sh # testing: skips the intro and starts DEMO by itself
 
 Run `git submodule update --init apps/why-omf/openomf apps/why-omf/components/libxmp/libxmp
 apps/why-omf/components/enet/enet` first. libxmp is the full player (OpenOMF's music is in the PSM format); ENet is
-for network play (untested).
+for network play (WiFi from the launcher starts when you open the lobby or connect; lobby tested on the Tanmatsu).
 
 Not yet: saved settings (no libconfuse), game pads, mods.
