@@ -1,6 +1,7 @@
 // devlink: lets tools/devlink.py see and drive an app over the USB serial console.
 // Commands (one per line): "@@S" screenshot, "@@N <key> <0|1>" navigation key, "@@C <utf8>" character,
-// "@@K <scancode> <0|1>" scancode, "@@Q" back to the launcher. The screenshot is the frame buffer of the last full-width esp_lcd_panel_draw_bitmap().
+// "@@K <scancode> <0|1>" scancode, "@@M <x> <y> <buttons>" mouse (only for apps that define devlink_mouse(), in
+// their own coordinates), "@@Q" back to the launcher. The screenshot is the frame buffer of the last full-width esp_lcd_panel_draw_bitmap().
 #include <stdio.h>
 #include <string.h>
 #include "bsp/device.h"
@@ -13,6 +14,8 @@
 #include "esp_memory_utils.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+
+void devlink_mouse(int x, int y, int buttons);
 
 static void const* volatile last_frame;
 static bool started;
@@ -99,6 +102,7 @@ static void devlink_task(void* arg) {
         if (strncmp(line, "@@", 2) != 0) continue;
         bsp_input_event_t ev = {0};
         unsigned          a = 0, b = 0;
+        int               x = 0, y = 0;
         if (strcmp(line, "@@S") == 0) {
             send_screenshot();
         } else if (strcmp(line, "@@Q") == 0) {
@@ -113,12 +117,21 @@ static void devlink_task(void* arg) {
             strlcpy(ev.args_keyboard.utf8, line + 4, sizeof(ev.args_keyboard.utf8));
             ev.args_keyboard.ascii = (line[4] & 0x80) ? 0 : line[4];
             inject(&ev);
+        } else if (sscanf(line, "@@M %d %d %u", &x, &y, &a) == 3) {
+            devlink_mouse(x, y, (int)a);
         } else if (sscanf(line, "@@K %u %u", &a, &b) == 2) {
             ev.type                   = INPUT_EVENT_TYPE_SCANCODE;
             ev.args_scancode.scancode = a | (b ? 0 : BSP_INPUT_SCANCODE_RELEASE_MODIFIER);
             inject(&ev);
         }
     }
+}
+
+// An app with a mouse pointer defines this to let devlink put it at (x, y) with these buttons down (bit 0 = left).
+__attribute__((weak)) void devlink_mouse(int x, int y, int buttons) {
+    (void)x;
+    (void)y;
+    (void)buttons;
 }
 
 static void start(void) {

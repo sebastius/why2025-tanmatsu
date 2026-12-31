@@ -108,6 +108,7 @@ def main():
     ap.add_argument("args", nargs="*")
     ap.add_argument("--rot", type=int, default=90)
     ap.add_argument("--delay", type=float, default=0.15)
+    ap.add_argument("--hold", type=float, default=0.08, help="seconds each scan key stays down")
     a = ap.parse_args()
     s = open_port(a.port or default_port())
     if a.cmd == "shot":
@@ -122,7 +123,7 @@ def main():
         codes = scancodes()
         for k in a.args:
             code = codes[k.lower()]
-            s.write(f"\n@@K {code} 1\n".encode()); s.flush(); time.sleep(0.08)
+            s.write(f"\n@@K {code} 1\n".encode()); s.flush(); time.sleep(a.hold)
             s.write(f"@@K {code} 0\n".encode()); s.flush(); time.sleep(a.delay)
     elif a.cmd == "type":
         keys = nav_keys()
@@ -134,6 +135,12 @@ def main():
             else:
                 s.write(f"\n@@C {ch}\n".encode())
             s.flush(); time.sleep(0.05)
+    elif a.cmd == "mouse":  # mouse X Y [click]: apps that define devlink_mouse(), in their own coordinates
+        x, y = int(a.args[0]), int(a.args[1])
+        s.write(f"\n@@M {x} {y} 0\n".encode()); s.flush(); time.sleep(0.15)
+        if len(a.args) > 2:
+            s.write(f"@@M {x} {y} 1\n".encode()); s.flush(); time.sleep(0.15)
+            s.write(f"@@M {x} {y} 0\n".encode()); s.flush(); time.sleep(0.1)
     elif a.cmd == "launcher":
         s.write(b"\n@@Q\n"); s.flush(); time.sleep(0.5)
     elif a.cmd == "log":
