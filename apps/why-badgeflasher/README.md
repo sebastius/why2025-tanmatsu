@@ -3,8 +3,8 @@
 Flash another WHY2025 badge from this one, like the [web flasher](../../docs/) does from a computer: update the
 launcher, add apps, or do a full install (from BadgeVMS or a broken badge). No computer needed, only a cable.
 
-> **Status (0.1.0):** builds and runs on the badge (menu, firmware download). The flashing itself has **not yet been
-> tested on a second badge**. Each part it relies on has been checked on its own (see *How it was tested*).
+> **Status (0.1.6):** tested on a second badge on 2026-12-31: launcher update (5 s), two apps (25 s) and a full
+> install (63 s, with the C6 firmware already up to date), all at 1.5 Mbaud. Versions up to 0.1.5 cannot flash.
 
 ## Connecting
 
@@ -68,12 +68,8 @@ Install it as `com.github.sebastius.badgeflasher`, for example with BadgeLink. P
   light came on. A low-speed mouse behind it was refused ("TT not supported").
 - **Baud rates:** measured from a laptop with esptool `read-flash` through the CH340 of a badge.
 
-Still to test with a second badge:
-
-- the CH340 through `usb_host_ch34x_vcp`;
-- whether the line coding for 1.5 Mbaud is accepted;
-- the C6 step through the helper;
-- the AppFS commit.
+- **Second badge (2026-12-31):** all menu items that write, with MD5 checks. Still to test: writing a changed WiFi
+  firmware to the C6 (only its small OTA data was written; the rest already matched), and starting from BadgeVMS.
 
 ## Licence
 

@@ -239,8 +239,8 @@ static void run(const job_t* jobs, int n, const char* final_message) {
 // ---- the actions ----
 
 static fl_item_t items[16];
-static uint8_t*  blank_nvs;
 static uint8_t*  blank_core;
+static uint8_t*  blank_nvs;
 
 static int add_part(int n, const fw_file_t* list, int count, const char* name) {
     const fw_file_t* f = fw_part(list, count, name);
@@ -257,14 +257,14 @@ static int launcher_items(int n, bool storage, bool apps) {
     if (storage) {
         // Fresh install: internal storage, and empty NVS and coredump partitions (BadgeVMS data lived there).
         n = add_part(n, fw.p4, fw.n_p4, "locfd.bin");
-        if (!blank_nvs) {
-            blank_nvs  = heap_caps_malloc(0x10000, MALLOC_CAP_SPIRAM);
-            blank_core = heap_caps_malloc(0x4000, MALLOC_CAP_SPIRAM);
-            memset(blank_nvs, 0xff, 0x10000);
-            memset(blank_core, 0xff, 0x4000);
+        if (!blank_core) {
+            blank_core = heap_caps_malloc(0x10000, MALLOC_CAP_SPIRAM);
+            blank_nvs  = heap_caps_malloc(0x4000, MALLOC_CAP_SPIRAM);
+            memset(blank_core, 0xff, 0x10000);
+            memset(blank_nvs, 0xff, 0x4000);
         }
-        items[n++] = (fl_item_t){.address = 0x9000, .data = blank_nvs, .size = 0x10000, .label = "empty NVS"};
-        items[n++] = (fl_item_t){.address = 0x19000, .data = blank_core, .size = 0x4000, .label = "empty coredump"};
+        items[n++] = (fl_item_t){.address = 0x9000, .data = blank_core, .size = 0x10000, .label = "empty coredump"};
+        items[n++] = (fl_item_t){.address = 0x19000, .data = blank_nvs, .size = 0x4000, .label = "empty NVS"};
     }
     return n;
 }

@@ -101,28 +101,63 @@ uint32_t fl_last_baud(void) { return last_baud; }
 // ---- the session ----
 
 static esp32_usb_cdc_acm_port_t port;
-static esp_loader_port_ops_t    ops_no_reset;
+static esp_loader_port_ops_t    port_ops;
 static esp_loader_t             loader;
 
 static void no_enter_bootloader(esp_loader_port_t* p) { (void)p; }
 static void disconnected(void) { device_gone = true; }
 
+// The library's own version first asks for the line coding with a CDC request, which a CH340 does not know.
+static esp_loader_error_t set_baud(esp_loader_port_t* p, uint32_t baud) {
+    const cdc_acm_line_coding_t coding = {.dwDTERate = baud, .bCharFormat = 0, .bParityType = 0, .bDataBits = 8};
+    esp_err_t                   e      = cdc_acm_host_line_coding_set(port._acm_device, &coding);
+    if (e != ESP_OK) ESP_LOGE(TAG, "CH340: %lu baud: %s", (unsigned long)baud, esp_err_to_name(e));
+    return e == ESP_OK ? ESP_LOADER_SUCCESS : ESP_LOADER_ERROR_FAIL;
+}
+
+// The library waits 1 s for the answer to each compressed block. Too short: a block of a mostly empty image unpacks to
+// megabytes that the other badge erases and writes first, and at 115200 baud sending 16 KB alone takes 1.4 s.
+static uint32_t min_timeout_ms;
+static void start_timer(esp_loader_port_t* p, uint32_t ms) {
+    esp32_usb_cdc_acm_ops.start_timer(p, ms < min_timeout_ms ? min_timeout_ms : ms);
+}
+
 static bool open_port(bool reset_into_loader) {
     memset(&port, 0, sizeof(port));
-    ops_no_reset                  = esp32_usb_cdc_acm_ops;
-    ops_no_reset.enter_bootloader = no_enter_bootloader;
-    port.port.ops                     = reset_into_loader ? &esp32_usb_cdc_acm_ops : &ops_no_reset;
+    port_ops                          = esp32_usb_cdc_acm_ops;
+    port_ops.change_transmission_rate = set_baud;
+    port_ops.start_timer              = start_timer;
+    min_timeout_ms                    = 0;
+    if (!reset_into_loader) port_ops.enter_bootloader = no_enter_bootloader;
+    port.port.ops                     = &port_ops;
     port.device_vid                   = NANJING_QINHENG_MICROE_VID;
     port.device_pid                   = CH340_PID;
     port.connection_timeout_ms        = 1000;
     port.out_buffer_size              = 4096;
     port.device_disconnected_callback = disconnected;
     device_gone                       = false;
-    return esp_loader_init_serial(&loader, &port.port) == ESP_LOADER_SUCCESS;
+    if (esp_loader_init_serial(&loader, &port.port) != ESP_LOADER_SUCCESS) return false;
+    // Nothing else sets the speed before the first contact. Without it the CH340 stays at a slow default: the ROM
+    // loader follows that (it measures the baud rate), but the stub then does not arrive before the timeout.
+    if (set_baud(&port.port, SLOW_BAUD) == ESP_LOADER_SUCCESS) return true;
+    esp_loader_deinit(&loader);
+    return false;
 }
 
+// The port keeps at most 1024 received bytes (a fixed stream buffer in esp-serial-flasher) and drops the rest. The
+// stub sends a packet at once and then waits for our answer, so packets that fit, even when SLIP doubles every byte,
+// cannot overflow it. Bigger reads fail now and then at 1.5 Mbaud.
+#define READ_CHUNK 480
 static bool session_read(uint32_t address, uint8_t* buf, uint32_t len) {
-    return esp_loader_flash_read(&loader, buf, address, len) == ESP_LOADER_SUCCESS;
+    for (uint32_t off = 0; off < len; off += READ_CHUNK) {
+        uint32_t           n = len - off < READ_CHUNK ? len - off : READ_CHUNK;
+        esp_loader_error_t e = esp_loader_flash_read(&loader, buf + off, address + off, n);
+        if (e != ESP_LOADER_SUCCESS) {
+            ESP_LOGE(TAG, "read 0x%lx: error %d", (unsigned long)(address + off), (int)e);
+            return false;
+        }
+    }
+    return true;
 }
 
 static const char* loader_error(esp_loader_error_t e) {
@@ -137,11 +172,14 @@ static const char* loader_error(esp_loader_error_t e) {
     }
 }
 
-static void md5_of(const uint8_t* d, uint32_t n, uint8_t out[16]) {
+// As 32 hex characters: esp_loader_flash_verify_known_md5() compares text, not the 16 bytes.
+static void md5_of(const uint8_t* d, uint32_t n, char out[33]) {
+    uint8_t       digest[16];
     md5_context_t c;
     esp_rom_md5_init(&c);
     esp_rom_md5_update(&c, d, n);
-    esp_rom_md5_final(out, &c);
+    esp_rom_md5_final(digest, &c);
+    for (int i = 0; i < 16; i++) sprintf(out + 2 * i, "%02x", digest[i]);
 }
 
 // zlib stream of data (PSRAM, free() it)
@@ -183,19 +221,19 @@ static esp_loader_error_t write_item(const fl_item_t* it, progress_t* p, char* e
     uint8_t*    owned = NULL;
     const uint8_t* data = it->data;
     uint32_t       size = it->size;
-    uint8_t        md5[16];
+    char           md5[33];
     if (it->file) {
         show(p, "reading %s", label, 0, 0);
         owned = fw_read(it->file, err, err_len);
         if (!owned) return ESP_LOADER_ERROR_FAIL;
         data = owned;
         size = it->file->size;
-        fw_md5_bytes(it->file->md5, md5);
+        strlcpy(md5, it->file->md5, sizeof(md5));
     } else {
         md5_of(data, size, md5);
     }
     show(p, "checking %s", label, 0, size);
-    esp_loader_error_t e = esp_loader_flash_verify_known_md5(&loader, it->address, size, md5);
+    esp_loader_error_t e = esp_loader_flash_verify_known_md5(&loader, it->address, size, (const uint8_t*)md5);
     if (e == ESP_LOADER_SUCCESS) {
         ESP_LOGI(TAG, "%s at 0x%lx: already there", label, (unsigned long)it->address);
         free(owned);
@@ -215,6 +253,8 @@ static esp_loader_error_t write_item(const fl_item_t* it, progress_t* p, char* e
              (unsigned long)zsize);
     esp_loader_flash_deflate_cfg_t cfg = {
         .offset = it->address, .image_size = size, .compressed_size = zsize, .block_size = BLOCK};
+    // sending a block, plus erasing and writing the whole item at 100 KB/s (it can all be in one block)
+    min_timeout_ms = 2000 + BLOCK * 10 / (last_baud / 1000) + size / 100;
     e = esp_loader_flash_deflate_start(&loader, &cfg);
     for (uint32_t off = 0; e == ESP_LOADER_SUCCESS && off < zsize; off += BLOCK) {
         uint32_t n = zsize - off < BLOCK ? zsize - off : BLOCK;
@@ -222,10 +262,11 @@ static esp_loader_error_t write_item(const fl_item_t* it, progress_t* p, char* e
         e = esp_loader_flash_deflate_write(&loader, &cfg, z + off, n);
     }
     if (e == ESP_LOADER_SUCCESS) e = esp_loader_flash_deflate_finish(&loader, &cfg);
+    min_timeout_ms = 0;
     free(z);
     if (e == ESP_LOADER_SUCCESS) {
         show(p, "verifying %s", label, 1, size);
-        e = esp_loader_flash_verify_known_md5(&loader, it->address, size, md5);
+        e = esp_loader_flash_verify_known_md5(&loader, it->address, size, (const uint8_t*)md5);
     }
     if (e == ESP_LOADER_SUCCESS) {
         p->done += size;

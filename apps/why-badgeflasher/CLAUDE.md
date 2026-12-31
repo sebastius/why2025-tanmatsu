@@ -57,6 +57,14 @@ the code does not show.
 
 ## Pitfalls
 
+- **esp-serial-flasher 2.1.0 with a CH340** (all found on a second badge, handled in `flash.c`):
+  - It does not set a baud rate when it opens the port, and its own rate change asks for the line coding first, which
+    a CH340 does not answer. `set_baud()` replaces it.
+  - `esp_loader_flash_verify_known_md5()` wants 32 hex characters, not 16 bytes. "MD5 mismatch" lines from `esf-usb`
+    before a write are normal: that is the check whether the region can be skipped.
+  - It waits only 1 s per compressed block; `locfd.bin` unpacks to megabytes per block. See `min_timeout_ms`.
+  - Its receive buffer is 1024 bytes and drops the rest: read in small pieces (`READ_CHUNK`).
+
 - **Exiting:** `fl_usb_stop()` must run before `bsp_device_restart_to_launcher()`.
   - A USB device-mode test app that restarted with TinyUSB still running once left garbage in the RTC-retained
     bootsel (0x50108000).
