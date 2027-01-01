@@ -42,9 +42,11 @@
 Bron: <code>gitlab.com/why2025/team-badge/Hardware</code>, map <code>M2/</code> (schema én printontwerp, laatste wijziging augustus 2025).
 Vergeleken met de datasheet van de ESP32-P4, de Schematic Checklist van Espressif en het Tanmatsu-ontwerp.<br><span class="screen">Printbare versie: <a href="psram-voeding.pdf">psram-voeding.pdf</a></span></div>
 
-<div class="warn"><b>Let op: nog niet geverifieerd op echte hardware.</b> Deze analyse is gemaakt uit de ontwerpbestanden
-(schema en printontwerp) en de datasheet. Niemand heeft de fout al op een echte M.2-kaart nagemeten, en de reparatie is nog door
-niemand uitgevoerd. Doe altijd eerst de meting van stap 1, en gebruik dit document op eigen risico.</div>
+<div class="note"><b>Getest: de reparatie werkt.</b> Op 1 januari 2027 is de reparatie op één M.2-kaart uitgevoerd (twee vias
+uitgeboord, pin 59 en 67 aan VDDO_PSRAM). Daarna draait het PSRAM foutloos op 200 MHz: <code>tools/psram-test</code> vond 0 fouten
+van 200 tot 120 MHz, en een duurtest van 15 minuten op 200 MHz (37 rondes, ongeveer 21 GB geschreven door de CPU én door DMA) gaf
+0 fouten. Zonder reparatie gaf 200 MHz honderden fouten per 32 MB, en DMA-schrijfacties gingen al vanaf 140 MHz mis.
+Dit is één kaart: doe altijd eerst de meting van stap 1, en gebruik dit document op eigen risico.</div>
 
 <div class="box"><b>In het kort.</b> Pin 59 en 67 van de ESP32-P4 zijn <b>VDD_PSRAM_0</b> en <b>VDD_PSRAM_1</b>: de voeding van
 de IO van het PSRAM in de chip. Die moeten <b>1,65 tot 1,95 V</b> krijgen (normaal 1,8 V), uit de eigen LDO van de chip op pin 72
@@ -58,8 +60,8 @@ het opstarten). Een PSRAM-IO die op bijna het dubbele van de aanbevolen spanning
 spreiding tussen chips. Het verklaart ook waarom het veranderen van de PSRAM-LDO-spanning (1,75 tot 1,95 V) nooit iets uitmaakte:
 die LDO voedt het PSRAM op deze kaart helemaal niet.</p>
 
-<p><b>Nog niet bewezen.</b> Deze analyse komt uit de ontwerpbestanden. Stap 1 hieronder bevestigt de fout met een multimeter op een
-echte kaart. De reparatie in stap 2 is nog door niemand uitgevoerd.</p>
+<p><b>Bewezen op één kaart.</b> De analyse komt uit de ontwerpbestanden; de reparatie in stap 2 is op één kaart uitgevoerd en
+maakt 200 MHz foutloos (zie boven). Stap 1 hieronder bevestigt de fout met een multimeter op je eigen kaart.</p>
 
 <h2>1. Wat Espressif voorschrijft</h2>
 <table>
@@ -178,6 +180,17 @@ hebben met +3,3 V en wel met C, mag er spanning op.</li>
 <li>Seriële log bekijken: <code>esp_psram</code> moet het PSRAM vinden en de geheugentest moet slagen.</li>
 <li>Met <code>tools/psram-test</code> de kloksnelheden aflopen (120, 150, 160, 200 MHz) en vergelijken met de metingen van vóór de reparatie.</li>
 </ol>
+<p class="note"><b>200 MHz aanzetten.</b> Onze launcher en apps kiezen bij het opstarten 120 of 200 MHz. Standaard is het 120 MHz;
+na de reparatie zet je 200 MHz aan onder Settings &gt; PSRAM speed op de badge, of met de knop "PSRAM at 200 MHz" in de
+<a href="../../">webflasher</a>. Zet dit nooit aan op een kaart zonder de reparatie.</p>
+<p class="note"><b>Verkeerde via geboord?</b> Vlak bij de via van pin 59 zit de via die pin 62 (VDDPST_4), R5 en C12 (meetpunt B)
+aan de 3,3 V hangt. Is die per ongeluk uitgeboord, laat er dan geen tin in lopen: in de laag eronder ligt het massavlak vlakbij,
+dus tin kan 3,3 V met massa kortsluiten. Leg een dun gelakt draadje van de 3,3 V-kant van C12 naar pad 1 van R6, tussen C12 en C10
+door (figuur 7). Meet daarna C12 (3,3 V-kant) naar R6 pad 1: minder dan 1 Ω. Meet ook dat er geen kortsluiting is tussen 3,3 V en
+massa.</p>
+<figure><img src="repair_wrong_via.png" style="max-width:62%" alt="Reparatie van de verkeerde via: draadje van C12 naar R6">
+<figcaption>Figuur 7. Bovenkant, uit het printontwerp. Oranje kruis: de via van pin 62, R5 en C12. Blauw: het draadje van C12 naar
+R6 pad 1. Rood omcirkeld: de twee vias die wél uitgeboord moeten worden.</figcaption></figure>
 <p class="note"><b>Firmware na de reparatie.</b> Het PSRAM krijgt dan alleen nog spanning als de firmware de LDO op kanaal 2 aanzet.
 Onze launcher en apps doen dat (1,8 V), BadgeVMS ook (1,9 V). Firmware die dat niet doet, vindt het PSRAM niet. Dat is niet schadelijk:
 de chip start dan alleen niet goed op.</p>
