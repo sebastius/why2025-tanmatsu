@@ -569,8 +569,8 @@
       "revision": 4,
       "description": "Command & Conquer Red Alert on Vanilla Conquer with sound and USB mouse. LAN play is untested. Bring your own data - REDALERT.MIX in /redalert and the MAIN.MIX of each CD in /redalert/allied and /redalert/soviet on the SD card. The freeware CDs work.",
       "file": "sd/com.annejan.redalert/redalert.bin",
-      "size": 1897440,
-      "md5": "c29e4e5b043f22989227069d0673ff6f",
+      "size": 1897744,
+      "md5": "17aaf3432df0e80992ef3d01ee519618",
       "category": "Games",
       "sd": {
         "files": [
