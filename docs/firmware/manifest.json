@@ -806,8 +806,8 @@
       "revision": 1,
       "description": "Shadow Warrior (1997) on JFShadowWarrior with sound and music. Bring your own data - SW.GRP and track02.ogg to track14.ogg in /shadowwarrior on the SD card. Version 1.2 and the add-ons Wanton Destruction and Twin Dragon are tested.",
       "file": "sd/com.annejan.shadowwarrior/shadowwarrior.bin",
-      "size": 1657456,
-      "md5": "e17325696537a40254ee1526dc9ec72e",
+      "size": 1657760,
+      "md5": "cbc0e474ee3e9f21244662f15e00b9a2",
       "category": "Games",
       "sd": {
         "files": [
