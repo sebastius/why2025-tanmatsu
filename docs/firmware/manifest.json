@@ -535,8 +535,8 @@
       "revision": 1,
       "description": "Descent (1995) on DXX-Rebirth with the software renderer and sound and music. USB mouse and gamepad work. Bring your own data - descent.hog and descent.pig in /descent on the SD card. The full game (GOG or Steam) and the free shareware version work.",
       "file": "sd/com.annejan.descent/descent.bin",
-      "size": 1912304,
-      "md5": "473bf20a615eded08699d5d9245b173c",
+      "size": 1912608,
+      "md5": "ea597b28bfe857d7cd01a42e54b52b45",
       "category": "Games",
       "sd": {
         "files": [
