@@ -974,8 +974,8 @@
       "revision": 1,
       "description": "Carmageddon (1997) on dethrace with sound and CD music. Bring your own data - the DATA and MUSIC folders of the Carmageddon Max Pack (Steam or GOG) in /carma on the SD card.",
       "file": "sd/com.annejan.dethrace/dethrace.bin",
-      "size": 1793504,
-      "md5": "90c17a84ebbc620bbab6e088c8dd1d5a",
+      "size": 1793824,
+      "md5": "a4f996131865943899efc5b1a11959ab",
       "category": "Games",
       "sd": {
         "files": [
