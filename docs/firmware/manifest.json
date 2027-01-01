@@ -185,8 +185,8 @@
       "revision": 10,
       "description": "Flash another WHY2025 badge from this one, like the web flasher: launcher updates, apps, or a full install from BadgeVMS. A USB-C cable from the bottom port here to the side port of the other badge. The firmware comes over WiFi and is kept on the SD card.",
       "file": "sd/com.github.sebastius.badgeflasher/badgeflasher-why2025.bin",
-      "size": 1348800,
-      "md5": "e43cb34ab2e63f678504b23bb1fa94b8",
+      "size": 1349120,
+      "md5": "589e743bfb4737cde95811a36f734795",
       "category": "Tools",
       "sd": {
         "files": [
