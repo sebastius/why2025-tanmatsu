@@ -59,6 +59,15 @@
     </div>
 
     <div class="action">
+      <h3>PSRAM speed</h3>
+      <p>120 MHz is safe on every badge. 200 MHz is faster, but only for an M.2 module with the
+        <a href="hardware/psram-voeding/">PSRAM supply mod</a>: without the mod the memory corrupts data at 200 MHz.
+        The launcher and the apps read this setting at every start; on the badge it is under Settings &gt; PSRAM speed.</p>
+      <button id="do-psram120" disabled>PSRAM at 120 MHz</button>
+      <button id="do-psram200" disabled>PSRAM at 200 MHz (mod only)</button>
+    </div>
+
+    <div class="action">
       <h3>First install</h3>
       <p>For a badge with the original firmware (BadgeVMS). Three steps in one go, about five minutes:</p>
       <ol>

@@ -60,6 +60,31 @@ async function fetchPart(p) {
 const part = (group, name) => manifest.parts[group].find((p) => p.file === `${group}/${name}`);
 const blank = (address, size) => ({ address, data: new Uint8Array(size).fill(0xff), label: "erase" });
 
+// PSRAM speed: the launcher and every app pick 120 or 200 MHz at boot from this sector (our ESP-IDF patch,
+// CONFIG_SPIRAM_WHY_MARKER_OFFSET; the phy_init partition, which the P4 never uses). "WHYPSRAM", 200, ~200
+// means 200 MHz; anything else (an erased sector) 120 MHz.
+const PSRAM_MARKER = 0x1f000;
+const MARKER_SIZE = 0x1000;  // one flash sector: 0x1f000-0x1ffff, the launcher starts at 0x20000
+function psramMarker(mhz) {
+  const data = new Uint8Array(MARKER_SIZE).fill(0xff);
+  if (mhz === 200) {
+    data.set(new TextEncoder().encode("WHYPSRAM"), 0);
+    new DataView(data.buffer).setUint32(8, 200, true);
+    new DataView(data.buffer).setUint32(12, ~200 >>> 0, true);
+  }
+  return { address: PSRAM_MARKER, data, label: `PSRAM ${mhz} MHz` };
+}
+// The helper program (step 1) overwrites the marker: it is read first and written back in step 3.
+let savedMarker = null;
+async function saveMarker(step, loader) {
+  step.state("reading the PSRAM speed");
+  const data = await loader.readFlash(PSRAM_MARKER, MARKER_SIZE);
+  const is200 = new TextDecoder().decode(data.slice(0, 8)) === "WHYPSRAM";
+  savedMarker = psramMarker(is200 ? 200 : 120);
+  log(`PSRAM speed on this badge: ${is200 ? 200 : 120} MHz (written back in step 3).`);
+  return manifest.parts.bridge;
+}
+
 // ---- one esptool session ----
 // Everything runs through esptool's stub at 115200 baud. Web Serial cannot change the baud rate of an open
 // port (esptool-js reopens it, and that resets the badge), and writing through the P4's ROM loader at
@@ -146,6 +171,8 @@ function launcherParts({ storage, apps }) {
   if (storage) {
     // Fresh install: internal storage, and empty NVS and coredump partitions (BadgeVMS data lived there).
     p.push(part("p4", "locfd.bin"), blank(0x9000, 0x10000), blank(0x19000, 0x4000));
+    // The PSRAM speed as it was before step 1 (120 MHz if step 1 ran in another session).
+    p.push(savedMarker || psramMarker(120));
   }
   return p;
 }
@@ -176,11 +203,13 @@ const steps = {
   apps: (apps) => ({ title: "ESP32-P4: " + apps.map((a) => a.title).join(", "), chip: "ESP32-P4",
     before: "default_reset", after: "hard_reset", parts: (step, loader) => appWrites(step, loader, apps) }),
   bridge: () => ({ title: "ESP32-P4: helper program (UART bridge to the C6)", chip: "ESP32-P4",
-    before: "default_reset", after: "hard_reset", parts: manifest.parts.bridge }),
+    before: "default_reset", after: "hard_reset", parts: saveMarker }),
   c6: () => ({ title: "ESP32-C6: WiFi firmware (ESP-Hosted), 115200 baud", chip: "ESP32-C6",
     before: "no_reset", after: "exit_bridge", parts: manifest.parts.c6 }),
   launcherFull: () => ({ title: "ESP32-P4: launcher and empty storage", chip: "ESP32-P4",
     before: "default_reset", after: "hard_reset", parts: launcherParts({ storage: true, apps: true }) }),
+  psram: (mhz) => ({ title: `ESP32-P4: PSRAM at ${mhz} MHz`, chip: "ESP32-P4", before: "default_reset",
+    after: "hard_reset", parts: [psramMarker(mhz)] }),
   update: () => ({ title: "ESP32-P4: launcher", chip: "ESP32-P4", before: "default_reset",
     after: "hard_reset", parts: launcherParts({ storage: false, apps: false }) }),
 };
@@ -218,7 +247,7 @@ async function run(list, finalMessage) {
 
 function setButtons() {
   const ready = !!port && !!manifest && !busy;
-  for (const id of ["do-update", "do-apps", "do-full", "do-bridge", "do-c6", "do-launcher"]) $(id).disabled = !ready;
+  for (const id of ["do-update", "do-psram120", "do-psram200", "do-apps", "do-full", "do-bridge", "do-c6", "do-launcher"]) $(id).disabled = !ready;
   const picked = !!manifest && chosenApps().length > 0;
   if (ready && !picked) $("do-apps").disabled = true;
   const onCard = picked && !busy && chosenApps().every((a) => a.sd);
@@ -426,6 +455,13 @@ function chosenApps() {
 }
 
 $("do-update").addEventListener("click", () => run([steps.update()], "Done. The badge restarts into the launcher."));
+$("do-psram120").addEventListener("click", () =>
+  run([steps.psram(120)], "Done. The badge restarts with its PSRAM at 120 MHz."));
+$("do-psram200").addEventListener("click", () => {
+  if (!confirm("200 MHz is only for an M.2 module with the PSRAM supply mod. Without the mod the memory " +
+    "corrupts data at this speed. Is the mod done on this module?")) return;
+  run([steps.psram(200)], "Done. The badge restarts with its PSRAM at 200 MHz.");
+});
 $("do-apps").addEventListener("click", () => {
   const apps = chosenApps();
   if (apps.length) run([steps.apps(apps)], "Done. The badge restarts into the launcher; the apps are under Apps.");

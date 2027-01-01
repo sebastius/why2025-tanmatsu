@@ -11,9 +11,12 @@
 #include "sdkconfig.h"
 
 // On the WHY2025, DMA writes to the PSRAM (the SD card) flip bits from 140 MHz, writes by the CPU from 160 MHz
-// (tools/psram-test of why2025-tanmatsu). Stock ESP-IDF has no 120 MHz option and silently falls back to 200 MHz for an unknown one.
-#if CONFIG_SPIRAM && CONFIG_SPIRAM_SPEED > 120
-#error "PSRAM above 120 MHz is not reliable on the WHY2025: set CONFIG_SPIRAM_SPEED_120M (needs tools/patch_esp_idf.sh)"
+// (tools/psram-test of why2025-tanmatsu): the M.2 card feeds the PSRAM IO from 3.3 V instead of 1.8 V.
+// Modules with the supply mod run fine at 200 MHz. CONFIG_SPIRAM_SPEED_WHY_SELECT picks 120 or 200 MHz at
+// boot from a marker in flash; CONFIG_SPIRAM_SPEED_120M is the fixed safe clock. Both need tools/patch_esp_idf.sh:
+// stock ESP-IDF has neither and silently falls back to 200 MHz for an unknown one.
+#if CONFIG_SPIRAM && CONFIG_SPIRAM_SPEED > 120 && !CONFIG_SPIRAM_SPEED_WHY_SELECT
+#error "PSRAM above 120 MHz is not reliable on the WHY2025: set CONFIG_SPIRAM_SPEED_WHY_SELECT or _120M (needs tools/patch_esp_idf.sh)"
 #endif
 
 static i2c_master_bus_handle_t i2c_bus_handle_internal   = NULL;

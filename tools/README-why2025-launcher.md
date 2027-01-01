@@ -25,10 +25,19 @@ P4 GPIO12 = C6 CHIP_PU, GPIO13 = C6 BOOT, GPIO15 = P4 RX <- C6 TX, GPIO16 = P4 T
 P4 (zijpoort, /dev/ttyUSB0):
     cd tanmatsu-launcher/build/why2025 && ../../../.venv/bin/esptool --chip esp32p4 -p /dev/ttyUSB0 -b 921600 write-flash @flash_args
 
-C6 (alleen nodig na terugzetten van BadgeVMS e.d.):
-    1. flash tools/c6-uart-bridge/build/flash_args naar de P4 (zelfde commando als hierboven)
-    2. cd c6-hosted/fork/slave/build && esptool --chip esp32c6 -p /dev/ttyUSB0 -b 115200 --before no-reset --after no-reset write-flash @flash_args
-    3. flash de launcher weer op de P4
+C6 en P4 samen (nodig na BadgeVMS: een P4-module met BadgeVMS zet bij het opstarten zijn eigen firmware op de C6):
+    tools/combi_flash_why2025.sh <laatste MAC-bytes, bv. 7d:b6>
+Dat doet de stappen hieronder en bewaart de NVS (0x19000-0x1D000) en het PSRAM-snelheidskenmerk (0x1F000):
+de bridge op 0x10000-0x3E8A0 overschrijft beide.
+    1. flash de bridge (docs/firmware/bridge) naar de P4
+    2. flash de C6 (docs/firmware/c6) via de bridge: esptool --chip esp32c6 -p /dev/ttyUSB0 -b 115200 --before no-reset --after no-reset write-flash ...
+    3. flash de P4-set (docs/firmware/p4) met de NVS en het kenmerk terug
+
+## PSRAM-snelheid
+Elke build kiest bij het opstarten 120 of 200 MHz (CONFIG_SPIRAM_SPEED_WHY_SELECT, patches/esp-idf-6.1). 200 MHz alleen
+als op 0x1F000 (partitie phy_init, door de P4 niet gebruikt) het kenmerk staat: "WHYPSRAM", dan 200 en ~200 (32 bit,
+little endian). Alleen voor M.2-modules met de PSRAM-voedingsmod (docs/hardware/psram-voeding): zonder die mod geven
+DMA-schrijfacties vanaf 140 MHz bitfouten. Zetten: Settings > PSRAM speed op de badge, of de webflasher.
 
 ## Terug naar BadgeVMS
     esptool --chip esp32p4 -p /dev/ttyUSB0 write-flash 0 firmware/badgevms-v12/build/firmware_badgevms-v12.bin
