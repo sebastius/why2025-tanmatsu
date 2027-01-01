@@ -869,8 +869,8 @@
       "revision": 8,
       "description": "Amiga 500 and 1200 and CD32 emulator (esp32ami and Musashi). Bring your own Kickstart ROMs and disks - put .rom .adf .hdf and CD32 .cue/.iso files in /amiga on the SD card. Floppies are read only. Hard disks are written at once - keep a copy.",
       "file": "sd/com.annejan.amiga/amiga500.bin",
-      "size": 2036976,
-      "md5": "a95e91aa8e4a765b935d7c66201e92a7",
+      "size": 2037296,
+      "md5": "047d38451a388b1e89389e348d7b1926",
       "category": "Emulators",
       "sd": {
         "files": [
