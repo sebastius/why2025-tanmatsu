@@ -1,7 +1,7 @@
 {
   "date": "2027-01-01",
-  "launcher": "4e60876",
-  "repo": "e5ba029",
+  "launcher": "5730e86",
+  "repo": "276ea05",
   "parts": {
     "p4": [
       {
@@ -25,8 +25,8 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 2015664,
-        "md5": "afd02eb406d720f8b5c3c493a1da3f79"
+        "size": 2015616,
+        "md5": "67f6b0653960d6ea881dec47578697a6"
       },
       {
         "file": "p4/appfs.bin",
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "a0281040777654e7f185438998d62fa7"
+        "md5": "11cb9c8cfb06ccc65946c4a691f1dd86"
       }
     ],
     "c6": [
@@ -1019,6 +1019,6 @@
   ],
   "ota": {
     "file": "ota/why2025-stable.bin",
-    "version": "v0.4.3-79-g4e60876"
+    "version": "v0.4.3-81-g5730e86"
   }
 }
