@@ -311,8 +311,8 @@
       "revision": 2,
       "description": "A modern BASIC with graphics and sound and a full screen editor. MMBasic for Linux on the badge with the screen as its console as on the PicoCalc. Programs live in /sd/mmbasic.",
       "file": "sd/com.github.sebastius.mmbasic/mmbasic-why2025.bin",
-      "size": 1143488,
-      "md5": "a42fecb6f2c70f0fe6ae44c2356e076c",
+      "size": 1143856,
+      "md5": "4071ee96d702b2a5ca841e0bb89a12f3",
       "category": "Programming",
       "sd": {
         "files": [
