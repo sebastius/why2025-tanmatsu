@@ -827,8 +827,8 @@
       "revision": 6,
       "description": "The open source engine for the classic Tomb Raider games. Bring your own game data - copy it to /openlara on the SD card. Tomb Raider 1 plays with music and cutscene videos. II and III play in part.",
       "file": "sd/com.annejan.openlara/openlara.bin",
-      "size": 1759760,
-      "md5": "8a52d40f9a49ebe122860f47d166bf62",
+      "size": 1760160,
+      "md5": "ccd4fe03bd424cd32968d2f188174045",
       "category": "Games",
       "sd": {
         "files": [
