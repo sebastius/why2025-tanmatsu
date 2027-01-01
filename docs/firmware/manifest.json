@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "launcher": "7c9e0f7",
   "repo": "760878b",
   "parts": {
@@ -751,8 +751,8 @@
       "revision": 3,
       "description": "Super Nintendo (SNES) emulator - snes9x from pico-snesPlus and Adafruit Retro_Metro. Bring your own ROMs - put your .sfc and .smc files in /snes on the SD card. Games go on where you left them. USB gamepads work.",
       "file": "sd/com.annejan.snes/snes.bin",
-      "size": 913120,
-      "md5": "327f81438945124b5666cbd9fe27cba7",
+      "size": 913424,
+      "md5": "5bd419ea864ed8f79ab8fb83ebe62862",
       "category": "Emulators",
       "sd": {
         "files": [
