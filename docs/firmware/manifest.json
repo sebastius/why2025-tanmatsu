@@ -420,8 +420,8 @@
       "revision": 2,
       "description": "The 1994 robot fighting game, freeware since 1999, on OpenOMF: one or two players on the keyboard, tournaments, all robots and arenas. Needs the game's data in /sd/omf/resources (the game data download, or see the repository).",
       "file": "sd/com.github.sebastius.omf/omf-why2025.bin",
-      "size": 1691760,
-      "md5": "636809900eb8e8eb9472d426af40dada",
+      "size": 1692128,
+      "md5": "90cf48760fc6a2217ae21d3529853fff",
       "category": "Games",
       "sd": {
         "files": [
