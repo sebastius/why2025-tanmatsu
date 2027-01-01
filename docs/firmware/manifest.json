@@ -1,14 +1,14 @@
 {
   "date": "2027-01-01",
   "launcher": "aa8e631",
-  "repo": "9302bdc",
+  "repo": "70ecd73",
   "parts": {
     "p4": [
       {
         "file": "p4/bootloader.bin",
         "address": 8192,
-        "size": 22336,
-        "md5": "35e7440c3980b20e7cedaccbe2a6a0ce"
+        "size": 22000,
+        "md5": "03779cf79c518afe4ddfd1b587be5f41"
       },
       {
         "file": "p4/partition-table.bin",
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "d0b3217fda05d5ef0f771d5e2419c149"
+        "md5": "195bd6cb2fcfe6b639a3d4b485264cb1"
       }
     ],
     "c6": [
