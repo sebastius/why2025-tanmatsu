@@ -399,8 +399,8 @@
       "revision": 1,
       "description": "The Settlers II on the Return to the Roots engine. Bring your own data - the DATA and GFX folders of the game (GOG Gold 1.51) and the engine files that a script in the repository makes - in /settlers2 on the SD card.",
       "file": "sd/com.github.sebastius.settlers2/settlers2.bin",
-      "size": 2899696,
-      "md5": "0363eb9c80d02275ae3a8854bf674eaf",
+      "size": 2900016,
+      "md5": "cce263936fba79684c12545e4a70e215",
       "category": "Games",
       "sd": {
         "files": [
