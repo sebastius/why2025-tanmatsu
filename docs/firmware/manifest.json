@@ -932,8 +932,8 @@
       "revision": 2,
       "description": "X-COM UFO Defense and Terror from the Deep on OpenXcom with music and sound. Bring your own data - the UFO and TFTD folders in /openxcom on the SD card. Arrows move the pointer - the space keys click. A USB mouse works too.",
       "file": "sd/com.annejan.openxcom/openxcom.bin",
-      "size": 3157296,
-      "md5": "e6ac9a5f809c63d811cc38cdc6417a73",
+      "size": 3157616,
+      "md5": "b66c42adf605cfa2ae526aaed03d331a",
       "category": "Games",
       "sd": {
         "files": [
