@@ -772,8 +772,8 @@
       "revision": 1,
       "description": "Duke Nukem 3D (1996) on Chocolate Duke3D with sound and OPL3 music. Bring your own data - DUKE3D.GRP in /duke3d on the SD card. The add-ons Duke It Out in D.C. - Nuclear Winter and Caribbean play too - put their GRP files next to it.",
       "file": "sd/com.annejan.duke3d/duke3d.bin",
-      "size": 1236912,
-      "md5": "fbb5989a6fb386de6e812dc8c665d4af",
+      "size": 1237200,
+      "md5": "016b57a048404362c237ffcf5d356aa5",
       "category": "Games",
       "sd": {
         "files": [
