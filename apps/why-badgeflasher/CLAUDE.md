@@ -89,12 +89,9 @@ the code does not show.
   - appfs 0x420000–0xC20000;
   - locfd 0xC20000–0x1000000.
 
-## Not yet tested (needs a second badge)
+## Tested
 
-- Opening the CH340 with `ch34x_vcp_open` and DTR/RTS reset through it.
-- The CH34x driver accepting a line coding of 1.5 Mbaud.
-- The ROM tdefl together with the stub's inflate. In theory this works, because the zlib header flag matches what
-  esptool sends.
-- The C6 session through the helper with the no-reset ops.
-- An AppFS commit written by the badge, then read by the launcher.
-- Whether the other badge runs on the 5 V from the cable, or needs its own battery.
+- All menu items that write work from a WHY2025 badge (2026-12-31) and from a Tanmatsu (2027-01-01).
+- A full install over BadgeVMS v12, which also writes the whole C6 firmware, worked from a Tanmatsu on 2027-01-01.
+- **`CHECK_SHORT_DEV_DESC FAILED` at every try** means: the port sees a device, but it does not answer. On the Tanmatsu
+  this was a bad cable. Try another cable, or the badge on a laptop, before looking at the code.

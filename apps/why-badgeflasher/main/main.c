@@ -298,7 +298,7 @@ static void do_full(void) {
     if (!firmware_ready()) return;
     if (!ui_confirm("Full install",
                     "This erases BadgeVMS and all data in the flash of the other badge (not its SD card), "
-                    "and installs the WiFi firmware, the launcher and the apps.\n\nContinue?"))
+                    "and installs the WiFi firmware and the launcher, without apps.\n\nContinue?"))
         return;
     job_t jobs[3] = {bridge_job(), c6_job(3000), launcher_full_job()};
     run(jobs, 3, "The other badge restarts into the launcher. Set up WiFi there under Settings.");
