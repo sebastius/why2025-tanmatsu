@@ -81,6 +81,16 @@ B = C12 (+3.3 V), C = C16 (VMEM), D = ground, E = C10 pin side (pin 59).</figcap
 <p>Our launcher and apps run at 120 MHz by default. After the fix, turn on 200 MHz under <b>Settings &gt; PSRAM speed</b>
 on the badge, or with the "PSRAM at 200 MHz" button in the <a href="../../">web flasher</a>. Never on a card without the fix.</p>
 
+<h2>Why this is an error in the badge</h2>
+<ul>
+<li>The ESP32-P4 datasheet and Espressif's Schematic Checklist: VDD_PSRAM_0/1 (pins 59, 67) power the in-package PSRAM IO,
+1.65 to 1.95 V, fed from VDDO_PSRAM (pin 72). The PSRAM in every ESP32-P4 is a 1.8 V type; no 3.3 V variant exists.</li>
+<li>The WHY2025 M.2 schematic names these pins <code>VDDPST</code> (like the 3.3 V IO supplies) and ties them to +3.3 V;
+pin 72 only goes to one capacitor. The PCB matches the schematic.</li>
+<li>The Tanmatsu, with the same chip, connects pins 59, 67 and 72 together, as Espressif intends.</li>
+<li>Measured: without the fix the PSRAM fails above 120 MHz; with it, three cards run error-free at 200 MHz.</li>
+</ul>
+
 <p class="meta">Source: <code>gitlab.com/why2025/team-badge/Hardware</code>, <code>M2/</code> (schematic and PCB, © 2025 Team:Badge, MIT),
 Espressif ESP32-P4 datasheet and Schematic Checklist. This document: MIT, github.com/sebastius/why2025-tanmatsu.</p>
 </body>
