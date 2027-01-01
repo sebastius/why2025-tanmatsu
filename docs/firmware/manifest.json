@@ -953,8 +953,8 @@
       "revision": 1,
       "description": "Commander Keen 1 to 5 on Commander Genius with sound and music. Bring your own data - the game files of each episode in /keen/games/keen1 to keen5 on the SD card. Arrows walk - Ctrl jumps - Alt pogos - Space fires.",
       "file": "sd/com.annejan.keen/keen.bin",
-      "size": 2393856,
-      "md5": "260bd1a16a5c90e93509686ecf5439f9",
+      "size": 2394160,
+      "md5": "7a942788d8d084019a854aa35094642f",
       "category": "Games",
       "sd": {
         "files": [
