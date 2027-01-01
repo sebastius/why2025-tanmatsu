@@ -126,9 +126,9 @@ panel (800x480 on the Tanmatsu), with the hub, keyboard, mouse and USB audio of 
 ## Hardware notes
 
 - **PSRAM supply (design error on the M.2 card).** The P4's VDD_PSRAM_0/1 (pins 59 and 67, 1.65-1.95 V) are on
-  +3.3 V instead of VDDO_PSRAM (pin 72, the PSRAM LDO), which feeds only a capacitor. This likely causes the PSRAM
-  bit errors at higher clocks. Analysis, a measurement to confirm it and a possible repair (in Dutch, with a printable
-  PDF): [docs/hardware/psram-voeding](https://sebastius.github.io/why2025-tanmatsu/hardware/psram-voeding/).
+  +3.3 V instead of VDDO_PSRAM (pin 72, the PSRAM LDO), which feeds only a capacitor. This causes the PSRAM
+  bit errors at higher clocks. The repair (two vias drilled out, a wire to VDDO_PSRAM) is tested on three cards and
+  makes 200 MHz error-free. Repair guide with a printable PDF: [docs/hardware/psram-voeding](https://sebastius.github.io/why2025-tanmatsu/hardware/psram-voeding/).
 - The bottom (main) USB-C port goes through a USB switch (FSUSB42): P4 GPIO2 = 0 connects the P4's high-speed USB
   (device or host), 1 (the pull-up default) the C6's USB-Serial/JTAG. Set it before starting USB. The BSP does it in
   `bsp_power_set_usb_host_boost_enabled()`, which games call for a USB mouse or keyboard. The port's VBUS is the
