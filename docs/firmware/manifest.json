@@ -890,8 +890,8 @@
       "revision": 1,
       "description": "Diablo (1996) and Hellfire on DevilutionX with music and sound. Bring your own data - DIABDAT.MPQ in /diablo on the SD card. The badge keys play it like a gamepad - a USB mouse works too.",
       "file": "sd/com.annejan.devilutionx/devilutionx.bin",
-      "size": 2205328,
-      "md5": "e78cbcf9482f6e996b37c0e452d340bb",
+      "size": 2205632,
+      "md5": "abbb80d33cefb85f648ebbd417392b12",
       "category": "Games",
       "sd": {
         "files": [
