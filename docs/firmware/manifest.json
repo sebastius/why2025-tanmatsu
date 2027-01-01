@@ -717,8 +717,8 @@
       "revision": 2,
       "description": "Play Infocom text adventures such as Zork I to III and Beyond Zork and Zork Zero with its pictures and other Z-machine stories with sound. Put your story files in /frotz on the SD card.",
       "file": "sd/com.annejan.frotz/frotz.bin",
-      "size": 679968,
-      "md5": "5de8de87ae9fc196442a3f4982842946",
+      "size": 680272,
+      "md5": "f8821a7acd3d72ab028fca6723ecfdbc",
       "category": "Emulators",
       "sd": {
         "files": [
