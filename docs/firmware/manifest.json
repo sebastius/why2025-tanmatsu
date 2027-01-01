@@ -332,8 +332,8 @@
       "revision": 2,
       "description": "A 386 PC emulator (tiny386, via tab5-pc) that boots FreeDOS from disk images on the SD card. Big disk images: copy them over WiFi with SD Fetch.",
       "file": "sd/com.github.sebastius.pc/pc-why2025.bin",
-      "size": 1932624,
-      "md5": "47d6ec933fdb345d93c7ccb99d3ff232",
+      "size": 1933008,
+      "md5": "3fe16506a5b3a513f71a402fd1ce6493",
       "category": "Emulators",
       "sd": {
         "files": [
