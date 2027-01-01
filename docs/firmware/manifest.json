@@ -848,8 +848,8 @@
       "revision": 2,
       "description": "System Shock (1994) on Shockolate with music and USB mouse. Bring your own data - copy DATA and SOUND of the DOS CD version (GOG Classic Edition) to /shock/res/data and /shock/res/sound on the SD card.",
       "file": "sd/com.annejan.systemshock/systemshock.bin",
-      "size": 1362832,
-      "md5": "292db7aa553770cafe1e92d0567cce23",
+      "size": 1363136,
+      "md5": "d1e1b8e507133b1a923464ba28694c7c",
       "category": "Games",
       "sd": {
         "files": [
