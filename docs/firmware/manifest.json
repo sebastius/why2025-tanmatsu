@@ -227,8 +227,8 @@
       "revision": 4,
       "description": "NOS Teletekst over WiFi: type a page number, browse with the arrow keys, follow links with Tab and Enter, and use the four coloured fastext keys.",
       "file": "sd/com.github.sebastius.teletekst/teletekst-why2025.bin",
-      "size": 1193600,
-      "md5": "6ca01208694e4a21b269d3f3737cd39b",
+      "size": 1193936,
+      "md5": "d34212ef12b402cec7955dccf946b4bd",
       "category": "Internet",
       "sd": {
         "files": [
