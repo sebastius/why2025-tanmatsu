@@ -290,8 +290,8 @@
       "revision": 2,
       "description": "Your own Immich photo server on the badge. Browse the timeline and albums and people and favourites and memories or use smart search. Full-screen photos with their details and a slide show.",
       "file": "sd/com.github.sebastius.immich/immich-why2025.bin",
-      "size": 1340400,
-      "md5": "87af2630d1932dad275881c547f0d33f",
+      "size": 1340720,
+      "md5": "4b77af8b9436c05dcf3f5a9e1663d960",
       "category": "Media",
       "sd": {
         "files": [
