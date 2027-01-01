@@ -590,8 +590,8 @@
       "revision": 7,
       "description": "Adventures on ScummVM. LucasArts SCUMM games up to Curse of Monkey Island - Humongous - Sierra AGI and SCI - Discworld 1 and 2 - Simon the Sorcerer - Zork Nemesis and Grand Inquisitor and more. Bring your own data in /scummvm on the SD card.",
       "file": "sd/com.annejan.scummvm/scummvm.bin",
-      "size": 3018736,
-      "md5": "d7f75e1a85e56e3151d0d98d11d9f1b6",
+      "size": 3019040,
+      "md5": "6e7ecae62fdf5e1149615fec035480db",
       "category": "Emulators",
       "sd": {
         "files": [
