@@ -206,8 +206,8 @@
       "revision": 5,
       "description": "Downloads files over WiFi to the SD card, from a list in /sd/fetch/fetch.txt: one \"<URL> <path on the SD card>\" per line. For game data that is too big for BadgeLink. Never overwrites a file.",
       "file": "sd/com.github.sebastius.fetch/fetch-why2025.bin",
-      "size": 1183312,
-      "md5": "2d2d8ebd1a38f9e3507836d80301083c",
+      "size": 1183648,
+      "md5": "d9fced835c47179f1c53d6fd8d62adf1",
       "category": "Tools",
       "sd": {
         "files": [
