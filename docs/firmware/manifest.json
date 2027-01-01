@@ -1,14 +1,14 @@
 {
   "date": "2027-01-01",
-  "launcher": "cd7a83a",
-  "repo": "c8c2d85",
+  "launcher": "7c9e0f7",
+  "repo": "760878b",
   "parts": {
     "p4": [
       {
         "file": "p4/bootloader.bin",
         "address": 8192,
         "size": 22000,
-        "md5": "03779cf79c518afe4ddfd1b587be5f41"
+        "md5": "f2eb1da0fbfd7a91b38b87d10cb16c4e"
       },
       {
         "file": "p4/partition-table.bin",
@@ -25,8 +25,8 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 2017024,
-        "md5": "e2cfb9ff8cfc92d6a117f715dbb62dd9"
+        "size": 2018368,
+        "md5": "c3a50b432f2b91afd5cc3447246ad024"
       },
       {
         "file": "p4/appfs.bin",
@@ -38,7 +38,7 @@
         "file": "p4/locfd.bin",
         "address": 12713984,
         "size": 4063232,
-        "md5": "64bab6ae0990693051f807929a93422c"
+        "md5": "8c0d69e8e63acc87f363a9a53f6673b8"
       }
     ],
     "c6": [
@@ -100,8 +100,8 @@
       "revision": 7,
       "description": "SSH client with an address book, keys made on the badge or imported, xterm-256color terminal with themes and fonts, Tailscale and WireGuard, jump hosts, several sessions, SFTP file browser, snippets, Wake-on-LAN and a serial terminal.",
       "file": "sd/com.github.sebastius.sshterm/sshterm-why2025.bin",
-      "size": 1774352,
-      "md5": "018d4b8aebf515c0ef2bba9a43c633d0",
+      "size": 1774672,
+      "md5": "3a839d1bb60fadebe6f5ce2ce6c7c312",
       "category": "Internet",
       "sd": {
         "files": [
@@ -121,8 +121,8 @@
       "revision": 18,
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "sd/com.github.sebastius.comicchat/comicchat-why2025.bin",
-      "size": 1656784,
-      "md5": "e78b542e72e841e8cbabdc159b09c972",
+      "size": 1657104,
+      "md5": "8bf8ba5d9be79a970a452020beb7a6ff",
       "category": "Internet",
       "sd": {
         "files": [
@@ -143,8 +143,8 @@
       "revision": 7,
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "sd/com.github.sebastius.fahrplan/fahrplan-why2025.bin",
-      "size": 1218256,
-      "md5": "4725f9b4349cb57fd438173262bb3988",
+      "size": 1218592,
+      "md5": "b0f7f90e9b2168e9ad2c8019a19f67a8",
       "category": "Events",
       "sd": {
         "files": [
@@ -164,8 +164,8 @@
       "revision": 6,
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "sd/com.github.sebastius.weather/weather-why2025.bin",
-      "size": 501328,
-      "md5": "85e7f8a0a0f73b2099930016e61ab889",
+      "size": 501648,
+      "md5": "a95f6bf233a9cddc09ae16384d71400d",
       "category": "Tools",
       "sd": {
         "files": [
@@ -514,8 +514,8 @@
       "revision": 1,
       "description": "Quake (1996) with sound and CD music. Bring your own data - id1/pak0.pak and pak1.pak (or the shareware pak0.pak) in /quake on the SD card. Music as id1/music/track02.ogg to track11.ogg. The mission packs hipnotic and rogue work too.",
       "file": "sd/com.annejan.quake/quake.bin",
-      "size": 960896,
-      "md5": "f421771660d68ab12e0b0b98b356cb73",
+      "size": 961200,
+      "md5": "c0a6d330a99d8abff5f623dcf65638d9",
       "category": "Games",
       "sd": {
         "files": [
@@ -1019,6 +1019,6 @@
   ],
   "ota": {
     "file": "ota/why2025-stable.bin",
-    "version": "v0.4.3-87-gcd7a83a"
+    "version": "v0.4.3-88-g7c9e0f7"
   }
 }
