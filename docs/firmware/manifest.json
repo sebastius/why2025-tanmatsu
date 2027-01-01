@@ -248,8 +248,8 @@
       "revision": 5,
       "description": "Tracker music (MOD, S3M, XM, IT) from /sd/mods, with a pattern view, spectrum, scope, sample names and matrix rain in six themes. Playlist, shuffle, repeat, pause and skip.",
       "file": "sd/com.github.sebastius.modplayer/modplayer-why2025.bin",
-      "size": 702016,
-      "md5": "724df5745779041539103e507cc6bcd0",
+      "size": 702336,
+      "md5": "ab336c0e715af134b9f2a317a608bf3d",
       "category": "Media",
       "sd": {
         "files": [
