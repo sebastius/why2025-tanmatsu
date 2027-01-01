@@ -1,0 +1,298 @@
+diff --git a/components/esp_hw_support/CMakeLists.txt b/components/esp_hw_support/CMakeLists.txt
+index b57f6891..ed2c0019 100644
+--- a/components/esp_hw_support/CMakeLists.txt
++++ b/components/esp_hw_support/CMakeLists.txt
+@@ -118,6 +118,9 @@ if(NOT non_os_build)
+ 
+     if(NOT CONFIG_APP_BUILD_TYPE_PURE_RAM_APP)
+         list(APPEND srcs "mspi_timing_tuning/mspi_timing_tuning.c")
++        if(CONFIG_SPIRAM_SPEED_WHY_SELECT)
++            list(APPEND srcs "mspi_timing_tuning/esp_psram_why_speed.c")
++        endif()
+         if(CONFIG_SOC_MEMSPI_TIMING_TUNING_BY_MSPI_DELAY AND NOT CONFIG_IDF_TARGET_ESP32S3)
+             if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_mspi_delay.c")
+                 list(APPEND srcs "mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_mspi_delay.c")
+diff --git a/components/esp_hw_support/include/esp_private/esp_psram_why_speed.h b/components/esp_hw_support/include/esp_private/esp_psram_why_speed.h
+new file mode 100644
+index 00000000..c3c23369
+--- /dev/null
++++ b/components/esp_hw_support/include/esp_private/esp_psram_why_speed.h
+@@ -0,0 +1,31 @@
++/*
++ * WHY2025 badge: PSRAM clock picked at boot (CONFIG_SPIRAM_SPEED_WHY_SELECT).
++ * A module with the PSRAM supply mod runs at 200 MHz, any other at 120 MHz.
++ * Which one it is, a marker in flash says (CONFIG_SPIRAM_WHY_MARKER_OFFSET).
++ */
++#pragma once
++
++#include <stdint.h>
++#include "sdkconfig.h"
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++// Marker layout: "WHYPSRAM", then the clock in MHz and its bitwise inverse (both little endian).
++#define ESP_PSRAM_WHY_MARKER_MAGIC "WHYPSRAM"
++
++#if CONFIG_SPIRAM_SPEED_WHY_SELECT
++/**
++ * PSRAM clock in MHz for this board: 200 if the flash marker says so, otherwise 120.
++ * Reads the marker on the first call (before the PSRAM is up) and keeps the answer.
++ */
++uint32_t esp_psram_why_speed_mhz(void);
++#define ESP_PSRAM_RUNTIME_SPEED_MHZ() esp_psram_why_speed_mhz()
++#else
++#define ESP_PSRAM_RUNTIME_SPEED_MHZ() CONFIG_SPIRAM_SPEED
++#endif
++
++#ifdef __cplusplus
++}
++#endif
+diff --git a/components/esp_hw_support/mspi_timing_tuning/esp_psram_why_speed.c b/components/esp_hw_support/mspi_timing_tuning/esp_psram_why_speed.c
+new file mode 100644
+index 00000000..54946c02
+--- /dev/null
++++ b/components/esp_hw_support/mspi_timing_tuning/esp_psram_why_speed.c
+@@ -0,0 +1,46 @@
++/*
++ * WHY2025 badge: PSRAM clock picked at boot from a marker in flash.
++ * Runs before the PSRAM and the flash driver are up, so it maps the flash page itself
++ * (at the last page of the flash address space, as the PSRAM XIP code does) and unmaps it again.
++ */
++#include "sdkconfig.h"
++#if CONFIG_SPIRAM_SPEED_WHY_SELECT
++#include <stdint.h>
++#include <string.h>
++#include "esp_attr.h"
++#include "hal/cache_hal.h"
++#include "hal/mmu_hal.h"
++#include "hal/mmu_ll.h"
++#include "soc/ext_mem_defs.h"
++#include "esp_private/esp_psram_why_speed.h"
++
++static DRAM_ATTR uint32_t s_speed_mhz = 0;
++
++uint32_t IRAM_ATTR esp_psram_why_speed_mhz(void)
++{
++    if (s_speed_mhz) {
++        return s_speed_mhz;
++    }
++    const uint32_t page   = CONFIG_SPIRAM_WHY_MARKER_OFFSET & ~(CONFIG_MMU_PAGE_SIZE - 1);
++    const uint32_t vaddr  = SOC_DRAM_FLASH_ADDRESS_HIGH - CONFIG_MMU_PAGE_SIZE;
++    uint32_t       mapped = 0;
++    uint32_t       word[4];
++
++    mmu_hal_map_region(MMU_LL_FLASH_MMU_ID, MMU_TARGET_FLASH0, vaddr, page, CONFIG_MMU_PAGE_SIZE, &mapped);
++    cache_hal_invalidate_addr(vaddr, CONFIG_MMU_PAGE_SIZE);
++    const volatile uint32_t *marker = (const volatile uint32_t *)(vaddr + (CONFIG_SPIRAM_WHY_MARKER_OFFSET - page));
++    for (int i = 0; i < 4; i++) {
++        word[i] = marker[i];
++    }
++    mmu_hal_unmap_region(MMU_LL_FLASH_MMU_ID, vaddr, CONFIG_MMU_PAGE_SIZE);
++    cache_hal_invalidate_addr(vaddr, CONFIG_MMU_PAGE_SIZE);
++
++    uint32_t speed = 120;  // no marker, an erased sector or anything else: the safe clock
++    if (mapped == CONFIG_MMU_PAGE_SIZE && memcmp(word, ESP_PSRAM_WHY_MARKER_MAGIC, 8) == 0 && word[2] == 200 &&
++        word[3] == ~word[2]) {
++        speed = 200;
++    }
++    s_speed_mhz = speed;
++    return speed;
++}
++#endif
+diff --git a/components/esp_hw_support/mspi_timing_tuning/mspi_timing_tuning.c b/components/esp_hw_support/mspi_timing_tuning/mspi_timing_tuning.c
+index 9a32c922..83a1d6fc 100644
+--- a/components/esp_hw_support/mspi_timing_tuning/mspi_timing_tuning.c
++++ b/components/esp_hw_support/mspi_timing_tuning/mspi_timing_tuning.c
+@@ -7,6 +7,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include "sdkconfig.h"
++#include "esp_private/esp_psram_why_speed.h"
+ #include "esp_attr.h"
+ #include "esp_err.h"
+ #include "esp_types.h"
+@@ -334,7 +335,7 @@ static void s_do_tuning(uint8_t *reference_data, mspi_timing_config_t *config, b
+ #endif
+ #if MSPI_TIMING_PSRAM_NEEDS_TUNING
+     if (!is_flash) {
+-        s_tuning_cfg_drv.psram_init_mspi(CONFIG_SPIRAM_SPEED);
++        s_tuning_cfg_drv.psram_init_mspi(ESP_PSRAM_RUNTIME_SPEED_MHZ());
+     }
+ #endif
+ 
+@@ -537,7 +538,7 @@ void mspi_timing_enter_high_speed_mode(bool control_spi1)
+      */
+     mspi_timing_config_set_flash_clock(FLASH_FREQUENCY_MHZ, MSPI_TIMING_SPEED_MODE_NORMAL_PERF, control_spi1);
+ #if CONFIG_SPIRAM
+-    mspi_timing_config_set_psram_clock(CONFIG_SPIRAM_SPEED, MSPI_TIMING_SPEED_MODE_NORMAL_PERF, control_spi1);
++    mspi_timing_config_set_psram_clock(ESP_PSRAM_RUNTIME_SPEED_MHZ(), MSPI_TIMING_SPEED_MODE_NORMAL_PERF, control_spi1);
+ #endif  //#if CONFIG_SPIRAM
+ #endif  //#if SOC_SPI_MEM_SUPPORT_TIMING_TUNING
+ 
+diff --git a/components/esp_hw_support/mspi_timing_tuning/port/esp32p4/mspi_timing_tuning_configs.h b/components/esp_hw_support/mspi_timing_tuning/port/esp32p4/mspi_timing_tuning_configs.h
+index 4d599c62..21ec4ac7 100644
+--- a/components/esp_hw_support/mspi_timing_tuning/port/esp32p4/mspi_timing_tuning_configs.h
++++ b/components/esp_hw_support/mspi_timing_tuning/port/esp32p4/mspi_timing_tuning_configs.h
+@@ -26,9 +26,19 @@ extern "C" {
+ #elif CONFIG_SPIRAM_SPEED_200M
+ #define MSPI_TIMING_PSRAM_NEEDS_TUNING      1
+ #define MSPI_TIMING_MPLL_FREQ_MHZ           400
+-#elif CONFIG_SPIRAM_SPEED_80M
++#elif CONFIG_SPIRAM_SPEED_80M || CONFIG_SPIRAM_SPEED_160M
+ #define MSPI_TIMING_PSRAM_NEEDS_TUNING      1
+ #define MSPI_TIMING_MPLL_FREQ_MHZ           320
++#elif CONFIG_SPIRAM_SPEED_150M
++#define MSPI_TIMING_PSRAM_NEEDS_TUNING      1
++#define MSPI_TIMING_MPLL_FREQ_MHZ           300
++#elif CONFIG_SPIRAM_SPEED_120M
++#define MSPI_TIMING_PSRAM_NEEDS_TUNING      1
++#define MSPI_TIMING_MPLL_FREQ_MHZ           240
++#elif CONFIG_SPIRAM_SPEED_WHY_SELECT
++#include "esp_private/esp_psram_why_speed.h"
++#define MSPI_TIMING_PSRAM_NEEDS_TUNING      1
++#define MSPI_TIMING_MPLL_FREQ_MHZ           (2 * esp_psram_why_speed_mhz())
+ #else
+ #define MSPI_TIMING_MPLL_FREQ_MHZ           400
+ #endif
+diff --git a/components/esp_hw_support/mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_dqs.c b/components/esp_hw_support/mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_dqs.c
+index c8267c37..d18d1614 100644
+--- a/components/esp_hw_support/mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_dqs.c
++++ b/components/esp_hw_support/mspi_timing_tuning/tuning_scheme_impl/mspi_timing_by_dqs.c
+@@ -35,7 +35,7 @@
+ #if CONFIG_SPIRAM_SPEED_250M
+ #define AP_HEX_PSRAM_RD_DUMMY_BITLEN       (2*(18-1))
+ #define AP_HEX_PSRAM_WR_DUMMY_BITLEN       (2*(9-1))
+-#elif CONFIG_SPIRAM_SPEED_200M
++#elif CONFIG_SPIRAM_SPEED_200M || CONFIG_SPIRAM_SPEED_WHY_SELECT || CONFIG_SPIRAM_SPEED_160M || CONFIG_SPIRAM_SPEED_150M || CONFIG_SPIRAM_SPEED_120M
+ #define AP_HEX_PSRAM_RD_DUMMY_BITLEN       (2*(14-1))
+ #define AP_HEX_PSRAM_WR_DUMMY_BITLEN       (2*(7-1))
+ #else
+diff --git a/components/esp_psram/device/esp_psram_impl_ap_hex.c b/components/esp_psram/device/esp_psram_impl_ap_hex.c
+index dd910af4..cb4223e3 100644
+--- a/components/esp_psram/device/esp_psram_impl_ap_hex.c
++++ b/components/esp_psram/device/esp_psram_impl_ap_hex.c
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "sdkconfig.h"
++#include "esp_private/esp_psram_why_speed.h"
+ #include "esp_attr.h"
+ #include "esp_err.h"
+ #include "esp_log.h"
+@@ -33,7 +34,7 @@
+ #define AP_HEX_PSRAM_WR_DUMMY_BITLEN       (2*(9-1))
+ #define AP_HEX_PSRAM_RD_LATENCY            6
+ #define AP_HEX_PSRAM_WR_LATENCY            3
+-#elif CONFIG_SPIRAM_SPEED_200M
++#elif CONFIG_SPIRAM_SPEED_200M || CONFIG_SPIRAM_SPEED_WHY_SELECT || CONFIG_SPIRAM_SPEED_160M || CONFIG_SPIRAM_SPEED_150M || CONFIG_SPIRAM_SPEED_120M
+ #define AP_HEX_PSRAM_RD_DUMMY_BITLEN       (2*(14-1))
+ #define AP_HEX_PSRAM_RD_REG_DUMMY_BITLEN   (2*(7-1))
+ #define AP_HEX_PSRAM_WR_DUMMY_BITLEN       (2*(7-1))
+@@ -54,8 +55,14 @@
+ #define AP_HEX_PSRAM_CS_ECC_HOLD_TIME      4
+ #define AP_HEX_PSRAM_CS_HOLD_DELAY         3
+ 
+-#if CONFIG_SPIRAM_SPEED_80M
++#if CONFIG_SPIRAM_SPEED_80M || CONFIG_SPIRAM_SPEED_160M
+ #define AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ 320
++#elif CONFIG_SPIRAM_SPEED_150M
++#define AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ 300
++#elif CONFIG_SPIRAM_SPEED_120M
++#define AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ 240
++#elif CONFIG_SPIRAM_SPEED_WHY_SELECT
++#define AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ (2 * esp_psram_why_speed_mhz())
+ #elif CONFIG_SPIRAM_SPEED_250M
+ #define AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ 500
+ #else
+@@ -433,8 +440,8 @@ esp_err_t esp_psram_impl_enable(void)
+     s_configure_psram_ecc();
+ #endif
+     //enter MSPI slow mode to init PSRAM device registers
+-    psram_ctrlr_ll_set_bus_clock(PSRAM_CTRLR_LL_MSPI_ID_2, AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ / CONFIG_SPIRAM_SPEED);
+-    psram_ctrlr_ll_set_bus_clock(PSRAM_CTRLR_LL_MSPI_ID_3, AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ / CONFIG_SPIRAM_SPEED);
++    psram_ctrlr_ll_set_bus_clock(PSRAM_CTRLR_LL_MSPI_ID_2, AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ / ESP_PSRAM_RUNTIME_SPEED_MHZ());
++    psram_ctrlr_ll_set_bus_clock(PSRAM_CTRLR_LL_MSPI_ID_3, AP_HEX_PSRAM_MPLL_DEFAULT_FREQ_MHZ / ESP_PSRAM_RUNTIME_SPEED_MHZ());
+     psram_ctrlr_ll_enable_dll(PSRAM_CTRLR_LL_MSPI_ID_2, true);
+     psram_ctrlr_ll_enable_dll(PSRAM_CTRLR_LL_MSPI_ID_3, true);
+ 
+diff --git a/components/esp_psram/esp32p4/Kconfig.spiram b/components/esp_psram/esp32p4/Kconfig.spiram
+index 3dd2074b..bcd72d4d 100644
+--- a/components/esp_psram/esp32p4/Kconfig.spiram
++++ b/components/esp_psram/esp32p4/Kconfig.spiram
+@@ -37,6 +37,31 @@ menu "PSRAM config"
+         config SPIRAM_SPEED_200M
+             bool "200MHz clock speed"
+ 
++        config SPIRAM_SPEED_WHY_SELECT
++            bool "120 or 200MHz, picked at boot (WHY2025 badge)"
++            help
++                MPLL 240 or 400 MHz / 2, with the read and write latencies of 200 MHz. The clock is
++                200 MHz when the flash holds the marker at SPIRAM_WHY_MARKER_OFFSET ("WHYPSRAM",
++                200, ~200), otherwise 120 MHz. For WHY2025 M.2 modules with the PSRAM supply mod.
++
++        config SPIRAM_SPEED_160M
++            bool "160MHz clock speed"
++            help
++                MPLL 320 MHz / 2, with the read and write latencies of 200 MHz. For boards whose
++                PSRAM is not reliable at 200 MHz, such as the WHY2025 badge.
++
++        config SPIRAM_SPEED_150M
++            bool "150MHz clock speed"
++            help
++                MPLL 300 MHz / 2, with the read and write latencies of 200 MHz. For boards whose
++                PSRAM is not reliable at 200 MHz, such as the WHY2025 badge.
++
++        config SPIRAM_SPEED_120M
++            bool "120MHz clock speed"
++            help
++                MPLL 240 MHz / 2, with the read and write latencies of 200 MHz. For the WHY2025 badge:
++                writes by DMA (the SD card) flip bits at 140 MHz and more.
++
+         config SPIRAM_SPEED_80M
+             bool "80MHz clock speed"
+ 
+@@ -49,9 +74,21 @@ menu "PSRAM config"
+         default 20 if SPIRAM_SPEED_20M
+         default 80 if SPIRAM_SPEED_80M
+         default 100 if SPIRAM_SPEED_100M
++        default 120 if SPIRAM_SPEED_120M
++        default 150 if SPIRAM_SPEED_150M
++        default 160 if SPIRAM_SPEED_160M
+         default 200 if SPIRAM_SPEED_200M
++        default 200 if SPIRAM_SPEED_WHY_SELECT
+         default 250 if SPIRAM_SPEED_250M
+ 
++    config SPIRAM_WHY_MARKER_OFFSET
++        hex "Flash offset of the PSRAM speed marker"
++        depends on SPIRAM_SPEED_WHY_SELECT
++        default 0x1F000
++        help
++            16 bytes in flash that say whether this board runs its PSRAM at 200 MHz.
++            On the WHY2025 badge: the phy_init partition, which the P4 never uses.
++
+     config SPIRAM_FETCH_INSTRUCTIONS
+         bool
+         help
+diff --git a/components/esp_psram/system_layer/esp_psram.c b/components/esp_psram/system_layer/esp_psram.c
+index 34d5a10c..c27c4c5a 100644
+--- a/components/esp_psram/system_layer/esp_psram.c
++++ b/components/esp_psram/system_layer/esp_psram.c
+@@ -13,6 +13,7 @@
+ #include <sys/param.h>
+ #include <string.h>
+ #include "sdkconfig.h"
++#include "esp_private/esp_psram_why_speed.h"
+ #include "esp_attr.h"
+ #include "esp_err.h"
+ #include "esp_log.h"
+@@ -218,7 +219,7 @@ static esp_err_t s_psram_chip_init(void)
+     assert(ret == ESP_OK);
+ 
+     PSRAM_EARLY_LOGI(TAG, "Found %" PRIu32 "MB PSRAM device", psram_physical_size / (1024 * 1024));
+-    PSRAM_EARLY_LOGI(TAG, "Speed: %dMHz", CONFIG_SPIRAM_SPEED);
++    PSRAM_EARLY_LOGI(TAG, "Speed: %dMHz", (int)ESP_PSRAM_RUNTIME_SPEED_MHZ());
+ #if CONFIG_IDF_TARGET_ESP32
+ #if CONFIG_ESP_SYSTEM_SINGLE_CORE_MODE
+     ESP_EARLY_LOGI(TAG, "PSRAM initialized, cache is in normal (1-core) mode.");
