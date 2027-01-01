@@ -181,12 +181,12 @@
     {
       "slug": "com.github.sebastius.badgeflasher",
       "title": "Badge Flasher",
-      "version": "0.1.6",
-      "revision": 9,
+      "version": "0.1.7",
+      "revision": 10,
       "description": "Flash another WHY2025 badge from this one, like the web flasher: launcher updates, apps, or a full install from BadgeVMS. A USB-C cable from the bottom port here to the side port of the other badge. The firmware comes over WiFi and is kept on the SD card.",
       "file": "sd/com.github.sebastius.badgeflasher/badgeflasher-why2025.bin",
       "size": 1348800,
-      "md5": "9998f0a5a1fbd50a52eb97436fb8d58a",
+      "md5": "e43cb34ab2e63f678504b23bb1fa94b8",
       "category": "Tools",
       "sd": {
         "files": [
