@@ -995,8 +995,8 @@
       "revision": 1,
       "description": "Fantasy computer for making, playing and sharing tiny games. Fn+arrows moves the pointer, Fn+Esc leaves.",
       "file": "sd/com.annejan.tic80/tic80.bin",
-      "size": 2440432,
-      "md5": "1a4270c8b578d096324a4e2557232f7b",
+      "size": 2440848,
+      "md5": "20cf7e35c6e155ca8f8a10b4a6926fb1",
       "category": "Programming",
       "sd": {
         "files": [
