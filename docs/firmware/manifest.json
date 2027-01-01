@@ -454,8 +454,8 @@
       "revision": 2,
       "description": "The 1994 space combat simulator, on the open-source engine OpenXW: intro, menus, missions, AdLib music. Arrow keys steer, Ctrl fires; no mouse yet. On the Tanmatsu you fly in widescreen. Bring your own game: put game.ins and game.gog of GOG's X-Wing Special Edition (1994 CD) in /sd/xwing/xw94.",
       "file": "sd/com.github.sebastius.xwing/xwing-why2025.bin",
-      "size": 2575264,
-      "md5": "df16f66609b5453776cadc67536b7366",
+      "size": 2575632,
+      "md5": "381210c04f1a4348667229e5c3e36802",
       "category": "Games",
       "sd": {
         "files": [
