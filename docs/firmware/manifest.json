@@ -1618,6 +1618,27 @@
         "exe": "blood.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.quake3",
+      "title": "Quake III Arena",
+      "version": "0.2.2",
+      "revision": 4,
+      "description": "Quake III Arena (1999) with bots and sound on ioquake3 and a software OpenGL. 10 to 20 frames a second. Network play over Wi-Fi. Bring your own data - pak0.pk3 to pak8.pk3 in /quake3/baseq3 on the SD card.",
+      "file": "sd/com.annejan.quake3/quake3.bin",
+      "size": 2244400,
+      "md5": "c0868a2357e14aa4ca3a80fc4a87056c",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "quake3.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
