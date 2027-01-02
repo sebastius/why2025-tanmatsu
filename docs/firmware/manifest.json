@@ -1261,6 +1261,27 @@
         "exe": "atari8.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.flashback",
+      "title": "Flashback",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "Flashback (Delphine Software 1992) on the REminiscence engine with music and effects and saved games. Keyboard or USB gamepad. The game is not included - buy it at GOG and put its DOS files in /flashback/data on the SD card.",
+      "file": "sd/com.annejan.flashback/flashback.bin",
+      "size": 953488,
+      "md5": "c10384c1d0ca75d06a2a4b58fdcccedf",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "flashback.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
