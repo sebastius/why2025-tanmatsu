@@ -1303,6 +1303,27 @@
         "exe": "moo.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.uqm",
+      "title": "The Ur-Quan Masters",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "Star Control II as The Ur-Quan Masters - explore - talk - fight. Bring the free content file uqm-0.8.0-content.uqm from sc2.sourceforge.net in /uqm/packages on the SD card. Optional 3DO music and voices go in /uqm/addons.",
+      "file": "sd/com.annejan.uqm/uqm.bin",
+      "size": 1887232,
+      "md5": "31c4dd47fe4340c5cc9536eb0d76f94d",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "uqm.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

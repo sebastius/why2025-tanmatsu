@@ -70,6 +70,7 @@ APPS = {
     "com.annejan.atari8": ("apps/tanmatsu-atari8", "build/why2025/application.bin", []),
     "com.annejan.flashback": ("apps/tanmatsu-flashback", "build/why2025/application.bin", []),
     "com.annejan.moo": ("apps/tanmatsu-moo", "build/why2025/application.bin", []),
+    "com.annejan.uqm": ("apps/tanmatsu-sc2", "build/why2025/application.bin", []),
 }
 
 

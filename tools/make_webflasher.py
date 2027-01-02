@@ -98,6 +98,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.annejan.atari8", "Atari 8-bit", "apps/tanmatsu-atari8/build/why2025/application.bin", "apps/tanmatsu-atari8/metadata"),
     ("com.annejan.flashback", "Flashback", "apps/tanmatsu-flashback/build/why2025/application.bin", "apps/tanmatsu-flashback/metadata"),
     ("com.annejan.moo", "Master of Orion", "apps/tanmatsu-moo/build/why2025/application.bin", "apps/tanmatsu-moo/metadata"),
+    ("com.annejan.uqm", "The Ur-Quan Masters", "apps/tanmatsu-sc2/build/why2025/application.bin", "apps/tanmatsu-sc2/metadata"),
 ]
 
 # Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked
