@@ -1429,6 +1429,27 @@
         "exe": "duke2.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.blakestone",
+      "title": "Blake Stone",
+      "version": "0.1.3",
+      "revision": 3,
+      "description": "Blake Stone - Aliens of Gold and Planet Strike - the two shooters by JAM and Apogee from 1993 and 1994. Bring your own data - copy the BS6 files to /blakestone/aog and the VSI files to /blakestone/ps on the SD card. One game is enough.",
+      "file": "sd/com.annejan.blakestone/blakestone.bin",
+      "size": 1571232,
+      "md5": "508afdcfad13ba17fcfaba370bd585c3",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "blakestone.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
