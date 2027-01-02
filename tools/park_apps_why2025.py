@@ -102,6 +102,7 @@ APPS = {
     "com.annejan.jazz2": ("apps/tanmatsu-jazz2", "build/why2025/application.bin", []),
     "at.cavac.zoetrope": ("apps/tanmatsu-videoplayer", "build/why2025/application.bin", []),
     "com.annejan.heartofdarkness": ("apps/tanmatsu-heartofdarkness", "build/why2025/application.bin", []),
+    "com.github.siviqt.gadget": ("apps/Gadget", "build/why2025/gadget.bin", []),
 }
 
 
