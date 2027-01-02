@@ -1070,6 +1070,29 @@
         "exe": "TanRadio.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "at.cavac.tadoom",
+      "title": "TaDOOM",
+      "version": "0.8.0",
+      "revision": 4,
+      "description": "Tanmatsu DOOM",
+      "file": "sd/at.cavac.tadoom/tanmatsu-tadoom.bin",
+      "size": 1306432,
+      "md5": "94339d700deb330aec7ce36743b306e0",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png",
+          "doom1.wad",
+          "prboom.wad"
+        ],
+        "exe": "tanmatsu-tadoom.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

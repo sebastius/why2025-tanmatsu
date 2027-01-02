@@ -87,6 +87,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("team.badge.nofrendo", "Nofrendo (NES)", "apps/tanmatsu-nofrendo/build/why2025/nofrendo.bin", "apps/tanmatsu-nofrendo/metadata"),
     ("at.cavac.ayb", "All Your Base", "apps/tanmatsu-ayb/build/why2025/application.bin", "apps/tanmatsu-ayb/metadata"),
     ("com.github.siviqt.tanradio", "TanRadio", "apps/TanRadio/build/why2025/application.bin", "apps/TanRadio/metadata"),
+    ("at.cavac.tadoom", "TaDOOM", "apps/tanmatsu-tadoom/build/why2025/tanmatsu-tadoom.bin", "apps/tanmatsu-tadoom/metadata"),
 ]
 
 # Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked
