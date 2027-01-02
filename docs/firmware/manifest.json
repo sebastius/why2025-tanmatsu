@@ -1828,6 +1828,27 @@
         "exe": "pinball.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.ink",
+      "title": "Ink",
+      "version": "1.1.1",
+      "revision": 3,
+      "description": "A 60 second demo. Coloured ink in a tray of water moves with the music and the badge computes all of it. Then the tray is yours. Pour and stir and write with the keys or tilt the badge. A USB pad or mouse works too. F6 has the options.",
+      "file": "sd/com.annejan.ink/ink.bin",
+      "size": 676544,
+      "md5": "24d7c60e0982eb53477e672fd14892d5",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "ink.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

@@ -123,6 +123,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.annejan.rct", "RollerCoaster Tycoon 2", "apps/tanmatsu-rct/build/why2025/application.bin", "apps/tanmatsu-rct/metadata"),
     ("com.annejan.jediknight", "Jedi Knight - Dark Forces II", "apps/tanmatsu-jediknight/build/why2025/application.bin", "apps/tanmatsu-jediknight/metadata"),
     ("com.annejan.pinball", "Pinball Fantasies - Dreams - Illusions - Epic", "apps/tanmatsu-pinball/build/why2025/application.bin", "apps/tanmatsu-pinball/metadata"),
+    ("com.annejan.ink", "Ink", "apps/tanmatsu-ink/build/why2025/application.bin", "apps/tanmatsu-ink/metadata"),
 ]
 
 # Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked
