@@ -1702,6 +1702,27 @@
         "exe": "masagin.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.doom",
+      "title": "Doom",
+      "version": "0.2.1",
+      "revision": 3,
+      "description": "Doom - Doom II - Final Doom - Heretic - Hexen and Strife on Crispy Doom with sound and OPL music. Pick the game at the start. Bring your own IWADs in /doom /heretic /hexen and /strife on the SD card. Shareware doom1.wad and Freedoom work too.",
+      "file": "sd/com.annejan.doom/doom.bin",
+      "size": 647920,
+      "md5": "ad84dc43aebab00f68c4bdfb9efe558f",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "doom.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
