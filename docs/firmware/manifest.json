@@ -372,6 +372,27 @@
       ]
     },
     {
+      "slug": "com.github.sebastius.logbook",
+      "title": "Logbook",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "A journal and notes in Markdown with the source and the page on one screen. Works without WiFi. With WiFi you can edit in a browser or sync with your own WebDAV server. English and Dutch.",
+      "file": "sd/com.github.sebastius.logbook/logbook-why2025.bin",
+      "size": 1556928,
+      "md5": "2a02cd2ca4481310ef0cfc2be8cbca93",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "logbook-why2025.bin",
+        "extras": []
+      }
+    },
+    {
       "slug": "com.github.sebastius.tiberiandawn",
       "title": "Tiberian Dawn",
       "version": "0.1.0",
