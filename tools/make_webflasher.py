@@ -125,6 +125,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.annejan.pinball", "Pinball Fantasies - Dreams - Illusions - Epic", "apps/tanmatsu-pinball/build/why2025/application.bin", "apps/tanmatsu-pinball/metadata"),
     ("com.annejan.ink", "Ink", "apps/tanmatsu-ink/build/why2025/application.bin", "apps/tanmatsu-ink/metadata"),
     ("com.annejan.freesynd", "Syndicate", "apps/tanmatsu-syndicate/build/why2025/application.bin", "apps/tanmatsu-syndicate/metadata"),
+    ("com.annejan.abuse", "Abuse", "apps/tanmatsu-abuse/build/why2025/application.bin", "apps/tanmatsu-abuse/metadata"),
 ]
 
 # Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked

@@ -1870,6 +1870,27 @@
         "exe": "freesynd.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.abuse",
+      "title": "Abuse",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "The dark run and gun game Abuse by Crack dot Com with music and effects and saved games. Aim with the keys or a USB mouse or the right stick of a USB gamepad. Bring your own data - put the files of abuse 0.8 in /abuse on the SD card.",
+      "file": "sd/com.annejan.abuse/abuse.bin",
+      "size": 1107600,
+      "md5": "a706e65f4bc670c925864798ab384b4f",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "abuse.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

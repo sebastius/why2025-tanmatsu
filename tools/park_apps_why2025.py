@@ -97,6 +97,7 @@ APPS = {
     "com.annejan.pinball": ("apps/tanmatsu-pinball", "build/why2025/application.bin", []),
     "com.annejan.ink": ("apps/tanmatsu-ink", "build/why2025/application.bin", []),
     "com.annejan.freesynd": ("apps/tanmatsu-syndicate", "build/why2025/application.bin", []),
+    "com.annejan.abuse": ("apps/tanmatsu-abuse", "build/why2025/application.bin", []),
 }
 
 
