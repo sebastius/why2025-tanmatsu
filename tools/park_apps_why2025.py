@@ -80,6 +80,7 @@ APPS = {
     "com.annejan.lynx": ("apps/tanmatsu-lynx", "build/why2025/application.bin", []),
     "com.annejan.pop": ("apps/tanmatsu-pop", "build/why2025/application.bin", []),
     "com.annejan.wc1": ("apps/tanmatsu-wc1", "build/why2025/application.bin", []),
+    "com.annejan.atarist": ("apps/tanmatsu-atarist", "build/why2025/application.bin", []),
 }
 
 

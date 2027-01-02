@@ -1513,6 +1513,27 @@
         "exe": "wc1.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.atarist",
+      "title": "Atari ST",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "Atari 520 ST and 1040 ST and STE in colour or black and white. Starts with the free EmuTOS or with your own TOS. Plays st and msa and stx disks from /atarist on the SD card - also inside a zip. No games included. Keys - USB gamepad - USB mouse.",
+      "file": "sd/com.annejan.atarist/atarist.bin",
+      "size": 1645696,
+      "md5": "4ef8158684093efe8f586d27ff14ad0e",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "atarist.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
