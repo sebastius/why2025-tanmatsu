@@ -1912,6 +1912,27 @@
         "exe": "lba2.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.jazz2",
+      "title": "Jazz Jackrabbit 2",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "Jazz Jackrabbit 2 (1998) on the engine Jazz2 Resurrection with music and films and saved games. Keyboard or USB gamepad. Bring your own copy of the game (GOG works) - a script on a Linux PC makes the folder jazz2 for the SD card from it.",
+      "file": "sd/com.annejan.jazz2/jazz2.bin",
+      "size": 2750512,
+      "md5": "72ddc302165b07e3ba1893c80602e2ed",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "jazz2.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

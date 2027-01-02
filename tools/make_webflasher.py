@@ -127,6 +127,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.annejan.freesynd", "Syndicate", "apps/tanmatsu-syndicate/build/why2025/application.bin", "apps/tanmatsu-syndicate/metadata"),
     ("com.annejan.abuse", "Abuse", "apps/tanmatsu-abuse/build/why2025/application.bin", "apps/tanmatsu-abuse/metadata"),
     ("com.annejan.lba2", "Little Big Adventure 2", "apps/tanmatsu-lba2/build/why2025/application.bin", "apps/tanmatsu-lba2/metadata"),
+    ("com.annejan.jazz2", "Jazz Jackrabbit 2", "apps/tanmatsu-jazz2/build/why2025/application.bin", "apps/tanmatsu-jazz2/metadata"),
 ]
 
 # Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked
