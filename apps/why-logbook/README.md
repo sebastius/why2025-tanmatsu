@@ -2,6 +2,16 @@
 
 Notes and a journal in Markdown, for the WHY2025 badge and the Tanmatsu. It works without WiFi.
 
+| WHY2025 badge | Tanmatsu |
+| --- | --- |
+| ![First screen on the WHY2025 badge](docs/why2025-home.png) | ![First screen on the Tanmatsu](docs/tanmatsu-home.png) |
+| ![Source and page on the WHY2025 badge](docs/why2025-split.png) | ![Source and page on the Tanmatsu](docs/tanmatsu-split.png) |
+| ![Page on the WHY2025 badge](docs/why2025-page.png) | ![Page on the Tanmatsu](docs/tanmatsu-page.png) |
+| ![Sync on the WHY2025 badge](docs/why2025-sync.png) | ![Sync on the Tanmatsu](docs/tanmatsu-sync.png) |
+| ![Settings on the WHY2025 badge](docs/why2025-settings.png) | ![Settings on the Tanmatsu](docs/tanmatsu-settings.png) |
+
+(Made with the PC build in `host/`, which draws exactly what the devices do.)
+
 - **Three views** (circle): the source, the page, or both. On the WHY2025 badge they are above each other, on the
   Tanmatsu side by side. In the page, Tab goes to the next task or link and Enter ticks or opens it.
 - **Journal**: one note per day, with a calendar on the first screen.
