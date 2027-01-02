@@ -310,7 +310,7 @@ static void latest(int x, int y, int w, int ht, int* shown) {
 }
 
 void screen_home(void) {
-    static const hints_t hints = {{"Exit", "New note", "Find", "Files", "Sync", "Look"}};
+    static const hints_t hints = {{"Exit", "New note", "Find", "Files", "Sync", "Settings"}};
     bool                 had_clock = clock_ok();
     int                  shown     = 0;
     h.day                          = time(NULL);

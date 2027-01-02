@@ -83,7 +83,7 @@ void screen_look(void) {
 #else
         const int px = 20, py = 62, pw = 680, ph = 172, lx = 20, lw = 680, top = 244, row = 28, vx = 236, fs = 18;
 #endif
-        ui_frame(":~/look", _("Look"), NULL, &hints);
+        ui_frame(":~/settings", _("Settings"), NULL, &hints);
         fill(px, py, pw, ph, T.bar);
         rect(px, py, pw, ph, T.rule);
         md_layout(&m, example, sizeof(example) - 1, pw - 40, settings.size, settings.spacing);
@@ -118,13 +118,13 @@ void screen_look(void) {
         else if (k.code == K_DOWN || k.code == K_TAB) sel = around(sel, 1, ROWS);
         else if (k.code == K_LEFT) by = -1;
         else if (k.code == K_RIGHT || k.code == K_ENTER) by = 1;
-        else if (k.code == K_TRIANGLE && ui_confirm("look", _("Back to how it was at first? Your notes and the sync stay as they are."), _("reset"))) {
+        else if (k.code == K_TRIANGLE && ui_confirm("settings", _("Back to how it was at first? Your notes and the sync stay as they are."), _("reset"))) {
             settings_reset_look();
             settings_apply();
         }
         if (by && sel >= R_BRIGHT && plat_brightness_get(sel == R_KEYS) == -2) {
             ui_toast(_("Starting the radio..."));
-            ui_frame(":~/look", _("Look"), NULL, &hints);
+            ui_frame(":~/settings", _("Settings"), NULL, &hints);
             ui_show();
             plat_brightness_prepare();
         } else if (by) {

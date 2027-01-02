@@ -36,7 +36,7 @@ static const struct {
     {"Triangle makes the first one.", "Driehoek maakt de eerste."},
     {"Exit", "Stop"},
     {"Files", "Lijst"},
-    {"Look", "Uiterlijk"},
+    {"Settings", "Instellingen"},
     {"Syncing...", "Bezig met sync..."},
     {"Sync failed", "Sync mislukt"},
     {"1 note", "1 notitie"},

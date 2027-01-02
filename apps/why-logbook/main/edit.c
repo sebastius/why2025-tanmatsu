@@ -269,8 +269,8 @@ static void draw_info(const box_t* b) {
 }
 
 static void draw(void) {
-    static const hints_t hints      = {{"Back", "Insert", "Find", "View", "Sync", "Look"}};
-    static const hints_t read_hints = {{"Back", NULL, "Find", "View", "Sync", "Look"}};
+    static const hints_t hints      = {{"Back", "Insert", "Find", "View", "Sync", "Settings"}};
+    static const hints_t read_hints = {{"Back", NULL, "Find", "View", "Sync", "Settings"}};
     static const hints_t find_hints = {{"Close"}};
     box_t                page, src, info;
     char                 path[PATH_MAX_ + 8], name[PATH_MAX_];
