@@ -6,6 +6,7 @@
 // every joined device's on/off endpoint 10 every 3 s.
 // Lamp (build with WHY_ZB_ROUTER): a router with a ZHA on/off light on endpoint 10 that joins an open
 // network; the screen is yellow when the light is on and dark when it is off.
+#include <stdio.h>
 #include <string.h>
 #include "bsp/device.h"
 #include "bsp/display.h"
@@ -23,7 +24,11 @@
 static const char* TAG = "zigbeetest";
 
 #define GATEWAY_EP   10
-#define CHANNEL_MASK (1U << 15)  // primary channel 15; all channels as secondary
+#ifdef WHY_ZB_ROUTER
+#define CHANNEL_MASK 0x07FFF800U  // the lamp joins on any channel (11-26)
+#else
+#define CHANNEL_MASK (1U << 15)  // the coordinator forms on channel 15; all channels as secondary
+#endif
 #define OPEN_SECONDS 180
 
 // Build with -DWHY_ZB_ROUTER (see build.sh) for a router that joins an open network instead of forming one
@@ -55,6 +60,39 @@ static void lamp_show(bool on) {
         for (size_t i = 0; i < n; i++) ((uint16_t*)fb)[i] = c;
     }
     bsp_display_blit(0, 0, fb_w, fb_h, fb);
+}
+
+static void scan_cb(ezb_nwk_active_scan_result_t* r, void* ctx) {
+    if (!r) {
+        ESP_LOGI(TAG, "scan done");
+        return;
+    }
+    ESP_LOGI(TAG, "beacon: channel %d, PAN 0x%04hx, rssi %d, lqa %d, permit join %d, router room %d, profile %d",
+             r->channel_number, r->panid, r->rssi, r->lqa, r->permit_join, r->router_capacity, r->stack_profile);
+}
+
+static void scan_now(void) {
+    ezb_nwk_scan_req_t req = {
+        .scan_type = EZB_NWK_SCAN_TYPE_ACTIVE, .scan_duration = 5, .scan_channels = 0x07FFF800U, .active_scan_cb = scan_cb};
+    esp_zigbee_lock_acquire(portMAX_DELAY);
+    ezb_err_t err = ezb_nwk_scan(&req);
+    esp_zigbee_lock_release();
+    ESP_LOGI(TAG, "scan started: %d", (int)err);
+}
+
+// "s" on the serial console: scan all channels for Zigbee networks and log what answers
+// "r" on the serial console: forget the network and look for a new one (to pair with another hub)
+static void console_task(void* arg) {
+    for (;;) {
+        int c = getchar();
+        if (c == 'r') {
+            ESP_LOGI(TAG, "factory reset: forgetting the network");
+            esp_zigbee_factory_reset();
+        } else if (c == 's') {
+            scan_now();
+        }
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
 }
 
 static void lamp_init(void) {
@@ -234,6 +272,11 @@ static void zigbee_task(void* arg) {
     ESP_ERROR_CHECK(ezb_bdb_set_primary_channel_set(CHANNEL_MASK));
     ESP_ERROR_CHECK(ezb_bdb_set_secondary_channel_set(0x07FFF800U));
     ESP_ERROR_CHECK(ezb_app_signal_add_handler(signal_handler));
+#ifdef WHY_ZB_ROUTER
+    // The C6 RCP reports low LQI values (44 at -58 dBm): the default minimum LQI for joining skips every router
+    ESP_LOGI(TAG, "minimum join LQI was %d, now 0", ezb_nwk_get_min_join_lqi());
+    ezb_nwk_set_min_join_lqi(0);
+#endif
 
     ezb_af_device_desc_t dev_desc = ezb_af_create_device_desc();
 #ifdef WHY_ZB_ROUTER
@@ -267,6 +310,7 @@ void app_main(void) {
     bsp_device_initialize(&bsp);
 #ifdef WHY_ZB_ROUTER
     lamp_init();
+    xTaskCreate(console_task, "console", 3072, NULL, 2, NULL);
 #endif
     bsp_power_set_radio_state(BSP_POWER_RADIO_STATE_APPLICATION);
     ESP_ERROR_CHECK(nvs_flash_init());
