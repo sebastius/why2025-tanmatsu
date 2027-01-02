@@ -78,6 +78,7 @@ APPS = {
     "com.annejan.duke2": ("apps/tanmatsu-duke2", "build/why2025/application.bin", []),
     "com.annejan.blakestone": ("apps/tanmatsu-blakestone", "build/why2025/application.bin", []),
     "com.annejan.lynx": ("apps/tanmatsu-lynx", "build/why2025/application.bin", []),
+    "com.annejan.pop": ("apps/tanmatsu-pop", "build/why2025/application.bin", []),
 }
 
 

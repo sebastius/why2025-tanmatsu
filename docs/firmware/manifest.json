@@ -1471,6 +1471,27 @@
         "exe": "lynx.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.pop",
+      "title": "Prince of Persia",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "Prince of Persia (1989) on the SDLPoP engine. Bring your own data - copy all .DAT files of the DOS version to /pop/data on the SD card. Tested with version 1.4. With music and sound effects - quicksave - replays.",
+      "file": "sd/com.annejan.pop/pop.bin",
+      "size": 1119312,
+      "md5": "933ede0f629a62fd87e144a1b7c08efe",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "pop.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
