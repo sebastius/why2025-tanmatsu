@@ -1135,6 +1135,27 @@
         "exe": "application.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.atari5200",
+      "title": "Atari 5200",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Atari 5200 console. Plays a52 - car - bin cartridges from /atari5200 on the SD card - also in a zip. Analogue stick - keypad and trak-ball with the keys - a USB gamepad or a mouse. Needs no system ROM. No games included.",
+      "file": "sd/com.annejan.atari5200/atari5200.bin",
+      "size": 736592,
+      "md5": "ca5800b3b06e47022b8a3cbc7740e461",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "atari5200.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
