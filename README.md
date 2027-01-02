@@ -130,6 +130,8 @@ panel (800x480 on the Tanmatsu), with the hub, keyboard, mouse and USB audio of 
   +3.3 V instead of VDDO_PSRAM (pin 72, the PSRAM LDO), which feeds only a capacitor. This causes the PSRAM
   bit errors at higher clocks. The repair (two vias drilled out, a wire to VDDO_PSRAM) is tested on three cards and
   makes 200 MHz error-free. Repair guide with a printable PDF: [docs/hardware/psram-voeding](https://sebastius.github.io/why2025-tanmatsu/hardware/psram-voeding/).
+- LoRa: the badge has an RA-01SH (SX1262), not the Ra-01H (SX1276) of the schematic, and its DIO1 and BUSY pads are
+  not connected. Two wires to C6 GPIO5 and GPIO11 fix that: [docs/hardware/lora-mod](https://sebastius.github.io/why2025-tanmatsu/hardware/lora-mod/).
 - The bottom (main) USB-C port goes through a USB switch (FSUSB42): P4 GPIO2 = 0 connects the P4's high-speed USB
   (device or host), 1 (the pull-up default) the C6's USB-Serial/JTAG. Set it before starting USB. The BSP does it in
   `bsp_power_set_usb_host_boost_enabled()`, which games call for a USB mouse or keyboard. The port's VBUS is the

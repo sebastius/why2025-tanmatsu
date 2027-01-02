@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WHY2025 badge: LoRa mod (two wires)</title>
+<style>
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; line-height: 1.4; color: #111; max-width: 190mm; margin: 10mm auto; }
+  h1 { font-size: 18pt; margin: 0 0 3mm 0; }
+  table { border-collapse: collapse; margin: 3mm 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #999; padding: 1.2mm 2.5mm; text-align: left; }
+  th { background: #eee; }
+  .warn { border: 2.5px solid #b36b00; background: #fff3d6; padding: 2.5mm 3.5mm; margin: 3mm 0; }
+  figure { margin: 3mm 0; } figure img { max-width: 100%; border: 1px solid #bbb; }
+</style>
+</head>
+<body>
+<h1>WHY2025 badge: LoRa mod</h1>
+<p>The schematic shows an SX1276 (Ra-01H), but the badge has an Ai-Thinker RA-01SH (SX1262). Its DIO1 (interrupt)
+and BUSY pads are not connected, so MeshCore and Meshtastic cannot start the radio. Two wires fix that. Both ends are
+unconnected on the PCB: nothing needs to be cut.</p>
+<table>
+  <tr><th>Signal</th><th>RA-01SH pad</th><th>ESP32-C6 module pin</th></tr>
+  <tr><td>DIO1</td><td>6</td><td>5 (GPIO5)</td></tr>
+  <tr><td>BUSY</td><td>10</td><td>12 (GPIO11)</td></tr>
+</table>
+<figure><img src="wires.png" alt="The two wires on the bottom side of the carrier board"></figure>
+<p>Count the RA-01SH pads from its own datasheet, not the KiCad symbol. After soldering, check both pads for shorts to
+their neighbours.</p>
+<div class="warn">Never transmit without an antenna on the SMA connector: it can destroy the SX1262's output stage.</div>
+</body>
+</html>
