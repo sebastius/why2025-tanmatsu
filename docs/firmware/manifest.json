@@ -63,8 +63,8 @@
       {
         "file": "c6/network_adapter.bin",
         "address": 65536,
-        "size": 1591136,
-        "md5": "bb05b6764b6e2c18ba54f4084af75218"
+        "size": 1592368,
+        "md5": "e255734066754a08364b4c16eb759efd"
       }
     ],
     "bridge": [
@@ -389,6 +389,27 @@
           "icon64.png"
         ],
         "exe": "logbook-why2025.bin",
+        "extras": []
+      }
+    },
+    {
+      "slug": "com.github.sebastius.pcap",
+      "title": "Wi-Fi pcap",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Records Wi-Fi frames to the SD card as pcap files for Wireshark (/sd/pcap). Whole frames, 2.4 GHz, channels 1-13 hopping or one fixed channel. Needs the WHY2025 C6 firmware from the web flasher (2027-01-02 or newer).",
+      "file": "sd/com.github.sebastius.pcap/pcap-why2025.bin",
+      "size": 908048,
+      "md5": "3194a473f78c898954c0a01c30c4f2d3",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "pcap-why2025.bin",
         "extras": []
       }
     },

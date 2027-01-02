@@ -53,6 +53,12 @@ __pycache__/
 /apps/why-zigbeetest/build/
 /apps/why-zigbeetest/managed_components/
 /apps/why-zigbeetest/dependencies.lock
+!/apps/why-pcap/
+/apps/why-pcap/sdkconfig
+/apps/why-pcap/sdkconfig_*
+/apps/why-pcap/build/
+/apps/why-pcap/managed_components/
+/apps/why-pcap/dependencies.lock
 /c6-hosted/fork/slave/build-*/
 /apps/why-fetch/sdkconfig_*
 !/apps/why-teletekst/
