@@ -1093,6 +1093,27 @@
         "exe": "tanmatsu-tadoom.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.github.siviqt.chronos",
+      "title": "CHRONOS",
+      "version": "1.2.1",
+      "revision": 7,
+      "description": "Time keeping app with complications",
+      "file": "sd/com.github.siviqt.chronos/chronos.bin",
+      "size": 1739136,
+      "md5": "393bac0e370fbface781330acda3ad69",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "chronos.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
