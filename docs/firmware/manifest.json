@@ -1849,6 +1849,27 @@
         "exe": "ink.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.freesynd",
+      "title": "Syndicate",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Syndicate (1993) on the FreeSynd engine. Bring your own data - the files of the DATA folder of Syndicate or Syndicate Plus (the GOG release works) in /freesynd/data on the SD card.",
+      "file": "sd/com.annejan.freesynd/freesynd.bin",
+      "size": 1676864,
+      "md5": "71911ca3ed480331f513181f4ecc9602",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "freesynd.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
