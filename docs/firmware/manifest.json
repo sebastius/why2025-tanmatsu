@@ -1681,6 +1681,27 @@
         "exe": "openttd.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.masagin",
+      "title": "Masagin",
+      "version": "0.1.3",
+      "revision": 4,
+      "description": "The demo by Neuro and Farbrausch from 2008. An invitation to NVScene in sixteen short scenes. By paniq chaos kb faith pittip cp and tournesol. The whole show with its own music. Install to the SD card. Esc leaves and the volume keys work.",
+      "file": "sd/com.annejan.masagin/masagin.bin",
+      "size": 744528,
+      "md5": "ba90b7e9204b19b2d1bd83c035b0a729",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "masagin.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
