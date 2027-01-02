@@ -94,6 +94,7 @@ APPS = {
     "com.annejan.opendune": ("apps/tanmatsu-OpenDUNE", "build/why2025/application.bin", []),
     "com.annejan.rct": ("apps/tanmatsu-rct", "build/why2025/application.bin", []),
     "com.annejan.jediknight": ("apps/tanmatsu-jediknight", "build/why2025/application.bin", []),
+    "com.annejan.pinball": ("apps/tanmatsu-pinball", "build/why2025/application.bin", []),
 }
 
 

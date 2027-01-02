@@ -1807,6 +1807,27 @@
         "exe": "jediknight.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.pinball",
+      "title": "Pinball Fantasies - Dreams - Illusions - Epic",
+      "version": "0.3.1",
+      "revision": 4,
+      "description": "29 tables of Pinball Fantasies and Dreams and Illusions and Epic Pinball. Scrolling view or the whole table with the badge upright. Keyboard or USB gamepad. Bring your own data - put the files of the GOG releases in /pinball on the SD card. See the README.",
+      "file": "sd/com.annejan.pinball/pinball.bin",
+      "size": 1022048,
+      "md5": "e03b68961b8b80172a76a6bb5336dc17",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "pinball.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
