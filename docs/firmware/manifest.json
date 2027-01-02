@@ -1765,6 +1765,27 @@
         "exe": "opendune.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.rct",
+      "title": "RollerCoaster Tycoon 2",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "RollerCoaster Tycoon 2 (2002) on OpenRCT2 0.3.5.1 with sound. USB mouse and the keyboard. Installs to the SD card. Bring your own data - the files of RollerCoaster Tycoon Classic or RollerCoaster Tycoon 2 in /rct on the SD card - see the README.",
+      "file": "sd/com.annejan.rct/rct.bin",
+      "size": 967696,
+      "md5": "157dfd89c6c4918621bdc27e8c3d9afc",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "rct.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
