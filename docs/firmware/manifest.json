@@ -1240,6 +1240,27 @@
         "exe": "hocus.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.atari8",
+      "title": "Atari 8-bit",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Atari 400 and 800 and 800XL and 130XE. Starts with the free AltirraOS and Altirra BASIC or with your own ROMs. Plays atr disks - xex programs - car cartridges - cas tapes from /atari8 on the SD card - also in a zip. No games included. Keys - USB gamepad.",
+      "file": "sd/com.annejan.atari8/atari8.bin",
+      "size": 951424,
+      "md5": "2b674af2231d7154f62328f9d328a928",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "atari8.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

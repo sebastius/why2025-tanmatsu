@@ -67,6 +67,7 @@ APPS = {
     "com.annejan.wipeout": ("apps/tanmatsu-wipeout-rewrite", "build/why2025/application.bin", []),
     "com.annejan.prehistorik2": ("apps/tanmatsu-prehistorik2", "build/why2025/application.bin", []),
     "com.annejan.hocus": ("apps/tanmatsu-hocus", "build/why2025/application.bin", []),
+    "com.annejan.atari8": ("apps/tanmatsu-atari8", "build/why2025/application.bin", []),
 }
 
 
