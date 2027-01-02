@@ -65,6 +65,12 @@ __pycache__/
 /apps/why-sdr/build/
 /apps/why-sdr/managed_components/
 /apps/why-sdr/dependencies.lock
+!/apps/why-matter/
+/apps/why-matter/sdkconfig
+/apps/why-matter/sdkconfig_*
+/apps/why-matter/build/
+/apps/why-matter/managed_components/
+/apps/why-matter/dependencies.lock
 /c6-hosted/fork/slave/build-*/
 /apps/why-fetch/sdkconfig_*
 !/apps/why-teletekst/

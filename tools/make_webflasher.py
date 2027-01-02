@@ -60,6 +60,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.github.sebastius.pcap", "Wi-Fi pcap", "apps/why-pcap/build/why2025/application.bin",
      "apps/why-pcap/metadata"),
     ("com.github.sebastius.sdr", "SDR", "apps/why-sdr/build/why2025/application.bin", "apps/why-sdr/metadata"),
+    ("com.github.sebastius.matter", "Matter light", "apps/why-matter/build/why2025/application.bin", "apps/why-matter/metadata"),
     ("com.github.sebastius.tiberiandawn", "Tiberian Dawn", "apps/tanmatsu-tiberiandawn/build/why2025-release/application.bin",
      "apps/tanmatsu-tiberiandawn/metadata"),
     ("com.github.sebastius.settlers2", "The Settlers II", "apps/tanmatsu-settlers2/build/why2025-release/application.bin",
@@ -187,7 +188,7 @@ CATEGORIES = {
     "com.annejan.snes": "Emulators", "com.annejan.amiga": "Emulators", "com.annejan.scummvm": "Emulators",
     "com.annejan.frotz": "Emulators", "com.github.sebastius.pc": "Emulators",
     "com.github.sebastius.tiberiandawn": "Games", "com.github.sebastius.settlers2": "Games", "com.github.sebastius.omf": "Games",
-    "com.github.sebastius.xwing": "Games", "com.github.sebastius.sdr": "Tools",
+    "com.github.sebastius.xwing": "Games", "com.github.sebastius.sdr": "Tools", "com.github.sebastius.matter": "Tools",
 }
 CATEGORIES.update({e["slug"]: e["category"] for e in EXTERNAL if e.get("category")})
 CATEGORY_ORDER = ["Games", "Emulators", "Programming", "Media", "Internet", "Events", "Tools"]

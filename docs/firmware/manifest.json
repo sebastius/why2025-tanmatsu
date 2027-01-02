@@ -441,6 +441,27 @@
       }
     },
     {
+      "slug": "com.github.sebastius.matter",
+      "title": "Matter light",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "The badge screen as a Matter light over Wi-Fi: on/off, dimming and colour. Uses the Wi-Fi network from the launcher; pair code 3497-011-2332. Uses Matter test certificates: tested with chip-tool; Home Assistant and Apple Home should warn about an uncertified device, Google Home needs a developer project. Enter switches it on and off.",
+      "file": "sd/com.github.sebastius.matter/matter-why2025.bin",
+      "size": 1687504,
+      "md5": "1e436298712d12333825f1a2d909cfcd",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "matter-why2025.bin",
+        "extras": []
+      }
+    },
+    {
       "slug": "com.github.sebastius.tiberiandawn",
       "title": "Tiberian Dawn",
       "version": "0.1.0",

@@ -1,0 +1,16 @@
+diff --git a/config/esp32/components/chip/idf_component.yml b/config/esp32/components/chip/idf_component.yml
+index e9dd0186..8a7bd273 100644
+--- a/config/esp32/components/chip/idf_component.yml
++++ b/config/esp32/components/chip/idf_component.yml
+@@ -25,9 +25,9 @@ dependencies:
+     espressif/esp_wifi_remote:
+         version: "^0.7.0"
+         rules:
+-            - if: "target in [esp32p4]"
++            - if: "target in [esp32p4_why_disabled]"
+ 
+     espressif/esp_hosted:
+         version: "~2.7.0"
+         rules:
+-            - if: "target in [esp32p4]"
++            - if: "target in [esp32p4_why_disabled]"
