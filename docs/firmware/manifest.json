@@ -1027,6 +1027,28 @@
         "exe": "nofrendo.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "at.cavac.ayb",
+      "title": "All Your Base",
+      "version": "1.1.0",
+      "revision": 2,
+      "description": "Are Belong To Us",
+      "file": "sd/at.cavac.ayb/application.bin",
+      "size": 787840,
+      "md5": "d0d5385d72553bfe492cb77b8263d34e",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png",
+          "ayb.bin"
+        ],
+        "exe": "application.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

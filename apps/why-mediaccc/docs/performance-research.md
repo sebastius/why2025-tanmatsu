@@ -71,3 +71,12 @@ Verdere winst vraagt een andere bron (lagere resolutie), die media.ccc.de voor H
 
 ## Open ideeen
 - PSRAM 200 MHz (lange termijn; bitfouten bij kolom 0x6C0).
+
+## PSRAM 120 vs 200 MHz (2 jan 2027, 00:45-01:30)
+Afspeeltest (MEDIACCC_AUTOTEST=1, /sd/mediaccc/test.mp4, 3 MB), zelfde build met de 120/200-keuze bij opstarten.
+| Badge | Uitkomst |
+|---|---|
+| Eigen badge zonder mod, 120 MHz | stabiel, ~7,5-8,5 fps (gelijk aan dec 2026) |
+| 99:f8 met PSRAM-voedingsmod, 200 MHz | crasht: 1e run na 12 s (load fault in ff_h264_decode_mb_cabac, pointer 0x6631c968), 2e run 6 resets in 90 s (ook PC 0x8f7a8dc6). Kapotte pointers: lijkt geheugencorruptie |
+Streamen over wifi (MEDIACCC_AUTOTEST=stream) bleef op beide badges ~30 s bufferen, dus niet meetbaar (todo).
+Let op: 99:f8 is ook de kaart die Quake op 120 MHz laat crashen; psram-test en Quake op 200 gaan er wel goed. Nog testen op de andere gemodde kaarten (7b:23, 7d:55) voor een conclusie over 200 MHz.
