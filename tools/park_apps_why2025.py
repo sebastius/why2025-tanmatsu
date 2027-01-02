@@ -87,6 +87,7 @@ APPS = {
     "com.annejan.blood": ("apps/tanmatsu-blood", "build/why2025/application.bin", []),
     "com.annejan.quake3": ("apps/tanmatsu-quake3", "build/why2025/application.bin", []),
     "com.annejan.quake2": ("apps/tanmatsu-quake2", "build/why2025/application.bin", []),
+    "com.annejan.openttd": ("apps/tanmatsu-openttd", "build/why2025/application.bin", []),
 }
 
 

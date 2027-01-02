@@ -1660,6 +1660,27 @@
         "exe": "quake2.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.openttd",
+      "title": "OpenTTD",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "OpenTTD 1.0.5 - the free transport game after Transport Tycoon Deluxe - with the free sets OpenGFX and OpenSFX and OpenMSX for graphics and sound and music. Install and play - nothing to copy. Keyboard or USB mouse. Saved games stay in /sd/openttd.",
+      "file": "sd/com.annejan.openttd/openttd.bin",
+      "size": 698112,
+      "md5": "d415f255272d606061d9cd450788c630",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "openttd.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
