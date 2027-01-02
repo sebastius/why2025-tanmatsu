@@ -1,0 +1,62 @@
+diff --git a/main/CMakeLists.txt b/main/CMakeLists.txt
+index bb82010..033c7b3 100644
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -18,7 +18,7 @@ if(IDF_TARGET STREQUAL "esp32s31")
+ endif()
+ set(receiver "${target_dir}/receiver.c")
+ set(sources "common/burst_serial.c" "common/burst_gpio.c" "common/burst_version.c" "common/spectrum_stats.c" "common/rx_recalibration.c" "common/rx_calibration_state.c")
+-set(dependencies esp_driver_gpio esp_hw_support esp_phy esp_wifi nvs_flash esp_timer esp_driver_uart esp-dsp)
++set(dependencies esp_driver_gpio esp_hw_support esp_phy esp_wifi nvs_flash esp_timer esp_driver_uart esp-dsp app_update esp_partition)
+ option(RING_PROBE "Build bounded experimental ring diagnostics (never package)" OFF)
+ if(IDF_TARGET STREQUAL "esp32c61" OR IDF_TARGET STREQUAL "esp32c6")
+     list(APPEND sources "common/ring_capture.c")
+diff --git a/main/families/c5_c6_c61/receiver.c b/main/families/c5_c6_c61/receiver.c
+index fbe0814..f6a48d0 100644
+--- a/main/families/c5_c6_c61/receiver.c
++++ b/main/families/c5_c6_c61/receiver.c
+@@ -296,9 +296,23 @@ static bool ring_test(const char *line) {
+ }
+ #endif
+ 
++#if CONFIG_IDF_TARGET_ESP32C6
++#include "esp_ota_ops.h"
++#include "esp_partition.h"
++#endif
++
+ static void handle_command(char *line);
+ 
+ void app_main(void) {
++#if CONFIG_IDF_TARGET_ESP32C6
++    // WHY2025 badge: started from ota_1 next to ESP-Hosted in ota_0. The next reset goes back to ESP-Hosted.
++    const esp_partition_t* running = esp_ota_get_running_partition();
++    if (running && running->subtype == ESP_PARTITION_SUBTYPE_APP_OTA_1) {
++        const esp_partition_t* hosted =
++            esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, NULL);
++        if (hosted) esp_ota_set_boot_partition(hosted);
++    }
++#endif
+ 
+     esp_log_level_set("*", ESP_LOG_NONE);
+     esp_err_t e = nvs_flash_init();
+diff --git a/sdkconfig.defaults.esp32c6 b/sdkconfig.defaults.esp32c6
+index 9ceba0d..79edfa4 100644
+--- a/sdkconfig.defaults.esp32c6
++++ b/sdkconfig.defaults.esp32c6
+@@ -1,5 +1,4 @@
+ CONFIG_IDF_TARGET="esp32c6"
+-CONFIG_ESPTOOLPY_FLASHSIZE_2MB=y
+ CONFIG_ESP_PHY_ENABLE_CERT_TEST=y
+ CONFIG_ESP_PHY_DEBUG=y
+ # CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG is not set
+@@ -19,7 +18,9 @@ CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y
+ # CONFIG_ESP_WIFI_AMPDU_RX_ENABLED is not set
+ 
+ CONFIG_ESP_SDR_UART_ENABLED=y
+-CONFIG_ESP_SDR_UART_BAUD=2000000
++CONFIG_ESP_SDR_UART_BAUD=1000000
++# WHY2025 badge: 4 MB flash, esp-sdr in ota_1 next to ESP-Hosted
++CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+ CONFIG_ESP_SDR_UART_TX_PIN=16
+ CONFIG_ESP_SDR_UART_RX_PIN=17
+ 

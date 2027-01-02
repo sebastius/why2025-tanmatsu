@@ -59,6 +59,7 @@ APPS = [  # (slug, title, binary, metadata folder)
      "apps/why-logbook/metadata"),
     ("com.github.sebastius.pcap", "Wi-Fi pcap", "apps/why-pcap/build/why2025/application.bin",
      "apps/why-pcap/metadata"),
+    ("com.github.sebastius.sdr", "SDR", "apps/why-sdr/build/why2025/application.bin", "apps/why-sdr/metadata"),
     ("com.github.sebastius.tiberiandawn", "Tiberian Dawn", "apps/tanmatsu-tiberiandawn/build/why2025-release/application.bin",
      "apps/tanmatsu-tiberiandawn/metadata"),
     ("com.github.sebastius.settlers2", "The Settlers II", "apps/tanmatsu-settlers2/build/why2025-release/application.bin",
@@ -159,6 +160,8 @@ PARTS = [
     ("c6", "partition-table.bin", "c6-hosted/fork/slave/build-idf61-thread/partition_table/partition-table.bin", 0x8000),
     ("c6", "ota_data_initial.bin", "c6-hosted/fork/slave/build-idf61-thread/ota_data_initial.bin", 0xD000),
     ("c6", "network_adapter.bin", "c6-hosted/fork/slave/build-idf61-thread/network_adapter.bin", 0x10000),
+    # ESPARGOS esp-sdr (GPLv3) in the C6's ota_1, started once by the SDR app: tools/c6-sdr
+    ("c6", "esp_sdr.bin", "tools/c6-sdr/build/esp-sdr/build-c6/esp_sdr.bin", 0x1F0000),
     ("bridge", "bootloader.bin", "tools/c6-uart-bridge/build/bootloader/bootloader.bin", 0x2000),
     ("bridge", "partition-table.bin", "tools/c6-uart-bridge/build/partition_table/partition-table.bin", 0x8000),
     ("bridge", "c6_uart_bridge.bin", "tools/c6-uart-bridge/build/c6_uart_bridge.bin", 0x10000),
@@ -184,7 +187,7 @@ CATEGORIES = {
     "com.annejan.snes": "Emulators", "com.annejan.amiga": "Emulators", "com.annejan.scummvm": "Emulators",
     "com.annejan.frotz": "Emulators", "com.github.sebastius.pc": "Emulators",
     "com.github.sebastius.tiberiandawn": "Games", "com.github.sebastius.settlers2": "Games", "com.github.sebastius.omf": "Games",
-    "com.github.sebastius.xwing": "Games",
+    "com.github.sebastius.xwing": "Games", "com.github.sebastius.sdr": "Tools",
 }
 CATEGORIES.update({e["slug"]: e["category"] for e in EXTERNAL if e.get("category")})
 CATEGORY_ORDER = ["Games", "Emulators", "Programming", "Media", "Internet", "Events", "Tools"]

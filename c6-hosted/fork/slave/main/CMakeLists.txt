@@ -23,6 +23,7 @@ set(COMPONENT_SRCS
 	"why2025_espnow.c"
 	"why2025_sniffer.c"
 	"why2025_thread.c"
+	"why2025_sdr.c"
 )
 
 if(CONFIG_SOC_BT_SUPPORTED)

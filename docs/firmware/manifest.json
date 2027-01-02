@@ -63,8 +63,14 @@
       {
         "file": "c6/network_adapter.bin",
         "address": 65536,
-        "size": 1592368,
-        "md5": "e255734066754a08364b4c16eb759efd"
+        "size": 1592928,
+        "md5": "65e7b1840724bd4a2d5b638b9bb12d54"
+      },
+      {
+        "file": "c6/esp_sdr.bin",
+        "address": 2031616,
+        "size": 826976,
+        "md5": "a6f1f5b234251ed75927ada7a04600f6"
       }
     ],
     "bridge": [
@@ -410,6 +416,27 @@
           "icon64.png"
         ],
         "exe": "pcap-why2025.bin",
+        "extras": []
+      }
+    },
+    {
+      "slug": "com.github.sebastius.sdr",
+      "title": "SDR",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Spectrum and waterfall of the whole 2.4 GHz band (about 1.95-2.5 GHz), receive only, with the C6's own Wi-Fi radio (ESPARGOS esp-sdr). PC mode passes esp-sdr on to the side USB-C port for the ESPARGOS browser viewer. Needs the WHY2025 C6 firmware from the web flasher (2027-01-02 or newer).",
+      "file": "sd/com.github.sebastius.sdr/sdr-why2025.bin",
+      "size": 766768,
+      "md5": "832af7efbae0bc4c3f8fd82807e1e934",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "sdr-why2025.bin",
         "extras": []
       }
     },

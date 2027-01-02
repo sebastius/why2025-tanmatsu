@@ -34,6 +34,7 @@ APPS = {
     "com.github.sebastius.mmbasic": ("apps/why-mmbasic", "build/why2025/application.bin", []),
     "com.github.sebastius.logbook": ("apps/why-logbook", "build/why2025/application.bin", []),
     "com.github.sebastius.pcap": ("apps/why-pcap", "build/why2025/application.bin", []),
+    "com.github.sebastius.sdr": ("apps/why-sdr", "build/why2025/application.bin", []),
     "com.github.sebastius.omf": ("apps/why-omf", "build/why2025/application.bin", []),
     "com.github.sebastius.xwing": ("apps/why-xwing", "build/why2025/application.bin", []),
     "com.github.sebastius.themehospital": ("apps/why-th", "build/why2025/application.bin", []),
