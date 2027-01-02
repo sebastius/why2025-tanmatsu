@@ -1534,6 +1534,27 @@
         "exe": "atarist.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.ultima7",
+      "title": "Ultima VII",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Ultima VII - The Black Gate and Serpent Isle - on the Exult engine. Bring your own game (its STATIC folder - GOG works) and three files of Exult 1.12.1 on the SD card in /ultima7. The project page says how.",
+      "file": "sd/com.annejan.ultima7/ultima7.bin",
+      "size": 2377872,
+      "md5": "80877709a11e6b0f33bb7dc0107ff210",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "ultima7.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
