@@ -1450,6 +1450,27 @@
         "exe": "blakestone.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.lynx",
+      "title": "Atari Lynx",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Atari Lynx handheld. Plays lnx cartridges and free o programs from /lynx on the SD card - also in a zip. Turned games - saved states - scores. Keys or a USB gamepad. Needs no system ROM. No games included.",
+      "file": "sd/com.annejan.lynx/lynx.bin",
+      "size": 753728,
+      "md5": "fcec4f43a2fd8df69ed1fdde118a3b9e",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "lynx.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
