@@ -1219,6 +1219,27 @@
         "exe": "prehistorik2.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.hocus",
+      "title": "Hocus Pocus",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "The Apogee platform game of 1994 on the Lattice engine with AdLib music. Keyboard or USB gamepad. Bring your own data - buy the game on Steam and put HOCUS.EXE and HOCUS.DAT in /hocus on the SD card.",
+      "file": "sd/com.annejan.hocus/hocus.bin",
+      "size": 793120,
+      "md5": "6d05e9559664b0d0bb4ed248f6d26eba",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "hocus.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
