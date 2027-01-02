@@ -64,6 +64,7 @@ APPS = {
     "com.github.psychic-nl.tanmatsu-serial-terminal": ("apps/tanmatsu-serial-terminal/source", "build/why2025/application.bin", []),
     "com.annejan.atari5200": ("apps/tanmatsu-atari5200", "build/why2025/application.bin", []),
     "com.annejan.atari7800": ("apps/tanmatsu-atari7800", "build/why2025/application.bin", []),
+    "com.annejan.wipeout": ("apps/tanmatsu-wipeout-rewrite", "build/why2025/application.bin", []),
 }
 
 

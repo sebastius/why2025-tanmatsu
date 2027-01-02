@@ -1177,6 +1177,27 @@
         "exe": "atari7800.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.wipeout",
+      "title": "wipEout",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "wipEout from 1995 on the wipEout Rewrite by phoboslab - about 35 fps. Bring your own data - the wipeout folder on the SD card made from your own PlayStation disc. The README says how. Keyboard or USB gamepad. Free of charge and not for commercial use.",
+      "file": "sd/com.annejan.wipeout/wipeout.bin",
+      "size": 841616,
+      "md5": "cf32581a69f713c6131f25f7bf057493",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "wipeout.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
