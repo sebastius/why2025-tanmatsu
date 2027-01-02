@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logbook</title>
+<style>
+:root { --bg: #040a06; --fg: #39ff7a; --dim: #26a04f; --bar: #081b0e; --on: #0c2a16; --rule: #14502a; --two: #ffb000; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; background: var(--bar); border-bottom: 2px solid var(--fg); }
+h1 { font-size: 18px; margin: 0 auto 0 0; }
+button, input, textarea { font: inherit; color: inherit; background: var(--bar); border: 1px solid var(--rule); border-radius: 0; padding: 6px 12px; }
+button { cursor: pointer; }
+button:hover, button:focus-visible, input:focus, textarea:focus { outline: none; border-color: var(--fg); }
+button:disabled { color: var(--dim); cursor: default; border-color: var(--rule); }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px 1fr; }
+nav { overflow: auto; border-right: 1px solid var(--rule); padding: 8px; }
+nav input { width: 100%; margin-bottom: 8px; }
+nav button { display: block; width: 100%; text-align: left; border-color: transparent; background: none; overflow-wrap: anywhere; }
+nav button small { display: block; color: var(--dim); }
+nav button[aria-current=true] { background: var(--on); border-color: var(--fg); }
+#edit { display: flex; flex-direction: column; min-width: 0; }
+#edit > div { display: flex; gap: 8px; align-items: center; padding: 8px 16px; }
+#name { margin-right: auto; color: var(--two); overflow-wrap: anywhere; }
+textarea { flex: 1; width: 100%; resize: none; border-width: 1px 0 0; padding: 16px; font: 16px/1.6 ui-monospace, monospace; background: none; }
+#login { margin: 15vh auto; width: min(320px, 90vw); display: grid; gap: 12px; }
+#login input { font-size: 28px; letter-spacing: .3em; text-align: center; }
+#say { min-height: 1.5em; padding: 0 16px; color: var(--two); }
+[hidden] { display: none !important; }
+@media (max-width: 700px) { main { grid-template-columns: 1fr; grid-template-rows: 35% 1fr; } nav { border-right: 0; border-bottom: 1px solid var(--rule); } }
+</style>
+</head>
+<body>
+<form id="login">
+  <label for="code">The code on the badge</label>
+  <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" autofocus>
+  <button>Open the logbook</button>
+</form>
+<header hidden>
+  <h1>Logbook</h1>
+  <button id="new">New note</button>
+  <button id="up">Upload</button>
+  <button id="zip">Download all</button>
+  <button id="shot">Screenshot</button>
+  <input id="files" type="file" accept=".md,.txt" multiple hidden>
+</header>
+<div id="say" role="status"></div>
+<main hidden>
+  <nav aria-label="Notes"><input id="filter" placeholder="Filter" aria-label="Filter"><div id="list"></div></nav>
+  <section id="edit">
+    <div><span id="name">No note open</span><button id="save" disabled>Save</button><button id="get" disabled>Download</button><button id="del" disabled>Delete</button></div>
+    <textarea id="text" aria-label="Text of the note" spellcheck="true" disabled></textarea>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let token = '', notes = [], path = null, etag = null, dirty = false;
+const NL = {
+  'The code on the badge': 'De code op de badge', 'Open the logbook': 'Open het logboek', 'New note': 'Nieuwe notitie', 'Upload': 'Uploaden',
+  'Download all': 'Alles downloaden', 'Filter': 'Filter', 'No note open': 'Geen notitie open', 'Save': 'Bewaar', 'Download': 'Downloaden', 'Delete': 'Verwijder',
+  'The badge does not answer. Is its Sync screen still open?': 'De badge antwoordt niet. Staat het Sync-scherm nog open?',
+  'Leave without saving?': 'Weggaan zonder te bewaren?', 'Saved on the badge': 'Bewaard op de badge',
+  'This note changed on the badge in the meantime. Copy your text, then open the note again.': 'Deze notitie is intussen op de badge gewijzigd. Kopieer je tekst en open de notitie opnieuw.',
+  ' goes to the folder trash on the card. Delete it?': ' gaat naar de map trash op de kaart. Verwijderen?', 'What is it about?': 'Waar gaat het over?',
+  'There is a note with that name already.': 'Er is al een notitie met die naam.', ' (is there already)': ' (bestaat al)', ' uploaded': ' geüpload', '. Not: ': '. Niet: ',
+  'wrong code': 'verkeerde code', 'too many wrong codes: wait half a minute': 'te vaak een verkeerde code: wacht een halve minuut',
+};
+const t = s => document.documentElement.lang === 'nl' && NL[s] || s;
+for (const e of document.querySelectorAll('label, button, #name')) e.textContent = t(e.textContent);
+const say = s => { $('say').textContent = s; };
+async function api(method, url, body, match) {
+  const h = { 'X-Token': token };
+  if (match) h['If-Match'] = match;
+  let r;
+  try { r = await fetch(url, { method, headers: h, body }); }
+  catch { throw new Error(t('The badge does not answer. Is its Sync screen still open?')); }
+  if (r.status === 401) { location.hash = ''; location.reload(); }
+  if (!r.ok) { const e = new Error(t(await r.text())); e.status = r.status; throw e; }
+  return r;
+}
+const url = p => '/api/note?path=' + encodeURIComponent(p);
+const run = f => async (...a) => { try { await f(...a); } catch (e) { say(e.message); } };
+function blob(b, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+function draw() {
+  const f = $('filter').value.toLowerCase();
+  $('list').replaceChildren(...notes.filter(n => (n.title + n.path).toLowerCase().includes(f)).map(n => {
+    const b = document.createElement('button'), s = document.createElement('small');
+    b.textContent = n.title; s.textContent = n.path; b.append(s);
+    b.setAttribute('aria-current', n.path === path);
+    b.onclick = run(() => open(n.path));
+    return b;
+  }));
+}
+async function list() { notes = await (await api('GET', '/api/list')).json(); draw(); }
+function mark(d) { dirty = d; $('save').disabled = !d; }
+const leave = () => !dirty || confirm(t('Leave without saving?'));
+function show(p, text, tag) {
+  path = p; etag = tag;
+  $('text').value = text; $('text').disabled = p === null;
+  $('name').textContent = p ?? t('No note open');
+  $('get').disabled = $('del').disabled = p === null;
+  mark(false); draw();
+}
+async function open(p) {
+  if (!leave()) return;
+  const r = await api('GET', url(p));
+  show(p, await r.text(), r.headers.get('ETag')); say('');
+}
+async function save() {
+  if (path === null || !dirty) return;
+  const text = $('text').value;
+  try {
+    const r = await api('PUT', url(path), text, etag);
+    etag = r.headers.get('ETag'); mark($('text').value !== text); say(t('Saved on the badge')); await list();
+  } catch (e) {
+    if (e.status !== 412) throw e;
+    say(t('This note changed on the badge in the meantime. Copy your text, then open the note again.'));
+  }
+}
+const clean = s => s.replace(/[\x00-\x1f\/\\:*?"<>|#]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '').slice(0, 60);
+$('login').onsubmit = run(async ev => {
+  ev.preventDefault();
+  const r = await api('POST', '/api/login', $('code').value.trim());
+  token = await r.text();
+  $('login').hidden = true; document.querySelector('header').hidden = document.querySelector('main').hidden = false;
+  say(''); await list();
+});
+$('filter').oninput = draw;
+$('text').oninput = () => mark(true);
+$('save').onclick = run(save);
+$('get').onclick = () => blob(new Blob([$('text').value], { type: 'text/markdown' }), path.split('/').pop());
+$('del').onclick = run(async () => {
+  if (!confirm(path + t(' goes to the folder trash on the card. Delete it?'))) return;
+  await api('DELETE', url(path), undefined, etag); show(null, '', null); await list();
+});
+$('new').onclick = run(async () => {
+  if (!leave()) return;
+  const title = clean(prompt(t('What is it about?')) || ''); if (!title) return;
+  const p = 'notes/' + title + '.md', text = '# ' + title + '\n\n';
+  const r = await api('PUT', url(p), text, '*').catch(e => { throw e.status === 412 ? new Error(t('There is a note with that name already.')) : e; });
+  await list(); show(p, text, r.headers.get('ETag')); $('text').focus();
+});
+$('up').onclick = () => $('files').click();
+$('files').onchange = run(async () => {
+  let done = 0; const not = [];
+  for (const f of $('files').files) {
+    const n = clean(f.name.replace(/\.(md|txt)$/i, ''));
+    const p = (/^\d{4}-\d\d-\d\d$/.test(n) ? 'journal/' : 'notes/') + n + '.md';
+    try { await api('PUT', url(p), await f.text(), '*'); done++; } catch (e) { not.push(f.name + (e.status === 412 ? t(' (is there already)') : '')); }
+  }
+  $('files').value = ''; await list();
+  say(done + t(' uploaded') + (not.length ? t('. Not: ') + not.join(', ') : ''));
+});
+$('zip').onclick = run(async () => blob(await (await api('GET', '/api/zip')).blob(), 'logbook.zip'));
+$('shot').onclick = run(async () => blob(await (await api('GET', '/api/screenshot')).blob(), 'logbook.png'));
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); run(save)(); } });
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+const m = /^#(\d{6})$/.exec(location.hash);
+if (m) { $('code').value = m[1]; history.replaceState(null, '', '/'); $('login').requestSubmit(); }
+</script>
+</body>
+</html>
