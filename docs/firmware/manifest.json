@@ -1975,6 +1975,27 @@
         "exe": "heartofdarkness.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.github.siviqt.gadget",
+      "title": "Gadget",
+      "version": "0.6.0",
+      "revision": 16,
+      "description": "Six workspaces for Tanmatsu",
+      "file": "sd/com.github.siviqt.gadget/gadget.bin",
+      "size": 1727648,
+      "md5": "58ba3577abeab3923accf5ec73ebc258",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "gadget.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

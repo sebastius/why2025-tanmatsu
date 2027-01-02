@@ -1,0 +1,27 @@
+{
+  "name": "Gadget",
+  "description": "Six workspaces for Tanmatsu",
+  "categories": [
+    "system"
+  ],
+  "version": "0.6.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Gadget contributors",
+  "license_type": "MIT",
+  "license_file": "LICENSE",
+  "application": [
+    {
+      "targets": [
+        "WHY2025"
+      ],
+      "revision": 16,
+      "bsp_version": 2,
+      "type": "appfs",
+      "executable": "gadget.bin"
+    }
+  ]
+}

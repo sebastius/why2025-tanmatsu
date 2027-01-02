@@ -49,7 +49,7 @@ def delete_file(fs, name):
 
 
 def esptool(*args, check=True, after="hard-reset"):
-    return subprocess.run([ESPTOOL, "--chip", "esp32p4", "-p", PORT, "-b", "921600", "--after", after, *args],
+    return subprocess.run([ESPTOOL, "--chip", "esp32p4", "-p", PORT, "-b", __import__("os").environ.get("BAUD", "921600"), "--after", after, *args],
                           check=check, capture_output=not check)
 
 
