@@ -744,13 +744,7 @@ bool bsp_input_needs_on_screen_keyboard(void) {
     return false;
 }
 
-esp_err_t bsp_input_get_backlight_brightness(uint8_t* out_percentage) {
-    return ESP_ERR_NOT_SUPPORTED;
-}
-
-esp_err_t bsp_input_set_backlight_brightness(uint8_t percentage) {
-    return ESP_ERR_NOT_SUPPORTED;
-}
+// bsp_input_*_backlight_brightness(): badge_bsp_backlight.c
 
 esp_err_t bsp_input_read_navigation_key(bsp_input_navigation_key_t key, bool* out_state) {
     if (out_state == NULL || (unsigned)key >= sizeof(nav_state)) return ESP_ERR_INVALID_ARG;

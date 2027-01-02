@@ -19,6 +19,7 @@ set(COMPONENT_SRCS
 	"slave_gpio_expander.c"
 	"slave_ext_coex.c"
 	"slave_control.c"
+	"why2025_backlight.c"
 )
 
 if(CONFIG_SOC_BT_SUPPORTED)

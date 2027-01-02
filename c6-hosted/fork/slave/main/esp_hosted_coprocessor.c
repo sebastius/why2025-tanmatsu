@@ -1267,37 +1267,7 @@ esp_err_t esp_hosted_coprocessor_init(void)
 }
 
 #ifdef CONFIG_ESP_HOSTED_COPROCESSOR_APP_MAIN
-/* WHY2025 badge: the C6 drives the display backlight (GPIO15) and keyboard
- * backlight (GPIO10) via PWM. Same settings as the BadgeVMS C6 firmware:
- * 25 kHz, 8-bit, 10% duty, never above 80/255. */
-#include "driver/ledc.h"
-#define WHY2025_BL_MAX_DUTY 80
-static void why2025_backlight_init(void)
-{
-	ledc_timer_config_t timer_conf = {
-		.speed_mode = LEDC_LOW_SPEED_MODE,
-		.duty_resolution = LEDC_TIMER_8_BIT,
-		.timer_num = LEDC_TIMER_0,
-		.freq_hz = 25000,
-		.clk_cfg = LEDC_USE_XTAL_CLK,
-	};
-	ESP_ERROR_CHECK(ledc_timer_config(&timer_conf));
-	const int pins[2] = {15, 10};
-	for (int i = 0; i < 2; i++) {
-		ledc_channel_config_t ch = {
-			.gpio_num = pins[i],
-			.speed_mode = LEDC_LOW_SPEED_MODE,
-			.channel = (ledc_channel_t)i,
-			.intr_type = LEDC_INTR_DISABLE,
-			.timer_sel = LEDC_TIMER_0,
-			.duty = 25, /* 10% of 256 */
-			.hpoint = 0,
-		};
-		ESP_ERROR_CHECK(ledc_channel_config(&ch));
-	}
-	_Static_assert(25 <= WHY2025_BL_MAX_DUTY, "backlight duty above BadgeVMS limit");
-}
-
+#include "why2025_backlight.h"
 void app_main(void)
 {
 	why2025_backlight_init();
@@ -1310,6 +1280,8 @@ void app_main(void)
 		ret = nvs_flash_init();
 	}
 	ESP_ERROR_CHECK( ret );
+
+	why2025_backlight_start();
 
 	esp_hosted_coprocessor_init();
 

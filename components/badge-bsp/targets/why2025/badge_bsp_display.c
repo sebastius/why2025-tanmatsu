@@ -210,16 +210,7 @@ bsp_display_rotation_t bsp_display_get_default_rotation() {
     return BSP_DISPLAY_ROTATION_90;
 }
 
-esp_err_t bsp_display_get_backlight_brightness(uint8_t* out_percentage) {
-    // The backlight is driven by the ESP32-C6, not controllable from the P4 (yet).
-    ESP_RETURN_ON_FALSE(out_percentage, ESP_ERR_INVALID_ARG, TAG, "Percentage output argument is NULL");
-    *out_percentage = 100;
-    return ESP_OK;
-}
-
-esp_err_t bsp_display_set_backlight_brightness(uint8_t percentage) {
-    return ESP_OK;
-}
+// bsp_display_*_backlight_brightness(): badge_bsp_backlight.c
 
 esp_err_t bsp_display_blit(size_t x_start, size_t y_start, size_t x_end, size_t y_end, const void* buffer) {
     if (!bsp_display_initialized) {
