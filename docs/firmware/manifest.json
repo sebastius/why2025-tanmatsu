@@ -1198,6 +1198,27 @@
         "exe": "wipeout.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.prehistorik2",
+      "title": "Prehistorik 2",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "The platform game Prehistorik 2 on the blues engine by cyxx with music and effects. Keyboard or USB gamepad. Bring your own data - buy the game on GOG and put the files of its folder PREH2 in /prehistorik2 on the SD card.",
+      "file": "sd/com.annejan.prehistorik2/prehistorik2.bin",
+      "size": 858688,
+      "md5": "8a9a11251187e32e5445e85f429d7fdd",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "prehistorik2.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
