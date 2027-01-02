@@ -61,6 +61,7 @@ APPS = {
     "com.github.siviqt.tanradio": ("apps/TanRadio", "build/why2025/application.bin", []),
     "at.cavac.tadoom": ("apps/tanmatsu-tadoom", "build/why2025/tanmatsu-tadoom.bin", ["doom1.wad", "prboom.wad"]),
     "com.github.siviqt.chronos": ("apps/Chronos", "build/why2025/chronos.bin", []),
+    "com.github.psychic-nl.tanmatsu-serial-terminal": ("apps/tanmatsu-serial-terminal/source", "build/why2025/application.bin", []),
 }
 
 

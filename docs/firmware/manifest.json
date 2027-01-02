@@ -1114,6 +1114,27 @@
         "exe": "chronos.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.github.psychic-nl.tanmatsu-serial-terminal",
+      "title": "Serial terminal",
+      "version": "2.0.0",
+      "revision": 13,
+      "description": "USB-A serial terminal for FTDI PL2303 CH34x and CDC-ACM adapters",
+      "file": "sd/com.github.psychic-nl.tanmatsu-serial-terminal/application.bin",
+      "size": 671056,
+      "md5": "e140ec52be304c62034ca4170e319ab1",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "application.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
