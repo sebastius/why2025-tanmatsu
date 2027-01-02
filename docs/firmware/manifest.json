@@ -1954,6 +1954,27 @@
         "exe": "application.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.heartofdarkness",
+      "title": "Heart of Darkness",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "The platform adventure Heart of Darkness of 1998 on the hode engine by Gregory Montoir with films and sound. Keyboard or USB gamepad. Bring your own data - copy the files of the Windows CD to /heartofdarkness on the SD card. See the README.",
+      "file": "sd/com.annejan.heartofdarkness/heartofdarkness.bin",
+      "size": 875168,
+      "md5": "d1dfe99af4f922c26672ad772b0d4ef4",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "heartofdarkness.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
