@@ -98,3 +98,7 @@ CONFIG_COMPILER_OPTIMIZATION_PERF=y
 #-----------
 #CONFIG_ESP_HOSTED_FUNCTION_PROFILING=y
 #CONFIG_ESP_PKT_STATS=y
+
+# 12. WHY2025: custom messages for the backlight, ESP-NOW, the sniffer and later LoRa
+#-----------
+CONFIG_ESP_HOSTED_MAX_CUSTOM_MSG_HANDLERS=6

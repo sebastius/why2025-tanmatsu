@@ -1,0 +1,10 @@
+dependencies:
+  idf: ">=6.0.2"
+  badgeteam/badge-bsp:
+    version: "*"
+    override_path: "../../../components/badge-bsp"
+  why-radio:
+    version: "*"
+    override_path: "../../../components/why-radio"
+  nicolaielectronics/tanmatsu-wifi: "=1.3.1"
+  nicolaielectronics/wifi-manager: "=0.4.2"

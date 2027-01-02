@@ -1,0 +1,4 @@
+version: "0.1.0"
+description: "ESP-NOW and a Wi-Fi sniffer for the WHY2025 badge's ESP32-P4, through the ESP32-C6's firmware"
+dependencies:
+  idf: ">=5.5"

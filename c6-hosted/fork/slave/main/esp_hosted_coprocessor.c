@@ -1268,6 +1268,8 @@ esp_err_t esp_hosted_coprocessor_init(void)
 
 #ifdef CONFIG_ESP_HOSTED_COPROCESSOR_APP_MAIN
 #include "why2025_backlight.h"
+#include "why2025_espnow.h"
+#include "why2025_sniffer.h"
 void app_main(void)
 {
 	why2025_backlight_init();
@@ -1282,6 +1284,8 @@ void app_main(void)
 	ESP_ERROR_CHECK( ret );
 
 	why2025_backlight_start();
+	why2025_espnow_start();
+	why2025_sniffer_start();
 
 	esp_hosted_coprocessor_init();
 

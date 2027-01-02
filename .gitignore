@@ -38,6 +38,11 @@ __pycache__/
 !/apps/why-weather/
 /apps/why-weather/sdkconfig_*
 !/apps/why-fetch/
+!/apps/why-radiotest/
+/apps/why-radiotest/sdkconfig_*
+/apps/why-radiotest/build/
+/apps/why-radiotest/managed_components/
+/c6-hosted/fork/slave/build-*/
 /apps/why-fetch/sdkconfig_*
 !/apps/why-teletekst/
 /apps/why-teletekst/sdkconfig_*

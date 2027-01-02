@@ -20,6 +20,8 @@ set(COMPONENT_SRCS
 	"slave_ext_coex.c"
 	"slave_control.c"
 	"why2025_backlight.c"
+	"why2025_espnow.c"
+	"why2025_sniffer.c"
 )
 
 if(CONFIG_SOC_BT_SUPPORTED)
