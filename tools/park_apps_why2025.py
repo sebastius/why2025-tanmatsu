@@ -83,6 +83,7 @@ APPS = {
     "com.annejan.atarist": ("apps/tanmatsu-atarist", "build/why2025/application.bin", []),
     "com.annejan.ultima7": ("apps/tanmatsu-ultima7", "build/why2025/application.bin", []),
     "com.annejan.darkforces": ("apps/tanmatsu-darkforces", "build/why2025/application.bin", []),
+    "com.annejan.dune2000": ("apps/tanmatsu-dune2000", "build/why2025/application.bin", []),
 }
 
 

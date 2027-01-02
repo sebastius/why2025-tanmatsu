@@ -1576,6 +1576,27 @@
         "exe": "darkforces.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.dune2000",
+      "title": "Dune 2000",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "Real-time strategy on Arrakis from 1998. Campaigns of three houses and skirmish with music and films. Keyboard or USB mouse or gamepad. Bring your own CD - unpack-cd.py from the repository makes the folder dune2000 for the SD card.",
+      "file": "sd/com.annejan.dune2000/dune2000.bin",
+      "size": 2185824,
+      "md5": "d4b69d6915d0594991f2c5ac8b362a07",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "dune2000.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
