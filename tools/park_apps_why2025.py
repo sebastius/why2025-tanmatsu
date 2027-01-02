@@ -69,6 +69,7 @@ APPS = {
     "com.annejan.hocus": ("apps/tanmatsu-hocus", "build/why2025/application.bin", []),
     "com.annejan.atari8": ("apps/tanmatsu-atari8", "build/why2025/application.bin", []),
     "com.annejan.flashback": ("apps/tanmatsu-flashback", "build/why2025/application.bin", []),
+    "com.annejan.moo": ("apps/tanmatsu-moo", "build/why2025/application.bin", []),
 }
 
 

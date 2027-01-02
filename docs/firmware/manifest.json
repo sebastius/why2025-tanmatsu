@@ -1282,6 +1282,27 @@
         "exe": "flashback.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.moo",
+      "title": "Master of Orion",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Master of Orion (1993) on the 1oom engine. Bring your own data - the LBX files and FAT.OPL of Master of Orion 1.3 (GOG or Steam) in /moo on the SD card. A USB mouse works.",
+      "file": "sd/com.annejan.moo/moo.bin",
+      "size": 1238544,
+      "md5": "e8a7cf20e71a8b59c69165a4c3f7dfa6",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "moo.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
