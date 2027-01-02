@@ -45,8 +45,8 @@
       {
         "file": "c6/bootloader.bin",
         "address": 0,
-        "size": 23952,
-        "md5": "b2a5d323989db3d969ca7c6a894850ba"
+        "size": 23296,
+        "md5": "9e6d1ba04a2d31b9beb310bb2288a4ab"
       },
       {
         "file": "c6/partition-table.bin",
@@ -63,8 +63,8 @@
       {
         "file": "c6/network_adapter.bin",
         "address": 65536,
-        "size": 1446864,
-        "md5": "be7ece116fe04528441df7e69e7e1746"
+        "size": 1591136,
+        "md5": "bb05b6764b6e2c18ba54f4084af75218"
       }
     ],
     "bridge": [
