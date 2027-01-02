@@ -112,6 +112,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.annejan.ultima7", "Ultima VII", "apps/tanmatsu-ultima7/build/why2025/application.bin", "apps/tanmatsu-ultima7/metadata"),
     ("com.annejan.darkforces", "Dark Forces", "apps/tanmatsu-darkforces/build/why2025/application.bin", "apps/tanmatsu-darkforces/metadata"),
     ("com.annejan.dune2000", "Dune 2000", "apps/tanmatsu-dune2000/build/why2025/application.bin", "apps/tanmatsu-dune2000/metadata"),
+    ("com.annejan.blood", "Blood", "apps/tanmatsu-blood/build/why2025/application.bin", "apps/tanmatsu-blood/metadata"),
 ]
 
 # Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked

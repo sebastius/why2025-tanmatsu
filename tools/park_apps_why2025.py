@@ -84,6 +84,7 @@ APPS = {
     "com.annejan.ultima7": ("apps/tanmatsu-ultima7", "build/why2025/application.bin", []),
     "com.annejan.darkforces": ("apps/tanmatsu-darkforces", "build/why2025/application.bin", []),
     "com.annejan.dune2000": ("apps/tanmatsu-dune2000", "build/why2025/application.bin", []),
+    "com.annejan.blood": ("apps/tanmatsu-blood", "build/why2025/application.bin", []),
 }
 
 

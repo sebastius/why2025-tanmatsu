@@ -1597,6 +1597,27 @@
         "exe": "dune2000.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.blood",
+      "title": "Blood",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "Blood (1997) and its add-on Cryptic Passage on the NBlood engine. 37 to 60 frames a second. Bring your own data - copy the files of the MS-DOS game to /blood on the SD card. The README of the repository lists them.",
+      "file": "sd/com.annejan.blood/blood.bin",
+      "size": 1736352,
+      "md5": "b4aeaaab2986f6a6ae0ce973edc2647f",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "blood.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
