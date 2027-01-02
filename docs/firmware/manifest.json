@@ -1492,6 +1492,27 @@
         "exe": "pop.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.wc1",
+      "title": "Wing Commander",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "Wing Commander (1990) with Secret Missions 1 and 2 on the wc1-re engine with AdLib music and effects. Keyboard or USB gamepad or USB mouse. Bring your own data - put GAMEDAT and WC.EXE and WINGCMDR.CFG of the DOS version in /wc1 on the SD card.",
+      "file": "sd/com.annejan.wc1/wc1.bin",
+      "size": 1206128,
+      "md5": "4b8d3ae93789f78749dac9f71c2f53cc",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "wc1.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
