@@ -72,6 +72,7 @@ APPS = {
     "com.annejan.moo": ("apps/tanmatsu-moo", "build/why2025/application.bin", []),
     "com.annejan.uqm": ("apps/tanmatsu-sc2", "build/why2025/application.bin", []),
     "com.annejan.titus": ("apps/tanmatsu-titus", "build/why2025/application.bin", []),
+    "com.annejan.tyrian": ("apps/tanmatsu-tyrian", "build/why2025/application.bin", []),
 }
 
 

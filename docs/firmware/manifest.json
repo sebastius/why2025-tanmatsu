@@ -1345,6 +1345,27 @@
         "exe": "titus.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.tyrian",
+      "title": "Tyrian 2000",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "The vertical shoot-em-up Tyrian 2000 on the OpenTyrian2000 engine with music and effects and saved games. Keyboard or USB gamepad or USB mouse. Bring your own data - put the files of Tyrian 2000 in /tyrian on the SD card.",
+      "file": "sd/com.annejan.tyrian/tyrian.bin",
+      "size": 938432,
+      "md5": "b4bf3241b3b0b1c4005550133d0e33d0",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "tyrian.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
