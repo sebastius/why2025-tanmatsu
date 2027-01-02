@@ -48,6 +48,7 @@ __pycache__/
 /apps/why-threadtest/managed_components/
 /apps/why-threadtest/dependencies.lock
 !/apps/why-zigbeetest/
+/apps/why-zigbeetest/sdkconfig
 /apps/why-zigbeetest/sdkconfig_*
 /apps/why-zigbeetest/build/
 /apps/why-zigbeetest/managed_components/
