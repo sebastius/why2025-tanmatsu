@@ -1744,6 +1744,27 @@
         "exe": "descent2.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.opendune",
+      "title": "OpenDUNE",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "Dune II (1992) on the OpenDUNE engine with sound effects. Play with a USB mouse. Bring your own data - copy the PAK files of Dune II version 1.07 to /opendune on the SD card.",
+      "file": "sd/com.annejan.opendune/opendune.bin",
+      "size": 945600,
+      "md5": "923858884c7ad39135f2a0be39dcee54",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "opendune.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

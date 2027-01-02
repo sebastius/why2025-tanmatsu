@@ -91,6 +91,7 @@ APPS = {
     "com.annejan.masagin": ("apps/tanmatsu-masagin", "build/why2025/application.bin", []),
     "com.annejan.doom": ("apps/tanmatsu-doom", "build/why2025/application.bin", []),
     "com.annejan.descent2": ("apps/tanmatsu-descent2", "build/why2025/application.bin", []),
+    "com.annejan.opendune": ("apps/tanmatsu-OpenDUNE", "build/why2025/application.bin", []),
 }
 
 
