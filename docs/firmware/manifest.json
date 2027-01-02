@@ -1324,6 +1324,27 @@
         "exe": "uqm.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.titus",
+      "title": "Titus the Fox",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "The platform games Titus the Fox and Moktar on the OpenTitus engine with AdLib music. Keyboard or USB gamepad. Bring your own data - buy the game on GOG and put the folders FOX and MOKTAR in /titus on the SD card.",
+      "file": "sd/com.annejan.titus/titus.bin",
+      "size": 777632,
+      "md5": "c10bc7d2b9ec47a25a3781a4447cd88b",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "titus.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

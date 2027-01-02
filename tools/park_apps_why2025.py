@@ -71,6 +71,7 @@ APPS = {
     "com.annejan.flashback": ("apps/tanmatsu-flashback", "build/why2025/application.bin", []),
     "com.annejan.moo": ("apps/tanmatsu-moo", "build/why2025/application.bin", []),
     "com.annejan.uqm": ("apps/tanmatsu-sc2", "build/why2025/application.bin", []),
+    "com.annejan.titus": ("apps/tanmatsu-titus", "build/why2025/application.bin", []),
 }
 
 

@@ -99,6 +99,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.annejan.flashback", "Flashback", "apps/tanmatsu-flashback/build/why2025/application.bin", "apps/tanmatsu-flashback/metadata"),
     ("com.annejan.moo", "Master of Orion", "apps/tanmatsu-moo/build/why2025/application.bin", "apps/tanmatsu-moo/metadata"),
     ("com.annejan.uqm", "The Ur-Quan Masters", "apps/tanmatsu-sc2/build/why2025/application.bin", "apps/tanmatsu-sc2/metadata"),
+    ("com.annejan.titus", "Titus the Fox", "apps/tanmatsu-titus/build/why2025/application.bin", "apps/tanmatsu-titus/metadata"),
 ]
 
 # Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked
