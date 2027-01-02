@@ -42,6 +42,11 @@ __pycache__/
 /apps/why-radiotest/sdkconfig_*
 /apps/why-radiotest/build/
 /apps/why-radiotest/managed_components/
+!/apps/why-threadtest/
+/apps/why-threadtest/sdkconfig_*
+/apps/why-threadtest/build/
+/apps/why-threadtest/managed_components/
+/apps/why-threadtest/dependencies.lock
 /c6-hosted/fork/slave/build-*/
 /apps/why-fetch/sdkconfig_*
 !/apps/why-teletekst/

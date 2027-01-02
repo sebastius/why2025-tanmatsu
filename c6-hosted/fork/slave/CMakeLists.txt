@@ -20,9 +20,9 @@ if(PROJECT_VERSION_MATCH)
 endif()
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-list(APPEND EXCLUDE_COMPONENTS lwip esp_netif)
+# WHY2025: openthread (main/why2025_thread.c, the P4's 802.15.4 radio) needs lwip and esp_netif
 
-set(COMPONENTS esp_timer esptool_py bootloader main nvs_flash esp_rom esp_wifi protocomm driver mqtt wpa_supplicant wifi_provisioning esp_driver_sdio esp_pm esp_driver_ledc)
+set(COMPONENTS esp_timer esptool_py bootloader main nvs_flash esp_rom esp_wifi protocomm driver mqtt wpa_supplicant wifi_provisioning esp_driver_sdio esp_pm esp_driver_ledc openthread)
 
 #list(APPEND COMPONENTS esp_gdbstub) # in case gdbstub needed
 project(network_adapter)

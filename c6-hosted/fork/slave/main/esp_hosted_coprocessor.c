@@ -1270,6 +1270,7 @@ esp_err_t esp_hosted_coprocessor_init(void)
 #include "why2025_backlight.h"
 #include "why2025_espnow.h"
 #include "why2025_sniffer.h"
+#include "why2025_thread.h"
 void app_main(void)
 {
 	why2025_backlight_init();
@@ -1288,6 +1289,7 @@ void app_main(void)
 	why2025_sniffer_start();
 
 	esp_hosted_coprocessor_init();
+	why2025_thread_start();
 
 #ifdef CONFIG_ESP_HOSTED_NETWORK_SPLIT_ENABLED
 #ifdef ESP_HOSTED_COPROCESSOR_EXAMPLE_HTTP_CLIENT
