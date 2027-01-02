@@ -1,9 +1,9 @@
 {
   "name": "Logbook",
-  "description": "A journal and notes in Markdown. See the page and the source at the same time, or one of them. Works without WiFi; with WiFi, edit in a browser or sync with your own WebDAV server (Nextcloud). Follows the theme of the launcher. English and Dutch.",
+  "description": "A journal and notes in Markdown with the source and the page on one screen. Works without WiFi. With WiFi you can edit in a browser or sync with your own WebDAV server. English and Dutch.",
   "repository_url": "https://github.com/sebastius/why2025-tanmatsu",
   "categories": [
-    "productivity"
+    "tools"
   ],
   "version": "0.1.0",
   "icon": {

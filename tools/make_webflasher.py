@@ -55,6 +55,8 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.github.sebastius.mmbasic", "MMBasic", "apps/why-mmbasic/build/why2025/application.bin",
      "apps/why-mmbasic/metadata"),
     ("com.github.sebastius.pc", "DOS", "apps/why-pc/build/why2025/application.bin", "apps/why-pc/metadata"),
+    ("com.github.sebastius.logbook", "Logbook", "apps/why-logbook/build/why2025/application.bin",
+     "apps/why-logbook/metadata"),
     ("com.github.sebastius.tiberiandawn", "Tiberian Dawn", "apps/tanmatsu-tiberiandawn/build/why2025-release/application.bin",
      "apps/tanmatsu-tiberiandawn/metadata"),
     ("com.github.sebastius.settlers2", "The Settlers II", "apps/tanmatsu-settlers2/build/why2025-release/application.bin",
