@@ -1933,6 +1933,27 @@
         "exe": "jazz2.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "at.cavac.zoetrope",
+      "title": "Zotoropu",
+      "version": "1.6.0",
+      "revision": 16,
+      "description": "H.264/MJPEG video player",
+      "file": "sd/at.cavac.zoetrope/application.bin",
+      "size": 968832,
+      "md5": "b760a93dfe5ce38c2b7399838055ef6a",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "application.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

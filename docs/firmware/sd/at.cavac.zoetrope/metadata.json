@@ -1,0 +1,27 @@
+{
+  "name": "Zotoropu",
+  "description": "H.264/MJPEG video player",
+  "repository_url": "https://github.com/nullislandspace/tanmatsu-videoplayer",
+  "categories": [
+    "multimedia"
+  ],
+  "version": "1.6.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Rene cavac Schickbauer",
+  "license_type": "CC0-1.0",
+  "application": [
+    {
+      "targets": [
+        "WHY2025"
+      ],
+      "revision": 16,
+      "bsp_version": 2,
+      "type": "appfs",
+      "executable": "application.bin"
+    }
+  ]
+}
