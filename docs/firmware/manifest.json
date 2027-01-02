@@ -1555,6 +1555,27 @@
         "exe": "ultima7.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.darkforces",
+      "title": "Dark Forces",
+      "version": "0.1.2",
+      "revision": 3,
+      "description": "Star Wars Dark Forces from 1995 on The Force Engine. Bring your own data - DARK.GOB and SOUNDS.GOB and SPRITES.GOB and TEXTURES.GOB and the LFD folder (GOG or Steam) in /darkforces on the SD card.",
+      "file": "sd/com.annejan.darkforces/darkforces.bin",
+      "size": 1466336,
+      "md5": "93d2c47dc1ce92e19c625a85e8b8ad60",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "darkforces.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
