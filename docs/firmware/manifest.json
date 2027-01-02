@@ -1156,6 +1156,27 @@
         "exe": "atari5200.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.atari7800",
+      "title": "Atari 7800",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Atari 7800 and 2600 consoles. Plays a78 - a26 - bin cartridges from /atari7800 on the SD card - also in a zip. Joysticks - paddles - keypad - light gun with the keys - a USB gamepad or a mouse. Needs no system ROM. No games included.",
+      "file": "sd/com.annejan.atari7800/atari7800.bin",
+      "size": 774432,
+      "md5": "aba4166b23afce71a5f6f0b32b0977d9",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "atari7800.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
