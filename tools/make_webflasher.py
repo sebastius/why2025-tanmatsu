@@ -131,6 +131,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("at.cavac.zoetrope", "Zotoropu", "apps/tanmatsu-videoplayer/build/why2025/application.bin", "apps/tanmatsu-videoplayer/metadata"),
     ("com.annejan.heartofdarkness", "Heart of Darkness", "apps/tanmatsu-heartofdarkness/build/why2025/application.bin", "apps/tanmatsu-heartofdarkness/metadata"),
     ("com.github.siviqt.gadget", "Gadget", "apps/Gadget/build/why2025/gadget.bin", "apps/Gadget/metadata"),
+    ("com.annejan.glest", "Glest", "apps/tanmatsu-glest/build/why2025/application.bin", "apps/tanmatsu-glest/metadata"),
 ]
 
 # Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked

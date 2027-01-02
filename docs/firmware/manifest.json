@@ -1458,8 +1458,8 @@
       "revision": 1,
       "description": "Atari Lynx handheld. Plays lnx cartridges and free o programs from /lynx on the SD card - also in a zip. Turned games - saved states - scores. Keys or a USB gamepad. Needs no system ROM. No games included.",
       "file": "sd/com.annejan.lynx/lynx.bin",
-      "size": 753728,
-      "md5": "fcec4f43a2fd8df69ed1fdde118a3b9e",
+      "size": 753744,
+      "md5": "a0a345f4e741e70446b8a6ecafa393fe",
       "category": "Games",
       "sd": {
         "files": [
@@ -1994,6 +1994,27 @@
           "icon64.png"
         ],
         "exe": "gadget.bin",
+        "extras": []
+      }
+    },
+    {
+      "slug": "com.annejan.glest",
+      "title": "Glest",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "Harvest - build - and fight up to three computer players. The 3D strategy game Glest 3.2.2 with scenarios and tutorials. Data included (56 MB) - install to the SD card. Arrows move the pointer - left and right space are its buttons. USB mouse and gamepad.",
+      "file": "sd/com.annejan.glest/glest.bin",
+      "size": 1260096,
+      "md5": "413e8084ed68d2cef64244883c523d77",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "glest.bin",
         "extras": []
       }
     }
