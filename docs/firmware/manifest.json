@@ -1049,6 +1049,27 @@
         "exe": "application.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.github.siviqt.tanradio",
+      "title": "TanRadio",
+      "version": "0.9.1",
+      "revision": 18,
+      "description": "Internet radio player for Tanmatsu",
+      "file": "sd/com.github.siviqt.tanradio/TanRadio.bin",
+      "size": 2187152,
+      "md5": "bf8e1bce3098baa549b522b03a5a6005",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "TanRadio.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

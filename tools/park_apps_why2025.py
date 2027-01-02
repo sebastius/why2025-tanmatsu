@@ -58,6 +58,7 @@ APPS = {
     "com.annejan.tic80": ("apps/tanmatsu-tic80/src/system/tanmatsu", "project/build/why2025/tic80.bin", []),
     "team.badge.nofrendo": ("apps/tanmatsu-nofrendo", "build/why2025/nofrendo.bin", []),
     "at.cavac.ayb": ("apps/tanmatsu-ayb", "build/why2025/application.bin", ["ayb.bin"]),
+    "com.github.siviqt.tanradio": ("apps/TanRadio", "build/why2025/application.bin", []),
 }
 
 
