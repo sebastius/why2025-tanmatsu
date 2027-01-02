@@ -56,6 +56,7 @@ APPS = {
     "com.annejan.dethrace": ("apps/tanmatsu-dethrace", "build/why2025-release/application.bin", []),
     "com.github.sebastius.pc": ("apps/why-pc", "build/why2025/application.bin", []),
     "com.annejan.tic80": ("apps/tanmatsu-tic80/src/system/tanmatsu", "project/build/why2025/tic80.bin", []),
+    "team.badge.nofrendo": ("apps/tanmatsu-nofrendo", "build/why2025/nofrendo.bin", []),
 }
 
 

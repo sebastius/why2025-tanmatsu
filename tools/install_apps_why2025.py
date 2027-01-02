@@ -18,7 +18,7 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ESPTOOL = str(ROOT / ".venv/bin/esptool")
-PORT = "/dev/ttyUSB0"
+PORT = __import__("os").environ.get("PORT", "/dev/ttyUSB0")
 APPFS_OFFSET = 0x420000  # partition_tables/esp32p4-16mb.csv of the launcher
 APPFS_SIZE = 8192 * 1024
 SECTOR = 4096

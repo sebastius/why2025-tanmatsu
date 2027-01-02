@@ -1006,6 +1006,27 @@
         "exe": "tic80.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "team.badge.nofrendo",
+      "title": "Nofrendo (NES)",
+      "version": "0.1.0",
+      "revision": 3,
+      "description": "NES emulator. Pick a .nes ROM from the SD card or the internal storage in the file browser. NTSC and PAL ROMs play at the right speed and pitch. USB gamepads work. The purple diamond pauses the game and A switches between NTSC and PAL.",
+      "file": "sd/team.badge.nofrendo/nofrendo.bin",
+      "size": 860144,
+      "md5": "df84b543d2f66918e39511a4389ec375",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "nofrendo.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [

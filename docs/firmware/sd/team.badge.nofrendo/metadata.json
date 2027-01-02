@@ -1,0 +1,27 @@
+{
+  "name": "Nofrendo NES emulator",
+  "description": "NES emulator. Pick a .nes ROM from the SD card or the internal storage in the file browser. NTSC and PAL ROMs play at the right speed and pitch. USB gamepads work. The purple diamond pauses the game and A switches between NTSC and PAL.",
+  "repository_url": "https://github.com/badgeteam/tanmatsu-nofrendo",
+  "categories": [
+    "games"
+  ],
+  "version": "0.1.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Badge.Team",
+  "license_type": "GPL-2.0-only",
+  "application": [
+    {
+      "targets": [
+        "WHY2025"
+      ],
+      "type": "appfs",
+      "revision": 3,
+      "bsp_version": 2,
+      "executable": "nofrendo.bin"
+    }
+  ]
+}

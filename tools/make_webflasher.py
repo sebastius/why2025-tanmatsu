@@ -84,6 +84,7 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.annejan.dethrace", "Carmageddon", "apps/tanmatsu-dethrace/build/why2025-release/application.bin", "apps/tanmatsu-dethrace/metadata"),
     ("com.annejan.tic80", "TIC-80", "apps/tanmatsu-tic80/src/system/tanmatsu/project/build/why2025/tic80.bin",
      "apps/tanmatsu-tic80/src/system/tanmatsu/appfs"),
+    ("team.badge.nofrendo", "Nofrendo (NES)", "apps/tanmatsu-nofrendo/build/why2025/nofrendo.bin", "apps/tanmatsu-nofrendo/metadata"),
 ]
 
 # Apps built and published in their author's own repository: tools/external_apps.json, fetched and checked
