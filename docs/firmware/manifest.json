@@ -1387,6 +1387,27 @@
         "exe": "fodder.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.julius",
+      "title": "Caesar III",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "Caesar III (1998) on Julius - build and govern a Roman city. Bring your own data - the files of an installed Caesar III (GOG or Steam) in /caesar3 on the SD card. A USB mouse helps.",
+      "file": "sd/com.annejan.julius/julius.bin",
+      "size": 1447168,
+      "md5": "2fbd5857151f04d07d5c4990dc17f6dc",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "julius.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
