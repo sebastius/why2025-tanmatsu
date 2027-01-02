@@ -98,6 +98,7 @@ APPS = {
     "com.annejan.ink": ("apps/tanmatsu-ink", "build/why2025/application.bin", []),
     "com.annejan.freesynd": ("apps/tanmatsu-syndicate", "build/why2025/application.bin", []),
     "com.annejan.abuse": ("apps/tanmatsu-abuse", "build/why2025/application.bin", []),
+    "com.annejan.lba2": ("apps/tanmatsu-lba2", "build/why2025/application.bin", []),
 }
 
 

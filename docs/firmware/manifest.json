@@ -1891,6 +1891,27 @@
         "exe": "abuse.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.lba2",
+      "title": "Little Big Adventure 2",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "The second adventure of Twinsen (1997) with its music and voices and films on the whole screen. Bring your own data - the files of the Steam version in the folder lba2 on the SD card - the README has the list. Keyboard or USB gamepad.",
+      "file": "sd/com.annejan.lba2/lba2.bin",
+      "size": 1700624,
+      "md5": "57c3c84ff449e2fb45a4173467cc03cd",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "lba2.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
