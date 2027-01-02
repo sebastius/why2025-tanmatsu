@@ -1366,6 +1366,27 @@
         "exe": "tyrian.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.fodder",
+      "title": "Cannon Fodder",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Cannon Fodder and Cannon Fodder 2 on the OpenFodder engine with sound and music. Keys or a USB mouse. Bring your own data - the DOS CD or GOG files and the OpenFodder campaign files in /fodder on the SD card - see the README.",
+      "file": "sd/com.annejan.fodder/fodder.bin",
+      "size": 1769072,
+      "md5": "cd87a91b9a9e193746ef1f6420fac2ed",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "fodder.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
