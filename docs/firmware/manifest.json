@@ -1143,8 +1143,8 @@
       "revision": 1,
       "description": "Atari 5200 console. Plays a52 - car - bin cartridges from /atari5200 on the SD card - also in a zip. Analogue stick - keypad and trak-ball with the keys - a USB gamepad or a mouse. Needs no system ROM. No games included.",
       "file": "sd/com.annejan.atari5200/atari5200.bin",
-      "size": 736592,
-      "md5": "ca5800b3b06e47022b8a3cbc7740e461",
+      "size": 736608,
+      "md5": "ced0b1fee2760b536b176a69ec35bc4b",
       "category": "Games",
       "sd": {
         "files": [
@@ -1164,8 +1164,8 @@
       "revision": 1,
       "description": "Atari 7800 and 2600 consoles. Plays a78 - a26 - bin cartridges from /atari7800 on the SD card - also in a zip. Joysticks - paddles - keypad - light gun with the keys - a USB gamepad or a mouse. Needs no system ROM. No games included.",
       "file": "sd/com.annejan.atari7800/atari7800.bin",
-      "size": 774432,
-      "md5": "aba4166b23afce71a5f6f0b32b0977d9",
+      "size": 774448,
+      "md5": "868c17606caddb31a0db29d72503ea95",
       "category": "Games",
       "sd": {
         "files": [
@@ -1248,8 +1248,8 @@
       "revision": 1,
       "description": "Atari 400 and 800 and 800XL and 130XE. Starts with the free AltirraOS and Altirra BASIC or with your own ROMs. Plays atr disks - xex programs - car cartridges - cas tapes from /atari8 on the SD card - also in a zip. No games included. Keys - USB gamepad.",
       "file": "sd/com.annejan.atari8/atari8.bin",
-      "size": 951424,
-      "md5": "2b674af2231d7154f62328f9d328a928",
+      "size": 951440,
+      "md5": "f03a3974cbdac1c2d742308103f69e84",
       "category": "Games",
       "sd": {
         "files": [
@@ -1437,8 +1437,8 @@
       "revision": 3,
       "description": "Blake Stone - Aliens of Gold and Planet Strike - the two shooters by JAM and Apogee from 1993 and 1994. Bring your own data - copy the BS6 files to /blakestone/aog and the VSI files to /blakestone/ps on the SD card. One game is enough.",
       "file": "sd/com.annejan.blakestone/blakestone.bin",
-      "size": 1571232,
-      "md5": "508afdcfad13ba17fcfaba370bd585c3",
+      "size": 1571248,
+      "md5": "62ef34a456c3b20b20246eaef293c571",
       "category": "Games",
       "sd": {
         "files": [
@@ -1521,8 +1521,8 @@
       "revision": 2,
       "description": "Atari 520 ST and 1040 ST and STE in colour or black and white. Starts with the free EmuTOS or with your own TOS. Plays st and msa and stx disks from /atarist on the SD card - also inside a zip. No games included. Keys - USB gamepad - USB mouse.",
       "file": "sd/com.annejan.atarist/atarist.bin",
-      "size": 1645696,
-      "md5": "4ef8158684093efe8f586d27ff14ad0e",
+      "size": 1645712,
+      "md5": "a7b7b5623353bb459a8fbec2e27c3ecf",
       "category": "Games",
       "sd": {
         "files": [
