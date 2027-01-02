@@ -1786,6 +1786,27 @@
         "exe": "rct.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.jediknight",
+      "title": "Jedi Knight - Dark Forces II",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "Star Wars Jedi Knight from 1997 and Mysteries of the Sith on OpenJKDF2. Bring your own data (GOG or Steam) - the Resource and Episode and MUSIC folders in /jediknight and /jediknight-mots on the SD card.",
+      "file": "sd/com.annejan.jediknight/jediknight.bin",
+      "size": 1564096,
+      "md5": "3df1aa0fb38518baf8560ab3369df791",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "jediknight.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
