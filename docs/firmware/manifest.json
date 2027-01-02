@@ -1164,8 +1164,8 @@
       "revision": 1,
       "description": "Atari 5200 console. Plays a52 - car - bin cartridges from /atari5200 on the SD card - also in a zip. Analogue stick - keypad and trak-ball with the keys - a USB gamepad or a mouse. Needs no system ROM. No games included.",
       "file": "sd/com.annejan.atari5200/atari5200.bin",
-      "size": 736608,
-      "md5": "ced0b1fee2760b536b176a69ec35bc4b",
+      "size": 575776,
+      "md5": "0cdc536b64b546dd93a4e014a1ebc368",
       "category": "Games",
       "sd": {
         "files": [
@@ -1185,8 +1185,8 @@
       "revision": 1,
       "description": "Atari 7800 and 2600 consoles. Plays a78 - a26 - bin cartridges from /atari7800 on the SD card - also in a zip. Joysticks - paddles - keypad - light gun with the keys - a USB gamepad or a mouse. Needs no system ROM. No games included.",
       "file": "sd/com.annejan.atari7800/atari7800.bin",
-      "size": 774448,
-      "md5": "868c17606caddb31a0db29d72503ea95",
+      "size": 613696,
+      "md5": "c2599b873c0311cfe21bfdf3208efbd0",
       "category": "Games",
       "sd": {
         "files": [
@@ -1206,8 +1206,8 @@
       "revision": 3,
       "description": "wipEout from 1995 on the wipEout Rewrite by phoboslab - about 35 fps. Bring your own data - the wipeout folder on the SD card made from your own PlayStation disc. The README says how. Keyboard or USB gamepad. Free of charge and not for commercial use.",
       "file": "sd/com.annejan.wipeout/wipeout.bin",
-      "size": 841616,
-      "md5": "cf32581a69f713c6131f25f7bf057493",
+      "size": 663856,
+      "md5": "405f5cca43d93c903d015c1e16fa6652",
       "category": "Games",
       "sd": {
         "files": [
@@ -1227,8 +1227,8 @@
       "revision": 1,
       "description": "The platform game Prehistorik 2 on the blues engine by cyxx with music and effects. Keyboard or USB gamepad. Bring your own data - buy the game on GOG and put the files of its folder PREH2 in /prehistorik2 on the SD card.",
       "file": "sd/com.annejan.prehistorik2/prehistorik2.bin",
-      "size": 858688,
-      "md5": "8a9a11251187e32e5445e85f429d7fdd",
+      "size": 684192,
+      "md5": "0f7f0526db01aa7d2062185c111fd8c8",
       "category": "Games",
       "sd": {
         "files": [
@@ -1248,8 +1248,8 @@
       "revision": 3,
       "description": "The Apogee platform game of 1994 on the Lattice engine with AdLib music. Keyboard or USB gamepad. Bring your own data - buy the game on Steam and put HOCUS.EXE and HOCUS.DAT in /hocus on the SD card.",
       "file": "sd/com.annejan.hocus/hocus.bin",
-      "size": 793120,
-      "md5": "6d05e9559664b0d0bb4ed248f6d26eba",
+      "size": 620592,
+      "md5": "a744eceb2be35807930b474b9684ca84",
       "category": "Games",
       "sd": {
         "files": [
@@ -1269,8 +1269,8 @@
       "revision": 1,
       "description": "Atari 400 and 800 and 800XL and 130XE. Starts with the free AltirraOS and Altirra BASIC or with your own ROMs. Plays atr disks - xex programs - car cartridges - cas tapes from /atari8 on the SD card - also in a zip. No games included. Keys - USB gamepad.",
       "file": "sd/com.annejan.atari8/atari8.bin",
-      "size": 951440,
-      "md5": "f03a3974cbdac1c2d742308103f69e84",
+      "size": 788912,
+      "md5": "450c09250e0ebb1f82d36ffce68fec0f",
       "category": "Games",
       "sd": {
         "files": [
@@ -1290,8 +1290,8 @@
       "revision": 2,
       "description": "Flashback (Delphine Software 1992) on the REminiscence engine with music and effects and saved games. Keyboard or USB gamepad. The game is not included - buy it at GOG and put its DOS files in /flashback/data on the SD card.",
       "file": "sd/com.annejan.flashback/flashback.bin",
-      "size": 953488,
-      "md5": "c10384c1d0ca75d06a2a4b58fdcccedf",
+      "size": 779408,
+      "md5": "75e9ad757668f09c612dbab54c02c5ae",
       "category": "Games",
       "sd": {
         "files": [
@@ -1311,8 +1311,8 @@
       "revision": 1,
       "description": "Master of Orion (1993) on the 1oom engine. Bring your own data - the LBX files and FAT.OPL of Master of Orion 1.3 (GOG or Steam) in /moo on the SD card. A USB mouse works.",
       "file": "sd/com.annejan.moo/moo.bin",
-      "size": 1238544,
-      "md5": "e8a7cf20e71a8b59c69165a4c3f7dfa6",
+      "size": 1065392,
+      "md5": "0d8d53b8bd8ae1fb8e9311b5acbac4bb",
       "category": "Games",
       "sd": {
         "files": [
@@ -1332,8 +1332,8 @@
       "revision": 3,
       "description": "Star Control II as The Ur-Quan Masters - explore - talk - fight. Bring the free content file uqm-0.8.0-content.uqm from sc2.sourceforge.net in /uqm/packages on the SD card. Optional 3DO music and voices go in /uqm/addons.",
       "file": "sd/com.annejan.uqm/uqm.bin",
-      "size": 1887232,
-      "md5": "31c4dd47fe4340c5cc9536eb0d76f94d",
+      "size": 1712960,
+      "md5": "fe5ac23d6b31158dbe762218e346cc96",
       "category": "Games",
       "sd": {
         "files": [
@@ -1353,8 +1353,8 @@
       "revision": 1,
       "description": "The platform games Titus the Fox and Moktar on the OpenTitus engine with AdLib music. Keyboard or USB gamepad. Bring your own data - buy the game on GOG and put the folders FOX and MOKTAR in /titus on the SD card.",
       "file": "sd/com.annejan.titus/titus.bin",
-      "size": 777632,
-      "md5": "c10bc7d2b9ec47a25a3781a4447cd88b",
+      "size": 603264,
+      "md5": "915dc602125fd7574e0d33ee5839cf13",
       "category": "Games",
       "sd": {
         "files": [
@@ -1374,8 +1374,8 @@
       "revision": 3,
       "description": "The vertical shoot-em-up Tyrian 2000 on the OpenTyrian2000 engine with music and effects and saved games. Keyboard or USB gamepad or USB mouse. Bring your own data - put the files of Tyrian 2000 in /tyrian on the SD card.",
       "file": "sd/com.annejan.tyrian/tyrian.bin",
-      "size": 938432,
-      "md5": "b4bf3241b3b0b1c4005550133d0e33d0",
+      "size": 763696,
+      "md5": "069998bdb8996b6b7ab397e6b91075cf",
       "category": "Games",
       "sd": {
         "files": [
@@ -1395,8 +1395,8 @@
       "revision": 1,
       "description": "Cannon Fodder and Cannon Fodder 2 on the OpenFodder engine with sound and music. Keys or a USB mouse. Bring your own data - the DOS CD or GOG files and the OpenFodder campaign files in /fodder on the SD card - see the README.",
       "file": "sd/com.annejan.fodder/fodder.bin",
-      "size": 1769072,
-      "md5": "cd87a91b9a9e193746ef1f6420fac2ed",
+      "size": 1591632,
+      "md5": "629e96748c5750ac8bf38c88a4de7d54",
       "category": "Games",
       "sd": {
         "files": [
@@ -1416,8 +1416,8 @@
       "revision": 2,
       "description": "Caesar III (1998) on Julius - build and govern a Roman city. Bring your own data - the files of an installed Caesar III (GOG or Steam) in /caesar3 on the SD card. A USB mouse helps.",
       "file": "sd/com.annejan.julius/julius.bin",
-      "size": 1447168,
-      "md5": "2fbd5857151f04d07d5c4990dc17f6dc",
+      "size": 1269344,
+      "md5": "80e010d22ab5d1e3bdb4479c420f78e9",
       "category": "Games",
       "sd": {
         "files": [
@@ -1437,8 +1437,8 @@
       "revision": 2,
       "description": "The 1993 platform game with all four episodes. AdLib music - digital effects - films. Keyboard or USB gamepad. Bring your own data - put NUKEM2.CMP and NUKEM2.F1 to F5 of the full version in /duke2 on the SD card.",
       "file": "sd/com.annejan.duke2/duke2.bin",
-      "size": 834160,
-      "md5": "5d6db151561abb37523acbb555be229a",
+      "size": 660672,
+      "md5": "bf5cfc96af3621ca82dff313106849d7",
       "category": "Games",
       "sd": {
         "files": [
@@ -1458,8 +1458,8 @@
       "revision": 3,
       "description": "Blake Stone - Aliens of Gold and Planet Strike - the two shooters by JAM and Apogee from 1993 and 1994. Bring your own data - copy the BS6 files to /blakestone/aog and the VSI files to /blakestone/ps on the SD card. One game is enough.",
       "file": "sd/com.annejan.blakestone/blakestone.bin",
-      "size": 1571248,
-      "md5": "62ef34a456c3b20b20246eaef293c571",
+      "size": 1379184,
+      "md5": "8205af14a927f315010a8b8c5b0c8157",
       "category": "Games",
       "sd": {
         "files": [
@@ -1479,8 +1479,8 @@
       "revision": 1,
       "description": "Atari Lynx handheld. Plays lnx cartridges and free o programs from /lynx on the SD card - also in a zip. Turned games - saved states - scores. Keys or a USB gamepad. Needs no system ROM. No games included.",
       "file": "sd/com.annejan.lynx/lynx.bin",
-      "size": 753744,
-      "md5": "a0a345f4e741e70446b8a6ecafa393fe",
+      "size": 592928,
+      "md5": "c66223bb5bc7344f5eace3148f723799",
       "category": "Games",
       "sd": {
         "files": [
@@ -1500,8 +1500,8 @@
       "revision": 2,
       "description": "Prince of Persia (1989) on the SDLPoP engine. Bring your own data - copy all .DAT files of the DOS version to /pop/data on the SD card. Tested with version 1.4. With music and sound effects - quicksave - replays.",
       "file": "sd/com.annejan.pop/pop.bin",
-      "size": 1119312,
-      "md5": "933ede0f629a62fd87e144a1b7c08efe",
+      "size": 950432,
+      "md5": "9c4c55a7655dbe5090d2bf8fd349f9c5",
       "category": "Games",
       "sd": {
         "files": [
@@ -1521,8 +1521,8 @@
       "revision": 2,
       "description": "Wing Commander (1990) with Secret Missions 1 and 2 on the wc1-re engine with AdLib music and effects. Keyboard or USB gamepad or USB mouse. Bring your own data - put GAMEDAT and WC.EXE and WINGCMDR.CFG of the DOS version in /wc1 on the SD card.",
       "file": "sd/com.annejan.wc1/wc1.bin",
-      "size": 1206128,
-      "md5": "4b8d3ae93789f78749dac9f71c2f53cc",
+      "size": 1030928,
+      "md5": "e403e2cfa4ab4a4549a83368ea61d916",
       "category": "Games",
       "sd": {
         "files": [
@@ -1542,8 +1542,8 @@
       "revision": 2,
       "description": "Atari 520 ST and 1040 ST and STE in colour or black and white. Starts with the free EmuTOS or with your own TOS. Plays st and msa and stx disks from /atarist on the SD card - also inside a zip. No games included. Keys - USB gamepad - USB mouse.",
       "file": "sd/com.annejan.atarist/atarist.bin",
-      "size": 1645712,
-      "md5": "a7b7b5623353bb459a8fbec2e27c3ecf",
+      "size": 1479056,
+      "md5": "0907195cf99f4f163365335773cc811b",
       "category": "Games",
       "sd": {
         "files": [
@@ -1563,8 +1563,8 @@
       "revision": 1,
       "description": "Ultima VII - The Black Gate and Serpent Isle - on the Exult engine. Bring your own game (its STATIC folder - GOG works) and three files of Exult 1.12.1 on the SD card in /ultima7. The project page says how.",
       "file": "sd/com.annejan.ultima7/ultima7.bin",
-      "size": 2377872,
-      "md5": "80877709a11e6b0f33bb7dc0107ff210",
+      "size": 2185088,
+      "md5": "ec445dbecbcbc64fe71e397babdd5863",
       "category": "Games",
       "sd": {
         "files": [
@@ -1584,8 +1584,8 @@
       "revision": 3,
       "description": "Star Wars Dark Forces from 1995 on The Force Engine. Bring your own data - DARK.GOB and SOUNDS.GOB and SPRITES.GOB and TEXTURES.GOB and the LFD folder (GOG or Steam) in /darkforces on the SD card.",
       "file": "sd/com.annejan.darkforces/darkforces.bin",
-      "size": 1466336,
-      "md5": "93d2c47dc1ce92e19c625a85e8b8ad60",
+      "size": 1290576,
+      "md5": "3ef2bccdf68fa8b3335939a2e0997a85",
       "category": "Games",
       "sd": {
         "files": [
@@ -1605,8 +1605,8 @@
       "revision": 3,
       "description": "Real-time strategy on Arrakis from 1998. Campaigns of three houses and skirmish with music and films. Keyboard or USB mouse or gamepad. Bring your own CD - unpack-cd.py from the repository makes the folder dune2000 for the SD card.",
       "file": "sd/com.annejan.dune2000/dune2000.bin",
-      "size": 2185824,
-      "md5": "d4b69d6915d0594991f2c5ac8b362a07",
+      "size": 2013424,
+      "md5": "189f746cc7680b20e586f7a727d08781",
       "category": "Games",
       "sd": {
         "files": [
@@ -1647,8 +1647,8 @@
       "revision": 4,
       "description": "Quake III Arena (1999) with bots and sound on ioquake3 and a software OpenGL. 10 to 20 frames a second. Network play over Wi-Fi. Bring your own data - pak0.pk3 to pak8.pk3 in /quake3/baseq3 on the SD card.",
       "file": "sd/com.annejan.quake3/quake3.bin",
-      "size": 2244400,
-      "md5": "c0868a2357e14aa4ca3a80fc4a87056c",
+      "size": 2029024,
+      "md5": "ce58e018f810fc76137b9fb73bdd5ce5",
       "category": "Games",
       "sd": {
         "files": [
@@ -1668,8 +1668,8 @@
       "revision": 4,
       "description": "Quake II (1997) with sound and CD music. Also plays The Reckoning and Ground Zero. Bring your own data - baseq2/pak0.pak to pak2.pak in /quake2 on the SD card. Mission packs in xatrix and rogue. Music as music/track02.ogg to track21.ogg.",
       "file": "sd/com.annejan.quake2/quake2.bin",
-      "size": 2286944,
-      "md5": "96246fe4f925f73b8fcd1706c2a95803",
+      "size": 2100448,
+      "md5": "70d8782deae496c5cbf87560c8cf9378",
       "category": "Games",
       "sd": {
         "files": [
@@ -1689,8 +1689,8 @@
       "revision": 2,
       "description": "OpenTTD 1.0.5 - the free transport game after Transport Tycoon Deluxe - with the free sets OpenGFX and OpenSFX and OpenMSX for graphics and sound and music. Install and play - nothing to copy. Keyboard or USB mouse. Saved games stay in /sd/openttd.",
       "file": "sd/com.annejan.openttd/openttd.bin",
-      "size": 698112,
-      "md5": "d415f255272d606061d9cd450788c630",
+      "size": 520608,
+      "md5": "cbcc94f57c5d4dd27c7976bec63c4867",
       "category": "Games",
       "sd": {
         "files": [
@@ -1731,8 +1731,8 @@
       "revision": 3,
       "description": "Doom - Doom II - Final Doom - Heretic - Hexen and Strife on Crispy Doom with sound and OPL music. Pick the game at the start. Bring your own IWADs in /doom /heretic /hexen and /strife on the SD card. Shareware doom1.wad and Freedoom work too.",
       "file": "sd/com.annejan.doom/doom.bin",
-      "size": 647920,
-      "md5": "ad84dc43aebab00f68c4bdfb9efe558f",
+      "size": 471744,
+      "md5": "eb560c1fb6dbb5c449ea36898f5dd114",
       "category": "Games",
       "sd": {
         "files": [
@@ -1752,8 +1752,8 @@
       "revision": 4,
       "description": "Descent II (1996) on DXX-Rebirth with the software renderer and sound and music. USB mouse and gamepad work. Bring your own data - descent2.hog .ham .s11 .s22 and the six .pig files of the full game (GOG or Steam) in /descent2 on the SD card.",
       "file": "sd/com.annejan.descent2/descent2.bin",
-      "size": 2104864,
-      "md5": "b3320c0c6412198ce061d2294c7ab9ba",
+      "size": 1925936,
+      "md5": "a9afe741d5debb201f1b17255024d2a1",
       "category": "Games",
       "sd": {
         "files": [
@@ -1773,8 +1773,8 @@
       "revision": 3,
       "description": "Dune II (1992) on the OpenDUNE engine with sound effects. Play with a USB mouse. Bring your own data - copy the PAK files of Dune II version 1.07 to /opendune on the SD card.",
       "file": "sd/com.annejan.opendune/opendune.bin",
-      "size": 945600,
-      "md5": "923858884c7ad39135f2a0be39dcee54",
+      "size": 771920,
+      "md5": "26ca997b5cb478b736595eea78e74854",
       "category": "Games",
       "sd": {
         "files": [
@@ -1794,8 +1794,8 @@
       "revision": 2,
       "description": "RollerCoaster Tycoon 2 (2002) on OpenRCT2 0.3.5.1 with sound. USB mouse and the keyboard. Installs to the SD card. Bring your own data - the files of RollerCoaster Tycoon Classic or RollerCoaster Tycoon 2 in /rct on the SD card - see the README.",
       "file": "sd/com.annejan.rct/rct.bin",
-      "size": 967696,
-      "md5": "157dfd89c6c4918621bdc27e8c3d9afc",
+      "size": 782928,
+      "md5": "576bcd9c24a53ef2250a76111864b156",
       "category": "Games",
       "sd": {
         "files": [
@@ -1815,8 +1815,8 @@
       "revision": 2,
       "description": "Star Wars Jedi Knight from 1997 and Mysteries of the Sith on OpenJKDF2. Bring your own data (GOG or Steam) - the Resource and Episode and MUSIC folders in /jediknight and /jediknight-mots on the SD card.",
       "file": "sd/com.annejan.jediknight/jediknight.bin",
-      "size": 1564096,
-      "md5": "3df1aa0fb38518baf8560ab3369df791",
+      "size": 1389776,
+      "md5": "9c1ac38f315505c319b5bb65ed742a62",
       "category": "Games",
       "sd": {
         "files": [
@@ -1836,8 +1836,8 @@
       "revision": 4,
       "description": "29 tables of Pinball Fantasies and Dreams and Illusions and Epic Pinball. Scrolling view or the whole table with the badge upright. Keyboard or USB gamepad. Bring your own data - put the files of the GOG releases in /pinball on the SD card. See the README.",
       "file": "sd/com.annejan.pinball/pinball.bin",
-      "size": 1022048,
-      "md5": "e03b68961b8b80172a76a6bb5336dc17",
+      "size": 847264,
+      "md5": "0093ec053fb403f8dd99c8ce65c566b6",
       "category": "Games",
       "sd": {
         "files": [
@@ -1857,8 +1857,8 @@
       "revision": 3,
       "description": "A 60 second demo. Coloured ink in a tray of water moves with the music and the badge computes all of it. Then the tray is yours. Pour and stir and write with the keys or tilt the badge. A USB pad or mouse works too. F6 has the options.",
       "file": "sd/com.annejan.ink/ink.bin",
-      "size": 676544,
-      "md5": "24d7c60e0982eb53477e672fd14892d5",
+      "size": 503136,
+      "md5": "536be905065aa16f2e7e4e28293c2b63",
       "category": "Games",
       "sd": {
         "files": [
@@ -2025,8 +2025,8 @@
       "revision": 2,
       "description": "Harvest - build - and fight up to three computer players. The 3D strategy game Glest 3.2.2 with scenarios and tutorials. Data included (56 MB) - install to the SD card. Arrows move the pointer - left and right space are its buttons. USB mouse and gamepad.",
       "file": "sd/com.annejan.glest/glest.bin",
-      "size": 1260096,
-      "md5": "413e8084ed68d2cef64244883c523d77",
+      "size": 1085808,
+      "md5": "736f3ffe79cddb9895e75c947d99c88c",
       "category": "Games",
       "sd": {
         "files": [
