@@ -1639,6 +1639,27 @@
         "exe": "quake3.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.quake2",
+      "title": "Quake II",
+      "version": "0.3.0",
+      "revision": 4,
+      "description": "Quake II (1997) with sound and CD music. Also plays The Reckoning and Ground Zero. Bring your own data - baseq2/pak0.pak to pak2.pak in /quake2 on the SD card. Mission packs in xatrix and rogue. Music as music/track02.ogg to track21.ogg.",
+      "file": "sd/com.annejan.quake2/quake2.bin",
+      "size": 2286944,
+      "md5": "96246fe4f925f73b8fcd1706c2a95803",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "quake2.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
