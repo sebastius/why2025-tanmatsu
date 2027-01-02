@@ -1408,6 +1408,27 @@
         "exe": "julius.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.annejan.duke2",
+      "title": "Duke Nukem II",
+      "version": "0.1.1",
+      "revision": 2,
+      "description": "The 1993 platform game with all four episodes. AdLib music - digital effects - films. Keyboard or USB gamepad. Bring your own data - put NUKEM2.CMP and NUKEM2.F1 to F5 of the full version in /duke2 on the SD card.",
+      "file": "sd/com.annejan.duke2/duke2.bin",
+      "size": 834160,
+      "md5": "5d6db151561abb37523acbb555be229a",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "duke2.bin",
+        "extras": []
+      }
     }
   ],
   "categories": [
