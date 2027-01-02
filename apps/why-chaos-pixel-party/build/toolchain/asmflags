@@ -1,0 +1,4 @@
+-mabi=ilp32f
+-march=rv32imafc_zicsr_zifencei_zaamo_zalrsc_xesploop_xespv
+-mtune=esp-base
+"-specs=/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/specs/picolibc.specs"

@@ -1,0 +1,12 @@
+dependencies:
+  cmake_utilities: 0.*
+  idf: '>=5.3'
+description: ES8156 audio codec
+issues: https://github.com/badgeteam/esp32-component-es8156/issues
+license: MIT
+repository: git://github.com/Nicolai-Electronics/esp32-component-es8156.git
+repository_info:
+  commit_sha: 97fc872701c5f548cf94c9c4896505aa752c0260
+  path: .
+url: https://github.com/badgeteam/esp32-component-es8156
+version: 0.1.0

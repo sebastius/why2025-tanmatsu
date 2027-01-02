@@ -1,0 +1,14 @@
+dependencies:
+  cmake_utilities: 0.*
+  idf: '>=5.3'
+description: Tanmatsu coprocessor driver
+issues: https://github.com/Nicolai-Electronics/esp32-component-tanmatsu-coprocessor/issues
+license: MIT
+repository: git://github.com/Nicolai-Electronics/esp32-component-tanmatsu-coprocessor.git
+repository_info:
+  commit_sha: 6eea3735346ee1b689898c77e500fb1d0c4e024e
+  path: .
+targets:
+- esp32p4
+url: https://github.com/Nicolai-Electronics/esp32-component-tanmatsu-coprocessor
+version: 0.8.0

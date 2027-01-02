@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/CMakeFiles/bootloader
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/CMakeFiles/bootloader.rule
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/CMakeFiles/bootloader-complete.rule
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+/home/deby13/Documents/Dev/ClaudeDev/cpp-sebastius-pr/tanmatsu/apps/why-chaos-pixel-party/build/why2025/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule

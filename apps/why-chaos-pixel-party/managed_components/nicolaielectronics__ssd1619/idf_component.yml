@@ -1,0 +1,11 @@
+dependencies:
+  idf: '>=5.5.1'
+description: SSD1619 e-paper display driver
+issues: https://github.com/Nicolai-Electronics/esp32-component-ssd1619/issues
+license: MIT
+repository: git://github.com/Nicolai-Electronics/esp32-component-ssd1619.git
+repository_info:
+  commit_sha: f389726d9af132fa0b138e57000f6e863ce02016
+  path: .
+url: https://github.com/Nicolai-Electronics/esp32-component-ssd1619
+version: 1.0.1
